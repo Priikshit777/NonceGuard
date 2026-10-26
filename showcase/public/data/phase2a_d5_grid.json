@@ -1,0 +1,2013 @@
+{
+  "metadata": {
+    "dataset_name": "Phase 2A D5 Informative Grid (rho-scaled)",
+    "source_path": "experiments/results/phase2a_diag_grid_with_metrics.csv",
+    "source_sha256": "ce261d2fdc8e18845185427090985659cee315813e4993323076288d6db47da8",
+    "row_count": 180,
+    "generation_time_utc": "2026-10-26T03:52:34.129662+00:00",
+    "noise_status": "not implemented",
+    "separation_note": "This dataset is non-uniform and scaled by rho; DO NOT MERGE with the uniform 250-run Phase 2A grid."
+  },
+  "cells": [
+    {
+      "leaked_bits": 4,
+      "rho": 0.7,
+      "signature_count": 45,
+      "dimension": 47,
+      "trials": 10,
+      "successes": 0,
+      "success_rate": 0.0,
+      "wilson_ci_lower": 0.0,
+      "wilson_ci_upper": 0.2775
+    },
+    {
+      "leaked_bits": 4,
+      "rho": 0.9,
+      "signature_count": 58,
+      "dimension": 60,
+      "trials": 10,
+      "successes": 0,
+      "success_rate": 0.0,
+      "wilson_ci_lower": 0.0,
+      "wilson_ci_upper": 0.2775
+    },
+    {
+      "leaked_bits": 4,
+      "rho": 1.0,
+      "signature_count": 64,
+      "dimension": 66,
+      "trials": 10,
+      "successes": 0,
+      "success_rate": 0.0,
+      "wilson_ci_lower": 0.0,
+      "wilson_ci_upper": 0.2775
+    },
+    {
+      "leaked_bits": 4,
+      "rho": 1.1,
+      "signature_count": 71,
+      "dimension": 73,
+      "trials": 10,
+      "successes": 0,
+      "success_rate": 0.0,
+      "wilson_ci_lower": 0.0,
+      "wilson_ci_upper": 0.2775
+    },
+    {
+      "leaked_bits": 4,
+      "rho": 1.3,
+      "signature_count": 84,
+      "dimension": 86,
+      "trials": 10,
+      "successes": 0,
+      "success_rate": 0.0,
+      "wilson_ci_lower": 0.0,
+      "wilson_ci_upper": 0.2775
+    },
+    {
+      "leaked_bits": 4,
+      "rho": 1.6,
+      "signature_count": 103,
+      "dimension": 105,
+      "trials": 10,
+      "successes": 0,
+      "success_rate": 0.0,
+      "wilson_ci_lower": 0.0,
+      "wilson_ci_upper": 0.2775
+    },
+    {
+      "leaked_bits": 6,
+      "rho": 0.7,
+      "signature_count": 30,
+      "dimension": 32,
+      "trials": 10,
+      "successes": 0,
+      "success_rate": 0.0,
+      "wilson_ci_lower": 0.0,
+      "wilson_ci_upper": 0.2775
+    },
+    {
+      "leaked_bits": 6,
+      "rho": 0.9,
+      "signature_count": 39,
+      "dimension": 41,
+      "trials": 10,
+      "successes": 0,
+      "success_rate": 0.0,
+      "wilson_ci_lower": 0.0,
+      "wilson_ci_upper": 0.2775
+    },
+    {
+      "leaked_bits": 6,
+      "rho": 1.0,
+      "signature_count": 43,
+      "dimension": 45,
+      "trials": 10,
+      "successes": 0,
+      "success_rate": 0.0,
+      "wilson_ci_lower": 0.0,
+      "wilson_ci_upper": 0.2775
+    },
+    {
+      "leaked_bits": 6,
+      "rho": 1.1,
+      "signature_count": 47,
+      "dimension": 49,
+      "trials": 10,
+      "successes": 0,
+      "success_rate": 0.0,
+      "wilson_ci_lower": 0.0,
+      "wilson_ci_upper": 0.2775
+    },
+    {
+      "leaked_bits": 6,
+      "rho": 1.3,
+      "signature_count": 56,
+      "dimension": 58,
+      "trials": 10,
+      "successes": 6,
+      "success_rate": 0.6,
+      "wilson_ci_lower": 0.3127,
+      "wilson_ci_upper": 0.8318
+    },
+    {
+      "leaked_bits": 6,
+      "rho": 1.6,
+      "signature_count": 69,
+      "dimension": 71,
+      "trials": 10,
+      "successes": 10,
+      "success_rate": 1.0,
+      "wilson_ci_lower": 0.7225,
+      "wilson_ci_upper": 1.0
+    },
+    {
+      "leaked_bits": 8,
+      "rho": 0.7,
+      "signature_count": 23,
+      "dimension": 25,
+      "trials": 10,
+      "successes": 0,
+      "success_rate": 0.0,
+      "wilson_ci_lower": 0.0,
+      "wilson_ci_upper": 0.2775
+    },
+    {
+      "leaked_bits": 8,
+      "rho": 0.9,
+      "signature_count": 29,
+      "dimension": 31,
+      "trials": 10,
+      "successes": 0,
+      "success_rate": 0.0,
+      "wilson_ci_lower": 0.0,
+      "wilson_ci_upper": 0.2775
+    },
+    {
+      "leaked_bits": 8,
+      "rho": 1.0,
+      "signature_count": 32,
+      "dimension": 34,
+      "trials": 10,
+      "successes": 0,
+      "success_rate": 0.0,
+      "wilson_ci_lower": 0.0,
+      "wilson_ci_upper": 0.2775
+    },
+    {
+      "leaked_bits": 8,
+      "rho": 1.1,
+      "signature_count": 36,
+      "dimension": 38,
+      "trials": 10,
+      "successes": 6,
+      "success_rate": 0.6,
+      "wilson_ci_lower": 0.3127,
+      "wilson_ci_upper": 0.8318
+    },
+    {
+      "leaked_bits": 8,
+      "rho": 1.3,
+      "signature_count": 42,
+      "dimension": 44,
+      "trials": 10,
+      "successes": 10,
+      "success_rate": 1.0,
+      "wilson_ci_lower": 0.7225,
+      "wilson_ci_upper": 1.0
+    },
+    {
+      "leaked_bits": 8,
+      "rho": 1.6,
+      "signature_count": 52,
+      "dimension": 54,
+      "trials": 10,
+      "successes": 10,
+      "success_rate": 1.0,
+      "wilson_ci_lower": 0.7225,
+      "wilson_ci_upper": 1.0
+    }
+  ],
+  "runs": [
+    {
+      "exp_id": "d5_l4_rho0.7_00",
+      "leaked_bits": 4,
+      "signature_count": 45,
+      "dimension": 47,
+      "rho": 0.7,
+      "gap": -2.0315467892298216,
+      "margin": -3.374296942478055,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho0.7_01",
+      "leaked_bits": 4,
+      "signature_count": 45,
+      "dimension": 47,
+      "rho": 0.7,
+      "gap": -2.105325633385746,
+      "margin": -3.4480757866339795,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho0.7_02",
+      "leaked_bits": 4,
+      "signature_count": 45,
+      "dimension": 47,
+      "rho": 0.7,
+      "gap": -2.064249681209617,
+      "margin": -3.4069998344578503,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho0.7_03",
+      "leaked_bits": 4,
+      "signature_count": 45,
+      "dimension": 47,
+      "rho": 0.7,
+      "gap": -2.0639906196357742,
+      "margin": -3.4067407728840076,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho0.7_04",
+      "leaked_bits": 4,
+      "signature_count": 45,
+      "dimension": 47,
+      "rho": 0.7,
+      "gap": -2.0387980371720573,
+      "margin": -3.3815481904202906,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho0.7_05",
+      "leaked_bits": 4,
+      "signature_count": 45,
+      "dimension": 47,
+      "rho": 0.7,
+      "gap": -1.8815162883557264,
+      "margin": -3.2242664416039597,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho0.7_06",
+      "leaked_bits": 4,
+      "signature_count": 45,
+      "dimension": 47,
+      "rho": 0.7,
+      "gap": -1.979634135702156,
+      "margin": -3.3223842889503894,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho0.7_07",
+      "leaked_bits": 4,
+      "signature_count": 45,
+      "dimension": 47,
+      "rho": 0.7,
+      "gap": -2.002999166253062,
+      "margin": -3.3457493195012953,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho0.7_08",
+      "leaked_bits": 4,
+      "signature_count": 45,
+      "dimension": 47,
+      "rho": 0.7,
+      "gap": -1.9817082523670138,
+      "margin": -3.324458405615247,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho0.7_09",
+      "leaked_bits": 4,
+      "signature_count": 45,
+      "dimension": 47,
+      "rho": 0.7,
+      "gap": -2.0321366185527836,
+      "margin": -3.374886771801017,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho0.9_00",
+      "leaked_bits": 4,
+      "signature_count": 58,
+      "dimension": 60,
+      "rho": 0.9,
+      "gap": -0.7661786216946211,
+      "margin": -2.4803277535008763,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho0.9_01",
+      "leaked_bits": 4,
+      "signature_count": 58,
+      "dimension": 60,
+      "rho": 0.9,
+      "gap": -0.760276064827508,
+      "margin": -2.474425196633763,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho0.9_02",
+      "leaked_bits": 4,
+      "signature_count": 58,
+      "dimension": 60,
+      "rho": 0.9,
+      "gap": -0.7080315275218254,
+      "margin": -2.4221806593280806,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho0.9_03",
+      "leaked_bits": 4,
+      "signature_count": 58,
+      "dimension": 60,
+      "rho": 0.9,
+      "gap": -0.749939747040969,
+      "margin": -2.464088878847224,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho0.9_04",
+      "leaked_bits": 4,
+      "signature_count": 58,
+      "dimension": 60,
+      "rho": 0.9,
+      "gap": -0.8226479555437436,
+      "margin": -2.5367970873499988,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho0.9_05",
+      "leaked_bits": 4,
+      "signature_count": 58,
+      "dimension": 60,
+      "rho": 0.9,
+      "gap": -0.6124389703493307,
+      "margin": -2.326588102155586,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho0.9_06",
+      "leaked_bits": 4,
+      "signature_count": 58,
+      "dimension": 60,
+      "rho": 0.9,
+      "gap": -0.8052791058550497,
+      "margin": -2.519428237661305,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho0.9_07",
+      "leaked_bits": 4,
+      "signature_count": 58,
+      "dimension": 60,
+      "rho": 0.9,
+      "gap": -0.7771686242032274,
+      "margin": -2.4913177560094826,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho0.9_08",
+      "leaked_bits": 4,
+      "signature_count": 58,
+      "dimension": 60,
+      "rho": 0.9,
+      "gap": -0.695516830201484,
+      "margin": -2.409665962007739,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho0.9_09",
+      "leaked_bits": 4,
+      "signature_count": 58,
+      "dimension": 60,
+      "rho": 0.9,
+      "gap": -0.8089744199338611,
+      "margin": -2.5231235517401163,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho1.0_00",
+      "leaked_bits": 4,
+      "signature_count": 64,
+      "dimension": 66,
+      "rho": 1.0,
+      "gap": -0.3117456467271609,
+      "margin": -2.1973096917140413,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho1.0_01",
+      "leaked_bits": 4,
+      "signature_count": 64,
+      "dimension": 66,
+      "rho": 1.0,
+      "gap": -0.3600360807216134,
+      "margin": -2.245600125708494,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho1.0_02",
+      "leaked_bits": 4,
+      "signature_count": 64,
+      "dimension": 66,
+      "rho": 1.0,
+      "gap": -0.3500645599444283,
+      "margin": -2.2356286049313088,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho1.0_03",
+      "leaked_bits": 4,
+      "signature_count": 64,
+      "dimension": 66,
+      "rho": 1.0,
+      "gap": -0.32884918352380055,
+      "margin": -2.214413228510681,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho1.0_04",
+      "leaked_bits": 4,
+      "signature_count": 64,
+      "dimension": 66,
+      "rho": 1.0,
+      "gap": -0.32706726102532,
+      "margin": -2.2126313060122005,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho1.0_05",
+      "leaked_bits": 4,
+      "signature_count": 64,
+      "dimension": 66,
+      "rho": 1.0,
+      "gap": -0.25051165133572795,
+      "margin": -2.1360756963226084,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho1.0_06",
+      "leaked_bits": 4,
+      "signature_count": 64,
+      "dimension": 66,
+      "rho": 1.0,
+      "gap": -0.4149036155775434,
+      "margin": -2.300467660564424,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho1.0_07",
+      "leaked_bits": 4,
+      "signature_count": 64,
+      "dimension": 66,
+      "rho": 1.0,
+      "gap": -0.2834147366253319,
+      "margin": -2.1689787816122124,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho1.0_08",
+      "leaked_bits": 4,
+      "signature_count": 64,
+      "dimension": 66,
+      "rho": 1.0,
+      "gap": -0.2730308691549226,
+      "margin": -2.158594914141803,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho1.0_09",
+      "leaked_bits": 4,
+      "signature_count": 64,
+      "dimension": 66,
+      "rho": 1.0,
+      "gap": -0.2507783582432239,
+      "margin": -2.1363424032301044,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho1.1_00",
+      "leaked_bits": 4,
+      "signature_count": 71,
+      "dimension": 73,
+      "rho": 1.1,
+      "gap": 0.1613144551079131,
+      "margin": -1.924233655256364,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho1.1_01",
+      "leaked_bits": 4,
+      "signature_count": 71,
+      "dimension": 73,
+      "rho": 1.1,
+      "gap": 0.012835233834266546,
+      "margin": -2.0727128765300105,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho1.1_02",
+      "leaked_bits": 4,
+      "signature_count": 71,
+      "dimension": 73,
+      "rho": 1.1,
+      "gap": 0.051548369035970154,
+      "margin": -2.033999741328307,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho1.1_03",
+      "leaked_bits": 4,
+      "signature_count": 71,
+      "dimension": 73,
+      "rho": 1.1,
+      "gap": 0.11013146436317811,
+      "margin": -1.975416646001099,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho1.1_04",
+      "leaked_bits": 4,
+      "signature_count": 71,
+      "dimension": 73,
+      "rho": 1.1,
+      "gap": -0.009975056803455118,
+      "margin": -2.095523167167732,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho1.1_05",
+      "leaked_bits": 4,
+      "signature_count": 71,
+      "dimension": 73,
+      "rho": 1.1,
+      "gap": -0.0071839231472949905,
+      "margin": -2.092732033511572,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho1.1_06",
+      "leaked_bits": 4,
+      "signature_count": 71,
+      "dimension": 73,
+      "rho": 1.1,
+      "gap": 0.048528941467566256,
+      "margin": -2.0370191688967108,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho1.1_07",
+      "leaked_bits": 4,
+      "signature_count": 71,
+      "dimension": 73,
+      "rho": 1.1,
+      "gap": 0.17086970357098608,
+      "margin": -1.914678406793291,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho1.1_08",
+      "leaked_bits": 4,
+      "signature_count": 71,
+      "dimension": 73,
+      "rho": 1.1,
+      "gap": -0.017559989864480485,
+      "margin": -2.1031081002287575,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho1.1_09",
+      "leaked_bits": 4,
+      "signature_count": 71,
+      "dimension": 73,
+      "rho": 1.1,
+      "gap": 0.11546991135270446,
+      "margin": -1.9700781990115726,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho1.3_00",
+      "leaked_bits": 4,
+      "signature_count": 84,
+      "dimension": 86,
+      "rho": 1.3,
+      "gap": 0.6328817537757914,
+      "margin": -1.824065335146508,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho1.3_01",
+      "leaked_bits": 4,
+      "signature_count": 84,
+      "dimension": 86,
+      "rho": 1.3,
+      "gap": 0.5592355114659995,
+      "margin": -1.8977115774562998,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho1.3_02",
+      "leaked_bits": 4,
+      "signature_count": 84,
+      "dimension": 86,
+      "rho": 1.3,
+      "gap": 0.47950683661736093,
+      "margin": -1.9774402523049384,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho1.3_03",
+      "leaked_bits": 4,
+      "signature_count": 84,
+      "dimension": 86,
+      "rho": 1.3,
+      "gap": 0.6889678108969974,
+      "margin": -1.7679792780253019,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho1.3_04",
+      "leaked_bits": 4,
+      "signature_count": 84,
+      "dimension": 86,
+      "rho": 1.3,
+      "gap": 0.5130294318853998,
+      "margin": -1.9439176570368994,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho1.3_05",
+      "leaked_bits": 4,
+      "signature_count": 84,
+      "dimension": 86,
+      "rho": 1.3,
+      "gap": 0.6863822348756798,
+      "margin": -1.7705648540466195,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho1.3_06",
+      "leaked_bits": 4,
+      "signature_count": 84,
+      "dimension": 86,
+      "rho": 1.3,
+      "gap": 0.6196936465957492,
+      "margin": -1.83725344232655,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho1.3_07",
+      "leaked_bits": 4,
+      "signature_count": 84,
+      "dimension": 86,
+      "rho": 1.3,
+      "gap": 0.7254908066238386,
+      "margin": -1.7314562822984607,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho1.3_08",
+      "leaked_bits": 4,
+      "signature_count": 84,
+      "dimension": 86,
+      "rho": 1.3,
+      "gap": 0.5549286142707501,
+      "margin": -1.9020184746515492,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho1.3_09",
+      "leaked_bits": 4,
+      "signature_count": 84,
+      "dimension": 86,
+      "rho": 1.3,
+      "gap": 0.540299634351129,
+      "margin": -1.9166474545711703,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho1.6_00",
+      "leaked_bits": 4,
+      "signature_count": 103,
+      "dimension": 105,
+      "rho": 1.6,
+      "gap": 1.2599854211889578,
+      "margin": -1.7397755594719886,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho1.6_01",
+      "leaked_bits": 4,
+      "signature_count": 103,
+      "dimension": 105,
+      "rho": 1.6,
+      "gap": 1.0667890465378491,
+      "margin": -1.9329719341230973,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho1.6_02",
+      "leaked_bits": 4,
+      "signature_count": 103,
+      "dimension": 105,
+      "rho": 1.6,
+      "gap": 1.1864378303260992,
+      "margin": -1.8133231503348473,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho1.6_03",
+      "leaked_bits": 4,
+      "signature_count": 103,
+      "dimension": 105,
+      "rho": 1.6,
+      "gap": 1.1580749594835993,
+      "margin": -1.8416860211773471,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho1.6_04",
+      "leaked_bits": 4,
+      "signature_count": 103,
+      "dimension": 105,
+      "rho": 1.6,
+      "gap": 1.147695920800743,
+      "margin": -1.8520650598602035,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho1.6_05",
+      "leaked_bits": 4,
+      "signature_count": 103,
+      "dimension": 105,
+      "rho": 1.6,
+      "gap": 1.1925234347772857,
+      "margin": -1.8072375458836607,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho1.6_06",
+      "leaked_bits": 4,
+      "signature_count": 103,
+      "dimension": 105,
+      "rho": 1.6,
+      "gap": 1.2480294817161734,
+      "margin": -1.751731498944773,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho1.6_07",
+      "leaked_bits": 4,
+      "signature_count": 103,
+      "dimension": 105,
+      "rho": 1.6,
+      "gap": 1.190525929276589,
+      "margin": -1.8092350513843574,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho1.6_08",
+      "leaked_bits": 4,
+      "signature_count": 103,
+      "dimension": 105,
+      "rho": 1.6,
+      "gap": 1.2543046804749451,
+      "margin": -1.7454563001860013,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l4_rho1.6_09",
+      "leaked_bits": 4,
+      "signature_count": 103,
+      "dimension": 105,
+      "rho": 1.6,
+      "gap": 1.1765340421233645,
+      "margin": -1.8232269385375819,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho0.7_00",
+      "leaked_bits": 6,
+      "signature_count": 30,
+      "dimension": 32,
+      "rho": 0.7,
+      "gap": -2.9391131118020724,
+      "margin": -3.8533259820987418,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho0.7_01",
+      "leaked_bits": 6,
+      "signature_count": 30,
+      "dimension": 32,
+      "rho": 0.7,
+      "gap": -2.851131118150448,
+      "margin": -3.7653439884471176,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho0.7_02",
+      "leaked_bits": 6,
+      "signature_count": 30,
+      "dimension": 32,
+      "rho": 0.7,
+      "gap": -2.5410412992084446,
+      "margin": -3.455254169505114,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho0.7_03",
+      "leaked_bits": 6,
+      "signature_count": 30,
+      "dimension": 32,
+      "rho": 0.7,
+      "gap": -2.674952263805352,
+      "margin": -3.5891651341020214,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho0.7_04",
+      "leaked_bits": 6,
+      "signature_count": 30,
+      "dimension": 32,
+      "rho": 0.7,
+      "gap": -2.8432111723671767,
+      "margin": -3.757424042663846,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho0.7_05",
+      "leaked_bits": 6,
+      "signature_count": 30,
+      "dimension": 32,
+      "rho": 0.7,
+      "gap": -2.725536822005637,
+      "margin": -3.6397496923023063,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho0.7_06",
+      "leaked_bits": 6,
+      "signature_count": 30,
+      "dimension": 32,
+      "rho": 0.7,
+      "gap": -2.8202288514372356,
+      "margin": -3.734441721733905,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho0.7_07",
+      "leaked_bits": 6,
+      "signature_count": 30,
+      "dimension": 32,
+      "rho": 0.7,
+      "gap": -2.750170185176131,
+      "margin": -3.6643830554728005,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho0.7_08",
+      "leaked_bits": 6,
+      "signature_count": 30,
+      "dimension": 32,
+      "rho": 0.7,
+      "gap": -2.6703426776559525,
+      "margin": -3.584555547952622,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho0.7_09",
+      "leaked_bits": 6,
+      "signature_count": 30,
+      "dimension": 32,
+      "rho": 0.7,
+      "gap": -2.6996493969793107,
+      "margin": -3.61386226727598,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho0.9_00",
+      "leaked_bits": 6,
+      "signature_count": 39,
+      "dimension": 41,
+      "rho": 0.9,
+      "gap": -0.9973440848546602,
+      "margin": -2.168679324922268,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho0.9_01",
+      "leaked_bits": 6,
+      "signature_count": 39,
+      "dimension": 41,
+      "rho": 0.9,
+      "gap": -0.8472674118650616,
+      "margin": -2.018602651932669,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho0.9_02",
+      "leaked_bits": 6,
+      "signature_count": 39,
+      "dimension": 41,
+      "rho": 0.9,
+      "gap": -0.8115349202283255,
+      "margin": -1.982870160295933,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho0.9_03",
+      "leaked_bits": 6,
+      "signature_count": 39,
+      "dimension": 41,
+      "rho": 0.9,
+      "gap": -1.0988242764802862,
+      "margin": -2.270159516547894,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho0.9_04",
+      "leaked_bits": 6,
+      "signature_count": 39,
+      "dimension": 41,
+      "rho": 0.9,
+      "gap": -0.9021780229034562,
+      "margin": -2.0735132629710638,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho0.9_05",
+      "leaked_bits": 6,
+      "signature_count": 39,
+      "dimension": 41,
+      "rho": 0.9,
+      "gap": -1.0068331204815877,
+      "margin": -2.1781683605491953,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho0.9_06",
+      "leaked_bits": 6,
+      "signature_count": 39,
+      "dimension": 41,
+      "rho": 0.9,
+      "gap": -0.9119386290009857,
+      "margin": -2.0832738690685932,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho0.9_07",
+      "leaked_bits": 6,
+      "signature_count": 39,
+      "dimension": 41,
+      "rho": 0.9,
+      "gap": -0.8911599641403427,
+      "margin": -2.0624952042079503,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho0.9_08",
+      "leaked_bits": 6,
+      "signature_count": 39,
+      "dimension": 41,
+      "rho": 0.9,
+      "gap": -0.8711541092494599,
+      "margin": -2.0424893493170675,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho0.9_09",
+      "leaked_bits": 6,
+      "signature_count": 39,
+      "dimension": 41,
+      "rho": 0.9,
+      "gap": -0.7940781733870494,
+      "margin": -1.965413413454657,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho1.0_00",
+      "leaked_bits": 6,
+      "signature_count": 43,
+      "dimension": 45,
+      "rho": 1.0,
+      "gap": -0.20231608303737403,
+      "margin": -1.4879279318920653,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho1.0_01",
+      "leaked_bits": 6,
+      "signature_count": 43,
+      "dimension": 45,
+      "rho": 1.0,
+      "gap": -0.31567019539591,
+      "margin": -1.6012820442506013,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho1.0_02",
+      "leaked_bits": 6,
+      "signature_count": 43,
+      "dimension": 45,
+      "rho": 1.0,
+      "gap": -0.18868881183311714,
+      "margin": -1.4743006606878084,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho1.0_03",
+      "leaked_bits": 6,
+      "signature_count": 43,
+      "dimension": 45,
+      "rho": 1.0,
+      "gap": -0.15781407162108962,
+      "margin": -1.4434259204757809,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho1.0_04",
+      "leaked_bits": 6,
+      "signature_count": 43,
+      "dimension": 45,
+      "rho": 1.0,
+      "gap": -0.2673519455084943,
+      "margin": -1.5529637943631855,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho1.0_05",
+      "leaked_bits": 6,
+      "signature_count": 43,
+      "dimension": 45,
+      "rho": 1.0,
+      "gap": -0.37810593988115215,
+      "margin": -1.6637177887358434,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho1.0_06",
+      "leaked_bits": 6,
+      "signature_count": 43,
+      "dimension": 45,
+      "rho": 1.0,
+      "gap": -0.35186447909768503,
+      "margin": -1.6374763279523763,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho1.0_07",
+      "leaked_bits": 6,
+      "signature_count": 43,
+      "dimension": 45,
+      "rho": 1.0,
+      "gap": -0.1676284384233213,
+      "margin": -1.4532402872780126,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho1.0_08",
+      "leaked_bits": 6,
+      "signature_count": 43,
+      "dimension": 45,
+      "rho": 1.0,
+      "gap": -0.2851210404486437,
+      "margin": -1.570732889303335,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho1.0_09",
+      "leaked_bits": 6,
+      "signature_count": 43,
+      "dimension": 45,
+      "rho": 1.0,
+      "gap": -0.22015908547018626,
+      "margin": -1.5057709343248775,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho1.1_00",
+      "leaked_bits": 6,
+      "signature_count": 47,
+      "dimension": 49,
+      "rho": 1.1,
+      "gap": 0.2838456644266216,
+      "margin": -1.1160427932151533,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho1.1_01",
+      "leaked_bits": 6,
+      "signature_count": 47,
+      "dimension": 49,
+      "rho": 1.1,
+      "gap": 0.2499268020437171,
+      "margin": -1.1499616555980579,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho1.1_02",
+      "leaked_bits": 6,
+      "signature_count": 47,
+      "dimension": 49,
+      "rho": 1.1,
+      "gap": 0.21760526921326573,
+      "margin": -1.1822831884285092,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho1.1_03",
+      "leaked_bits": 6,
+      "signature_count": 47,
+      "dimension": 49,
+      "rho": 1.1,
+      "gap": 0.15350149136168056,
+      "margin": -1.2463869662800944,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho1.1_04",
+      "leaked_bits": 6,
+      "signature_count": 47,
+      "dimension": 49,
+      "rho": 1.1,
+      "gap": 0.07627791903036041,
+      "margin": -1.3236105386114145,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho1.1_05",
+      "leaked_bits": 6,
+      "signature_count": 47,
+      "dimension": 49,
+      "rho": 1.1,
+      "gap": 0.11536824765147458,
+      "margin": -1.2845202099903004,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho1.1_06",
+      "leaked_bits": 6,
+      "signature_count": 47,
+      "dimension": 49,
+      "rho": 1.1,
+      "gap": 0.20366896261253942,
+      "margin": -1.1962194950292355,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho1.1_07",
+      "leaked_bits": 6,
+      "signature_count": 47,
+      "dimension": 49,
+      "rho": 1.1,
+      "gap": 0.2577718782296188,
+      "margin": -1.1421165794121562,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho1.1_08",
+      "leaked_bits": 6,
+      "signature_count": 47,
+      "dimension": 49,
+      "rho": 1.1,
+      "gap": 0.2972913622411397,
+      "margin": -1.1025970954006352,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho1.1_09",
+      "leaked_bits": 6,
+      "signature_count": 47,
+      "dimension": 49,
+      "rho": 1.1,
+      "gap": 0.21411785713627296,
+      "margin": -1.185770600505502,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho1.3_00",
+      "leaked_bits": 6,
+      "signature_count": 56,
+      "dimension": 58,
+      "rho": 1.3,
+      "gap": 1.1113754817376957,
+      "margin": -0.5456353456750176,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l6_rho1.3_01",
+      "leaked_bits": 6,
+      "signature_count": 56,
+      "dimension": 58,
+      "rho": 1.3,
+      "gap": 1.03500742822456,
+      "margin": -0.6220033991881533,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l6_rho1.3_02",
+      "leaked_bits": 6,
+      "signature_count": 56,
+      "dimension": 58,
+      "rho": 1.3,
+      "gap": 1.08886569223489,
+      "margin": -0.5681451351778233,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho1.3_03",
+      "leaked_bits": 6,
+      "signature_count": 56,
+      "dimension": 58,
+      "rho": 1.3,
+      "gap": 1.0214496213003486,
+      "margin": -0.6355612061123648,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l6_rho1.3_04",
+      "leaked_bits": 6,
+      "signature_count": 56,
+      "dimension": 58,
+      "rho": 1.3,
+      "gap": 0.9614861201096687,
+      "margin": -0.6955247073030446,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho1.3_05",
+      "leaked_bits": 6,
+      "signature_count": 56,
+      "dimension": 58,
+      "rho": 1.3,
+      "gap": 0.9204058800733037,
+      "margin": -0.7366049473394096,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho1.3_06",
+      "leaked_bits": 6,
+      "signature_count": 56,
+      "dimension": 58,
+      "rho": 1.3,
+      "gap": 1.1253794682052103,
+      "margin": -0.531631359207503,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l6_rho1.3_07",
+      "leaked_bits": 6,
+      "signature_count": 56,
+      "dimension": 58,
+      "rho": 1.3,
+      "gap": 0.941473099614484,
+      "margin": -0.7155377277982293,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l6_rho1.3_08",
+      "leaked_bits": 6,
+      "signature_count": 56,
+      "dimension": 58,
+      "rho": 1.3,
+      "gap": 1.0623304569647303,
+      "margin": -0.594680370447983,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l6_rho1.3_09",
+      "leaked_bits": 6,
+      "signature_count": 56,
+      "dimension": 58,
+      "rho": 1.3,
+      "gap": 0.9848289738079643,
+      "margin": -0.672181853604749,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l6_rho1.6_00",
+      "leaked_bits": 6,
+      "signature_count": 69,
+      "dimension": 71,
+      "rho": 1.6,
+      "gap": 1.939429829499261,
+      "margin": -0.08897997647147449,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l6_rho1.6_01",
+      "leaked_bits": 6,
+      "signature_count": 69,
+      "dimension": 71,
+      "rho": 1.6,
+      "gap": 1.8968035258408804,
+      "margin": -0.13160628012985498,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l6_rho1.6_02",
+      "leaked_bits": 6,
+      "signature_count": 69,
+      "dimension": 71,
+      "rho": 1.6,
+      "gap": 1.9556605502672824,
+      "margin": -0.07274925570345303,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l6_rho1.6_03",
+      "leaked_bits": 6,
+      "signature_count": 69,
+      "dimension": 71,
+      "rho": 1.6,
+      "gap": 1.895985980431135,
+      "margin": -0.13242382553960041,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l6_rho1.6_04",
+      "leaked_bits": 6,
+      "signature_count": 69,
+      "dimension": 71,
+      "rho": 1.6,
+      "gap": 1.9045943992387606,
+      "margin": -0.12381540673197478,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l6_rho1.6_05",
+      "leaked_bits": 6,
+      "signature_count": 69,
+      "dimension": 71,
+      "rho": 1.6,
+      "gap": 1.9478933569353103,
+      "margin": -0.0805164490354251,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l6_rho1.6_06",
+      "leaked_bits": 6,
+      "signature_count": 69,
+      "dimension": 71,
+      "rho": 1.6,
+      "gap": 1.9970593962642056,
+      "margin": -0.0313504097065298,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l6_rho1.6_07",
+      "leaked_bits": 6,
+      "signature_count": 69,
+      "dimension": 71,
+      "rho": 1.6,
+      "gap": 1.8697078651033507,
+      "margin": -0.15870194086738465,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l6_rho1.6_08",
+      "leaked_bits": 6,
+      "signature_count": 69,
+      "dimension": 71,
+      "rho": 1.6,
+      "gap": 1.9176423969274765,
+      "margin": -0.11076740904325888,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l6_rho1.6_09",
+      "leaked_bits": 6,
+      "signature_count": 69,
+      "dimension": 71,
+      "rho": 1.6,
+      "gap": 1.8130152672916893,
+      "margin": -0.21539453867904612,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l8_rho0.7_00",
+      "leaked_bits": 8,
+      "signature_count": 23,
+      "dimension": 25,
+      "rho": 0.7,
+      "gap": -3.289859064514957,
+      "margin": -4.00408786943423,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l8_rho0.7_01",
+      "leaked_bits": 8,
+      "signature_count": 23,
+      "dimension": 25,
+      "rho": 0.7,
+      "gap": -3.3158664829146858,
+      "margin": -4.030095287833959,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l8_rho0.7_02",
+      "leaked_bits": 8,
+      "signature_count": 23,
+      "dimension": 25,
+      "rho": 0.7,
+      "gap": -3.2672190694819108,
+      "margin": -3.9814478744011836,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l8_rho0.7_03",
+      "leaked_bits": 8,
+      "signature_count": 23,
+      "dimension": 25,
+      "rho": 0.7,
+      "gap": -3.4884331098006953,
+      "margin": -4.202661914719968,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l8_rho0.7_04",
+      "leaked_bits": 8,
+      "signature_count": 23,
+      "dimension": 25,
+      "rho": 0.7,
+      "gap": -3.3766743430176405,
+      "margin": -4.090903147936913,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l8_rho0.7_05",
+      "leaked_bits": 8,
+      "signature_count": 23,
+      "dimension": 25,
+      "rho": 0.7,
+      "gap": -3.3414801886757175,
+      "margin": -4.05570899359499,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l8_rho0.7_06",
+      "leaked_bits": 8,
+      "signature_count": 23,
+      "dimension": 25,
+      "rho": 0.7,
+      "gap": -3.431053546869947,
+      "margin": -4.14528235178922,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l8_rho0.7_07",
+      "leaked_bits": 8,
+      "signature_count": 23,
+      "dimension": 25,
+      "rho": 0.7,
+      "gap": -3.3140480401399657,
+      "margin": -4.0282768450592386,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l8_rho0.7_08",
+      "leaked_bits": 8,
+      "signature_count": 23,
+      "dimension": 25,
+      "rho": 0.7,
+      "gap": -3.2581548278627395,
+      "margin": -3.9723836327820123,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l8_rho0.7_09",
+      "leaked_bits": 8,
+      "signature_count": 23,
+      "dimension": 25,
+      "rho": 0.7,
+      "gap": -3.1490489847988954,
+      "margin": -3.8632777897181683,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l8_rho0.9_00",
+      "leaked_bits": 8,
+      "signature_count": 29,
+      "dimension": 31,
+      "rho": 0.9,
+      "gap": -1.1859019634323147,
+      "margin": -2.0715456815322133,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l8_rho0.9_01",
+      "leaked_bits": 8,
+      "signature_count": 29,
+      "dimension": 31,
+      "rho": 0.9,
+      "gap": -1.2319414392160013,
+      "margin": -2.1175851573159,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l8_rho0.9_02",
+      "leaked_bits": 8,
+      "signature_count": 29,
+      "dimension": 31,
+      "rho": 0.9,
+      "gap": -1.1913394275971143,
+      "margin": -2.076983145697013,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l8_rho0.9_03",
+      "leaked_bits": 8,
+      "signature_count": 29,
+      "dimension": 31,
+      "rho": 0.9,
+      "gap": -1.2023561160851557,
+      "margin": -2.0879998341850543,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l8_rho0.9_04",
+      "leaked_bits": 8,
+      "signature_count": 29,
+      "dimension": 31,
+      "rho": 0.9,
+      "gap": -1.2442041603493692,
+      "margin": -2.129847878449268,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l8_rho0.9_05",
+      "leaked_bits": 8,
+      "signature_count": 29,
+      "dimension": 31,
+      "rho": 0.9,
+      "gap": -1.1344465209777184,
+      "margin": -2.020090239077617,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l8_rho0.9_06",
+      "leaked_bits": 8,
+      "signature_count": 29,
+      "dimension": 31,
+      "rho": 0.9,
+      "gap": -1.1775532644085445,
+      "margin": -2.063196982508443,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l8_rho0.9_07",
+      "leaked_bits": 8,
+      "signature_count": 29,
+      "dimension": 31,
+      "rho": 0.9,
+      "gap": -1.0991457513788134,
+      "margin": -1.984789469478712,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l8_rho0.9_08",
+      "leaked_bits": 8,
+      "signature_count": 29,
+      "dimension": 31,
+      "rho": 0.9,
+      "gap": -1.0926168754754997,
+      "margin": -1.9782605935753983,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l8_rho0.9_09",
+      "leaked_bits": 8,
+      "signature_count": 29,
+      "dimension": 31,
+      "rho": 0.9,
+      "gap": -1.115044522268164,
+      "margin": -2.0006882403680626,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l8_rho1.0_00",
+      "leaked_bits": 8,
+      "signature_count": 32,
+      "dimension": 34,
+      "rho": 1.0,
+      "gap": -0.3067359271973942,
+      "margin": -1.2780871018876054,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l8_rho1.0_01",
+      "leaked_bits": 8,
+      "signature_count": 32,
+      "dimension": 34,
+      "rho": 1.0,
+      "gap": -0.40458449973993993,
+      "margin": -1.3759356744301512,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l8_rho1.0_02",
+      "leaked_bits": 8,
+      "signature_count": 32,
+      "dimension": 34,
+      "rho": 1.0,
+      "gap": -0.292164494981364,
+      "margin": -1.2635156696715752,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l8_rho1.0_03",
+      "leaked_bits": 8,
+      "signature_count": 32,
+      "dimension": 34,
+      "rho": 1.0,
+      "gap": -0.2613759306846646,
+      "margin": -1.2327271053748758,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l8_rho1.0_04",
+      "leaked_bits": 8,
+      "signature_count": 32,
+      "dimension": 34,
+      "rho": 1.0,
+      "gap": -0.3381193638866762,
+      "margin": -1.3094705385768874,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l8_rho1.0_05",
+      "leaked_bits": 8,
+      "signature_count": 32,
+      "dimension": 34,
+      "rho": 1.0,
+      "gap": -0.4229561074618573,
+      "margin": -1.3943072821520686,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l8_rho1.0_06",
+      "leaked_bits": 8,
+      "signature_count": 32,
+      "dimension": 34,
+      "rho": 1.0,
+      "gap": -0.5152634432370178,
+      "margin": -1.486614617927229,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l8_rho1.0_07",
+      "leaked_bits": 8,
+      "signature_count": 32,
+      "dimension": 34,
+      "rho": 1.0,
+      "gap": -0.5245491192060854,
+      "margin": -1.4959002938962966,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l8_rho1.0_08",
+      "leaked_bits": 8,
+      "signature_count": 32,
+      "dimension": 34,
+      "rho": 1.0,
+      "gap": -0.4788226132558293,
+      "margin": -1.4501737879460406,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l8_rho1.0_09",
+      "leaked_bits": 8,
+      "signature_count": 32,
+      "dimension": 34,
+      "rho": 1.0,
+      "gap": -0.3243732190331343,
+      "margin": -1.2957243937233456,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l8_rho1.1_00",
+      "leaked_bits": 8,
+      "signature_count": 36,
+      "dimension": 38,
+      "rho": 1.1,
+      "gap": 0.5209232575588771,
+      "margin": -0.5647045259184178,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l8_rho1.1_01",
+      "leaked_bits": 8,
+      "signature_count": 36,
+      "dimension": 38,
+      "rho": 1.1,
+      "gap": 0.49149659863371653,
+      "margin": -0.5941311848435784,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l8_rho1.1_02",
+      "leaked_bits": 8,
+      "signature_count": 36,
+      "dimension": 38,
+      "rho": 1.1,
+      "gap": 0.5024248083375369,
+      "margin": -0.583202975139758,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l8_rho1.1_03",
+      "leaked_bits": 8,
+      "signature_count": 36,
+      "dimension": 38,
+      "rho": 1.1,
+      "gap": 0.44323285173470595,
+      "margin": -0.642394931742589,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l8_rho1.1_04",
+      "leaked_bits": 8,
+      "signature_count": 36,
+      "dimension": 38,
+      "rho": 1.1,
+      "gap": 0.47300862150018474,
+      "margin": -0.6126191619771102,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l8_rho1.1_05",
+      "leaked_bits": 8,
+      "signature_count": 36,
+      "dimension": 38,
+      "rho": 1.1,
+      "gap": 0.5009953071235032,
+      "margin": -0.5846324763537918,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l8_rho1.1_06",
+      "leaked_bits": 8,
+      "signature_count": 36,
+      "dimension": 38,
+      "rho": 1.1,
+      "gap": 0.4585736275774934,
+      "margin": -0.6270541558998015,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l8_rho1.1_07",
+      "leaked_bits": 8,
+      "signature_count": 36,
+      "dimension": 38,
+      "rho": 1.1,
+      "gap": 0.3896871907243167,
+      "margin": -0.6959405927529783,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l8_rho1.1_08",
+      "leaked_bits": 8,
+      "signature_count": 36,
+      "dimension": 38,
+      "rho": 1.1,
+      "gap": 0.45291567694044943,
+      "margin": -0.6327121065368455,
+      "success": false
+    },
+    {
+      "exp_id": "d5_l8_rho1.1_09",
+      "leaked_bits": 8,
+      "signature_count": 36,
+      "dimension": 38,
+      "rho": 1.1,
+      "gap": 0.5155452536782263,
+      "margin": -0.5700825297990686,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l8_rho1.3_00",
+      "leaked_bits": 8,
+      "signature_count": 42,
+      "dimension": 44,
+      "rho": 1.3,
+      "gap": 1.495943986857469,
+      "margin": 0.23890129019954864,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l8_rho1.3_01",
+      "leaked_bits": 8,
+      "signature_count": 42,
+      "dimension": 44,
+      "rho": 1.3,
+      "gap": 1.5432936031567124,
+      "margin": 0.2862509064987919,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l8_rho1.3_02",
+      "leaked_bits": 8,
+      "signature_count": 42,
+      "dimension": 44,
+      "rho": 1.3,
+      "gap": 1.4910228517488235,
+      "margin": 0.23398015509090309,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l8_rho1.3_03",
+      "leaked_bits": 8,
+      "signature_count": 42,
+      "dimension": 44,
+      "rho": 1.3,
+      "gap": 1.5370453523819947,
+      "margin": 0.28000265572407423,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l8_rho1.3_04",
+      "leaked_bits": 8,
+      "signature_count": 42,
+      "dimension": 44,
+      "rho": 1.3,
+      "gap": 1.4956364192009914,
+      "margin": 0.23859372254307099,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l8_rho1.3_05",
+      "leaked_bits": 8,
+      "signature_count": 42,
+      "dimension": 44,
+      "rho": 1.3,
+      "gap": 1.3940549973959264,
+      "margin": 0.13701230073800597,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l8_rho1.3_06",
+      "leaked_bits": 8,
+      "signature_count": 42,
+      "dimension": 44,
+      "rho": 1.3,
+      "gap": 1.3736511477339377,
+      "margin": 0.11660845107601725,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l8_rho1.3_07",
+      "leaked_bits": 8,
+      "signature_count": 42,
+      "dimension": 44,
+      "rho": 1.3,
+      "gap": 1.5861971679829594,
+      "margin": 0.32915447132503894,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l8_rho1.3_08",
+      "leaked_bits": 8,
+      "signature_count": 42,
+      "dimension": 44,
+      "rho": 1.3,
+      "gap": 1.5614385772221908,
+      "margin": 0.30439588056427036,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l8_rho1.3_09",
+      "leaked_bits": 8,
+      "signature_count": 42,
+      "dimension": 44,
+      "rho": 1.3,
+      "gap": 1.3448477562211565,
+      "margin": 0.08780505956323603,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l8_rho1.6_00",
+      "leaked_bits": 8,
+      "signature_count": 52,
+      "dimension": 54,
+      "rho": 1.6,
+      "gap": 2.738823603909168,
+      "margin": 1.1960893852835384,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l8_rho1.6_01",
+      "leaked_bits": 8,
+      "signature_count": 52,
+      "dimension": 54,
+      "rho": 1.6,
+      "gap": 2.7533361220551456,
+      "margin": 1.210601903429516,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l8_rho1.6_02",
+      "leaked_bits": 8,
+      "signature_count": 52,
+      "dimension": 54,
+      "rho": 1.6,
+      "gap": 2.6423492460755824,
+      "margin": 1.0996150274499528,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l8_rho1.6_03",
+      "leaked_bits": 8,
+      "signature_count": 52,
+      "dimension": 54,
+      "rho": 1.6,
+      "gap": 2.713892101833551,
+      "margin": 1.1711578832079212,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l8_rho1.6_04",
+      "leaked_bits": 8,
+      "signature_count": 52,
+      "dimension": 54,
+      "rho": 1.6,
+      "gap": 2.826848897879131,
+      "margin": 1.2841146792535014,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l8_rho1.6_05",
+      "leaked_bits": 8,
+      "signature_count": 52,
+      "dimension": 54,
+      "rho": 1.6,
+      "gap": 2.722389502129033,
+      "margin": 1.1796552835034035,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l8_rho1.6_06",
+      "leaked_bits": 8,
+      "signature_count": 52,
+      "dimension": 54,
+      "rho": 1.6,
+      "gap": 2.603327890591572,
+      "margin": 1.0605936719659426,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l8_rho1.6_07",
+      "leaked_bits": 8,
+      "signature_count": 52,
+      "dimension": 54,
+      "rho": 1.6,
+      "gap": 2.460867805690384,
+      "margin": 0.9181335870647545,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l8_rho1.6_08",
+      "leaked_bits": 8,
+      "signature_count": 52,
+      "dimension": 54,
+      "rho": 1.6,
+      "gap": 2.6039380931137543,
+      "margin": 1.0612038744881247,
+      "success": true
+    },
+    {
+      "exp_id": "d5_l8_rho1.6_09",
+      "leaked_bits": 8,
+      "signature_count": 52,
+      "dimension": 54,
+      "rho": 1.6,
+      "gap": 2.66463712762976,
+      "margin": 1.1219029090041304,
+      "success": true
+    }
+  ]
+}
