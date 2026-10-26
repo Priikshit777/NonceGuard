@@ -26,7 +26,13 @@ import {
 } from './types';
 
 export const App: React.FC = () => {
-  const [activeSection, setActiveSection] = useState<string>('overview');
+  const getInitialSection = () => {
+    const hash = window.location.hash.replace('#', '').toLowerCase();
+    const valid = ['overview', 'phase2a', 'phase2b', 'replication', 'demo', 'pipeline', 'limitations'];
+    return valid.includes(hash) ? hash : 'overview';
+  };
+
+  const [activeSection, setActiveSection] = useState<string>(getInitialSection);
   const [phase2aData, setPhase2aData] = useState<Phase2AFullDataset | null>(null);
   const [d5Data, setD5Data] = useState<D5GridDataset | null>(null);
   const [overlayData, setOverlayData] = useState<DiagnosticOverlayDataset | null>(null);
@@ -34,6 +40,23 @@ export const App: React.FC = () => {
   const [replicationData, setReplicationData] = useState<ReplicationDataset | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+
+  const switchSection = (sec: string) => {
+    setActiveSection(sec);
+    window.location.hash = sec;
+  };
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const hash = window.location.hash.replace('#', '').toLowerCase();
+      const valid = ['overview', 'phase2a', 'phase2b', 'replication', 'demo', 'pipeline', 'limitations'];
+      if (valid.includes(hash)) {
+        setActiveSection(hash);
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
 
   useEffect(() => {
     const loadAllDatasets = async () => {
@@ -116,49 +139,49 @@ export const App: React.FC = () => {
       <nav className="nav-bar">
         <button
           className={`nav-btn ${activeSection === 'overview' ? 'active' : ''}`}
-          onClick={() => setActiveSection('overview')}
+          onClick={() => switchSection('overview')}
         >
           <Activity size={15} />
           1. Overview
         </button>
         <button
           className={`nav-btn ${activeSection === 'phase2a' ? 'active' : ''}`}
-          onClick={() => setActiveSection('phase2a')}
+          onClick={() => switchSection('phase2a')}
         >
           <LayoutGrid size={15} />
           2. Phase 2A Grid
         </button>
         <button
           className={`nav-btn ${activeSection === 'phase2b' ? 'active' : ''}`}
-          onClick={() => setActiveSection('phase2b')}
+          onClick={() => switchSection('phase2b')}
         >
           <Scale size={15} />
           3. LLL vs BKZ
         </button>
         <button
           className={`nav-btn ${activeSection === 'replication' ? 'active' : ''}`}
-          onClick={() => setActiveSection('replication')}
+          onClick={() => switchSection('replication')}
         >
           <GitCompare size={15} />
           4. Replication
         </button>
         <button
           className={`nav-btn ${activeSection === 'demo' ? 'active' : ''}`}
-          onClick={() => setActiveSection('demo')}
+          onClick={() => switchSection('demo')}
         >
           <Terminal size={15} />
           5. Live Demo
         </button>
         <button
           className={`nav-btn ${activeSection === 'pipeline' ? 'active' : ''}`}
-          onClick={() => setActiveSection('pipeline')}
+          onClick={() => switchSection('pipeline')}
         >
           <Workflow size={15} />
           6. Attack Pipeline
         </button>
         <button
           className={`nav-btn ${activeSection === 'limitations' ? 'active' : ''}`}
-          onClick={() => setActiveSection('limitations')}
+          onClick={() => switchSection('limitations')}
         >
           <ShieldAlert size={15} />
           7. Reproducibility
