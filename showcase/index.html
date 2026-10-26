@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NonceGuard | Empirical Lattice Attacks on Nonce-Leaking ECDSA</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header class="app-header">
+    <div class="logo-area">
+      <span class="logo-badge">SEC / RESEARCH</span>
+      <span class="logo-title">NonceGuard</span>
+      <span class="logo-subtitle">Viva Research Showcase</span>
+    </div>
+    <nav class="main-nav">
+      <a href="#overview" class="active">Overview</a>
+      <a href="#pipeline">Attack Pipeline</a>
+      <a href="#phase2a">Phase 2A Grid</a>
+      <a href="#lattice-intel">Lattice Intelligence</a>
+      <a href="#bkz-pilot">LLL vs. BKZ</a>
+      <a href="#replication">Replication</a>
+      <a href="#demo">Live Demo</a>
+      <a href="#limitations">Limitations</a>
+    </nav>
+  </header>
+
+  <div class="container">
+
+    <!-- Section 1: Overview -->
+    <section id="overview" class="dashboard-section">
+      <div class="section-header">
+        <span class="section-tag">Executive Summary</span>
+        <h1 class="section-title">NonceGuard: Empirical Lattice Attacks on Nonce-Leaking ECDSA</h1>
+        <p class="section-desc">
+          An empirical investigation into private-key recovery boundaries from partial most-significant-bit (MSB) nonce leakage via the Hidden Number Problem (HNP) and lattice reduction algorithms (LLL, BKZ-10, BKZ-20) on secp256k1.
+        </p>
+      </div>
+
+      <!-- Scope Notice -->
+      <div class="notice-box">
+        <strong>Strict Ethical & Scientific Scope:</strong> All private keys, nonces, message digests, and signatures in this research are synthetically generated under controlled laboratory parameters. No real wallets, live networks, blockchain transactions, or live user funds were targeted, observed, or compromised.
+      </div>
+
+      <!-- Key Metrics Cards -->
+      <div class="metrics-grid">
+        <div class="metric-card accent-cyan">
+          <div class="metric-label">Phase 2A Experiments</div>
+          <div class="metric-value" id="val-p2a-total">250</div>
+          <div class="metric-sub" id="val-p2a-succ">22 Verified Recoveries (8.8%)</div>
+        </div>
+
+        <div class="metric-card accent-purple">
+          <div class="metric-label">Phase 2B Pilot Reductions</div>
+          <div class="metric-value" id="val-p2b-runs">205</div>
+          <div class="metric-sub" id="val-p2b-paired">69 Paired Instances (3 Algorithms)</div>
+        </div>
+
+        <div class="metric-card accent-emerald">
+          <div class="metric-label">BKZ-20 Superiority</div>
+          <div class="metric-value">+35</div>
+          <div class="metric-sub">Recovered by BKZ-20 where LLL failed (0 regressions)</div>
+        </div>
+
+        <div class="metric-card accent-amber">
+          <div class="metric-label">Target Elliptic Curve</div>
+          <div class="metric-value">secp256k1</div>
+          <div class="metric-sub">256-bit prime order n, LLL & BKZ</div>
+        </div>
+      </div>
+
+      <!-- Research Question Card -->
+      <div class="card">
+        <div class="card-title">
+          <span>Primary Research Question</span>
+          <span style="font-size: 0.75rem; color: var(--accent-cyan); font-family: var(--font-mono);">FORMAL DEFINITION</span>
+        </div>
+        <p style="font-size: 1.05rem; color: #e2e8f0; font-style: italic; margin-bottom: 0.75rem;">
+          "How well do the information bound <span style="font-family: var(--font-mono); font-style: normal; color: var(--accent-cyan);">m &middot; l &gtrsim; log<sub>2</sub>(n)</span>, the Gaussian-heuristic gap, and the LLL approximation-factor margin predict empirical recovery of synthetic secp256k1 keys from MSB nonce leakage, and does BKZ-10/20 change that boundary?"
+        </p>
+        <p style="font-size: 0.85rem; color: var(--text-muted);">
+          <strong>Scientific Framing:</strong> NonceGuard is a calibration and replication study of standard HNP lattice attacks. We do not claim a new attack or novel theoretical bound; we empirically test how closely published heuristic predictors account for actual LLL and BKZ recovery on 256-bit parameters.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 2: Attack Pipeline -->
+    <section id="pipeline" class="dashboard-section">
+      <div class="section-header">
+        <span class="section-tag">Methodological Architecture</span>
+        <h2 class="section-title">Cryptanalytic Attack Pipeline</h2>
+        <p class="section-desc">
+          Seven-stage mathematical and algorithmic pipeline transforming partial MSB nonce leakage into verified ECDSA private keys.
+        </p>
+      </div>
+
+      <div class="pipeline-flow">
+        <div class="pipeline-step">
+          <span class="step-num">STAGE 01</span>
+          <h3 class="step-title">Key & Signatures</h3>
+          <p class="step-body">
+            Generate synthetic private key <span style="font-family: var(--font-mono);">d &in; [1, n-1]</span> and public key <span style="font-family: var(--font-mono);">Q = [d]G</span>. For message hashes <span style="font-family: var(--font-mono);">z<sub>i</sub></span>, generate signatures <span style="font-family: var(--font-mono);">(r<sub>i</sub>, s<sub>i</sub>)</span> using secret random nonces <span style="font-family: var(--font-mono);">k<sub>i</sub></span>.
+          </p>
+          <div class="step-formula">s<sub>i</sub> &middot; k<sub>i</sub> &equiv; z<sub>i</sub> + r<sub>i</sub> &middot; d (mod n)</div>
+        </div>
+
+        <div class="pipeline-step">
+          <span class="step-num">STAGE 02</span>
+          <h3 class="step-title">Controlled MSB Leakage</h3>
+          <p class="step-body">
+            Simulate side-channel observation of top <span style="font-family: var(--font-mono);">l</span> most-significant bits. Decompose nonce into public known bits and unknown lower bits bounded by <span style="font-family: var(--font-mono);">B = 2<sup>256-l</sup></span>.
+          </p>
+          <div class="step-formula">k<sub>i</sub> = k<sub>MSB, i</sub> &middot; 2<sup>256-l</sup> + k<sub>LSB, i</sub></div>
+        </div>
+
+        <div class="pipeline-step">
+          <span class="step-num">STAGE 03</span>
+          <h3 class="step-title">HNP & Centered Error</h3>
+          <p class="step-body">
+            Multiply signature equation by <span style="font-family: var(--font-mono);">s<sub>i</sub><sup>-1</sup></span>. Center unknown nonce bits around zero to halve error magnitude: <span style="font-family: var(--font-mono);">e<sub>i</sub> = k<sub>LSB, i</sub> - B/2 &in; [-B/2, B/2]</span>.
+          </p>
+          <div class="step-formula">&alpha;<sub>i</sub> d - u<sub>i</sub> &equiv; e<sub>i</sub> (mod n)</div>
+        </div>
+
+        <div class="pipeline-step">
+          <span class="step-num">STAGE 04</span>
+          <h3 class="step-title">Lattice Construction</h3>
+          <p class="step-body">
+            Construct an <span style="font-family: var(--font-mono);">(m+2) &times; (m+2)</span> integer matrix with scaling factor <span style="font-family: var(--font-mono);">S = 2<sup>l</sup></span>. The target vector <span style="font-family: var(--font-mono);">v = (S&middot;e<sub>1</sub>, ..., d, -n)</span> is embedded via <span style="font-family: var(--font-mono);">v = C &middot; M</span>.
+          </p>
+          <div class="step-formula">dim = m+2, det(M) = 2<sup>m&middot;l</sup> &middot; n<sup>m+1</sup></div>
+        </div>
+
+        <div class="pipeline-step">
+          <span class="step-num">STAGE 05</span>
+          <h3 class="step-title">Basis Reduction</h3>
+          <p class="step-body">
+            Execute lattice basis reduction (LLL with <span style="font-family: var(--font-mono);">&delta; = 0.99</span>, or BKZ with block size <span style="font-family: var(--font-mono);">&beta; &in; {10, 20}</span>) to find short basis vectors without exponential enumeration.
+          </p>
+          <div class="step-formula">B<sub>red</sub> = LLL(M, &delta;=0.99)</div>
+        </div>
+
+        <div class="pipeline-step">
+          <span class="step-num">STAGE 06</span>
+          <h3 class="step-title">Candidate Extraction</h3>
+          <p class="step-body">
+            Scan basis rows for last coordinate <span style="font-family: var(--font-mono);">&plusmn;n</span>. If <span style="font-family: var(--font-mono);">row[m+1] == -n</span>, extract <span style="font-family: var(--font-mono);">d<sub>cand</sub> = row[m] mod n</span>; if <span style="font-family: var(--font-mono);">+n</span>, extract <span style="font-family: var(--font-mono);">(-row[m]) mod n</span>.
+          </p>
+          <div class="step-formula">d<sub>cand</sub> = (&plusmn; row[m]) mod n</div>
+        </div>
+
+        <div class="pipeline-step">
+          <span class="step-num">STAGE 07</span>
+          <h3 class="step-title">Cryptographic Verification</h3>
+          <p class="step-body">
+            Strictly verify candidate private key via independent curve point multiplication against public key <span style="font-family: var(--font-mono);">Q</span>. Reject if check fails.
+          </p>
+          <div class="step-formula">[d<sub>cand</sub>]G == Q (Strict Ground Truth)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Phase 2A Grid -->
+    <section id="phase2a" class="dashboard-section">
+      <div class="section-header">
+        <span class="section-tag">Baseline Benchmark</span>
+        <h2 class="section-title">Phase 2A: Clean-Leakage LLL Recovery Grid</h2>
+        <p class="section-desc">
+          Empirical recovery rate across 25 parameter configurations (<span style="font-family: var(--font-mono);">l &in; {3, 4, 5, 6, 8}</span> bits &times; <span style="font-family: var(--font-mono);">m &in; {10, 20, 30, 40, 50}</span> signatures, 10 deterministic trials per cell = 250 total runs).
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Interactive Recovery Rate Heatmap (250 Experiments)</span>
+          <span style="font-size: 0.8rem; color: var(--text-dim);">CLICK ANY CELL TO INSPECT</span>
+        </div>
+
+        <div class="heatmap-container">
+          <table class="heatmap-table" id="phase2a-heatmap-table">
+            <!-- Populated via JavaScript from actual CSV data -->
+          </table>
+        </div>
+
+        <!-- Inspector Panel -->
+        <div class="inspector-panel" id="heatmap-inspector">
+          <div style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--accent-cyan); margin-bottom: 0.35rem;">
+            [CELL INSPECTION]
+          </div>
+          <div id="inspector-content" style="color: var(--text-main); font-size: 0.9rem;">
+            Hover over or click any cell above to view exact recovery rates, lattice dimensions, average runtimes, and Gaussian Heuristic gap metrics.
+          </div>
+        </div>
+
+        <!-- Analytical Interpretation -->
+        <div style="margin-top: 1.5rem; border-top: 1px solid var(--border-subtle); padding-top: 1rem;">
+          <h4 style="color: #fff; font-size: 0.95rem; margin-bottom: 0.5rem;">Empirical Observations:</h4>
+          <ul style="color: var(--text-muted); font-size: 0.88rem; padding-left: 1.25rem; line-height: 1.6;">
+            <li><strong>Sub-Threshold Extinction (<span style="font-family: var(--font-mono);">l &le; 5</span> bits):</strong> For <span style="font-family: var(--font-mono);">l &in; {3, 4, 5}</span> across all <span style="font-family: var(--font-mono);">m &le; 50</span>, empirical recovery is strictly 0/10. At <span style="font-family: var(--font-mono);">l=5, m=50</span>, total acquired leakage is <span style="font-family: var(--font-mono);">50 &times; 5 = 250 bits &lt; 256 bits</span>, falling below the information bound.</li>
+            <li><strong>Transition Threshold (<span style="font-family: var(--font-mono);">l = 6</span> bits):</strong> Recovery emerges at <span style="font-family: var(--font-mono);">m = 50</span> (2/10, 20.0%), where acquired leakage reaches 300 bits (<span style="font-family: var(--font-mono);">&rho; = 1.17</span>) and the Gaussian Heuristic gap turns positive (<span style="font-family: var(--font-mono);">+0.47 bits</span>).</li>
+            <li><strong>Consistent Saturation (<span style="font-family: var(--font-mono);">l = 8</span> bits):</strong> Rapid transition from 0/10 at <span style="font-family: var(--font-mono);">m &le; 30</span> to 10/10 (100.0%) at <span style="font-family: var(--font-mono);">m = 40</span> and <span style="font-family: var(--font-mono);">m = 50</span>, where the gap exceeds <span style="font-family: var(--font-mono);">+1.1 bits</span>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Lattice Intelligence -->
+    <section id="lattice-intel" class="dashboard-section">
+      <div class="section-header">
+        <span class="section-tag">Predictive Mechanics</span>
+        <h2 class="section-title">Lattice Intelligence: Geometric Predictors</h2>
+        <p class="section-desc">
+          Evaluating how well the normalized leakage load (&rho;), Gaussian Heuristic gap, and LLL approximation margin account for empirical recovery across 430 fresh instances.
+        </p>
+      </div>
+
+      <!-- Theory Cards Grid -->
+      <div class="metrics-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+        <div class="card">
+          <div class="card-title" style="color: var(--accent-cyan);">1. Information Bound (&rho;)</div>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">
+            Normalized ratio of acquired nonce leakage bits to private key entropy (256 bits):
+          </p>
+          <div class="step-formula">&rho; = (m &middot; l) / 256</div>
+          <p style="font-size: 0.8rem; color: var(--text-dim); margin-top: 0.5rem;">
+            <strong>Information Floor:</strong> Solvability requires <span style="font-family: var(--font-mono);">&rho; &ge; 1.0</span>. However, <span style="font-family: var(--font-mono);">&rho; &gt; 1.0</span> is necessary but not sufficient due to lattice dimension growth.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="color: var(--accent-emerald);">2. Gaussian Heuristic Gap</div>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">
+            Difference between the expected first minimum &lambda;<sub>GH</sub> and target vector norm ||v||:
+          </p>
+          <div class="step-formula">gap = log<sub>2</sub>(&lambda;<sub>GH</sub>) - log<sub>2</sub>(||v||)</div>
+          <p style="font-size: 0.8rem; color: var(--text-dim); margin-top: 0.5rem;">
+            <strong>Geometric Heuristic:</strong> When <span style="font-family: var(--font-mono);">gap &lt; 0</span>, the lattice contains shorter non-target vectors, rendering shortest-vector recovery unlikely.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="color: var(--accent-purple);">3. LLL Approximation Margin</div>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">
+            Accounts for LLL's worst-case geometric approximation factor <span style="font-family: var(--font-mono);">1.02<sup>D</sup></span> (Nguyen &amp; Stehl&eacute;):
+          </p>
+          <div class="step-formula">margin = gap - log<sub>2</sub>(1.02) &middot; D</div>
+          <p style="font-size: 0.8rem; color: var(--text-dim); margin-top: 0.5rem;">
+            <strong>Unified Collapse:</strong> Logistic regression demonstrates that recovery across all dimensions collapses onto a single sigmoid curve in <span style="font-family: var(--font-mono);">margin</span>.
+          </p>
+        </div>
+      </div>
+
+      <!-- Chart Tabs -->
+      <div class="card" style="margin-top: 1.5rem;">
+        <div class="tabs-header">
+          <button class="tab-btn active" onclick="switchIntelTab('tab-margin')">Success vs. LLL Margin</button>
+          <button class="tab-btn" onclick="switchIntelTab('tab-rho')">Success vs. Leakage Load (&rho;)</button>
+          <button class="tab-btn" onclick="switchIntelTab('tab-gap')">Per-Instance Gap Rug Plot</button>
+        </div>
+
+        <!-- Tab 1: Margin -->
+        <div id="tab-margin" class="tab-content active">
+          <div class="chart-wrapper-tall">
+            <canvas id="chart-margin"></canvas>
+          </div>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.75rem;">
+            <strong>Logistic Fit (N=430 instances):</strong> <span style="font-family: var(--font-mono); color: var(--accent-cyan);">logit(p) = 12.1303 + 18.7720 &middot; margin</span>. The 50% recovery threshold sits at <span style="font-family: var(--font-mono); font-weight: 700; color: #fff;">margin = -0.6462 bits</span>. Bivariate regression confirms the empirical penalty per dimension is <span style="font-family: var(--font-mono);">0.02717 bits/dim</span>, agreeing with theoretical <span style="font-family: var(--font-mono);">log<sub>2</sub>(1.02) = 0.02857</span> within 4.9%.
+          </p>
+        </div>
+
+        <!-- Tab 2: Rho -->
+        <div id="tab-rho" class="tab-content">
+          <div class="chart-wrapper-tall">
+            <canvas id="chart-rho"></canvas>
+          </div>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.75rem;">
+            <strong>Information Floor:</strong> At <span style="font-family: var(--font-mono);">&rho; &le; 1.0</span>, success is 0%. For <span style="font-family: var(--font-mono);">l = 8</span>, recovery rises sharply at <span style="font-family: var(--font-mono);">&rho; &ge; 1.1</span>. For <span style="font-family: var(--font-mono);">l = 4</span>, recovery fails even at <span style="font-family: var(--font-mono);">&rho; = 1.6</span> (<span style="font-family: var(--font-mono);">D = 105</span>) due to the dimensional penalty of LLL.
+          </p>
+        </div>
+
+        <!-- Tab 3: Gap Rug -->
+        <div id="tab-gap" class="tab-content">
+          <div class="chart-wrapper-tall">
+            <canvas id="chart-gap"></canvas>
+          </div>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.75rem;">
+            <strong>Rug Distribution:</strong> Zero successes occur when <span style="font-family: var(--font-mono);">gap &lt; 0</span>. All successes cluster at positive gaps, requiring an empirical margin of <span style="font-family: var(--font-mono);">+0.5 to +1.5 bits</span> depending on lattice dimension.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: LLL vs BKZ Pilot -->
+    <section id="bkz-pilot" class="dashboard-section">
+      <div class="section-header">
+        <span class="section-tag">Algorithm Comparison</span>
+        <h2 class="section-title">Phase 2B Pilot: LLL vs. BKZ-10 vs. BKZ-20</h2>
+        <p class="section-desc">
+          Evaluating whether block Korkine-Zolotarev reduction shifts the empirical recovery boundary on 69 identical paired synthetic instances across 8 parameter cells.
+        </p>
+      </div>
+
+      <!-- Small Sample Warning -->
+      <div class="notice-box warning">
+        <strong>Preliminary Pilot Calibration:</strong> Sample size is <span style="font-family: var(--font-mono);">N = 10</span> instances per cell (<span style="font-family: var(--font-mono);">N = 5</span> for control). Binomial Wilson 95% confidence intervals have widths of approximately &plusmn;25 to 30 percentage points. These results illustrate directional boundary shifts, not high-precision asymptotic probabilities.
+      </div>
+
+      <!-- Paired Outcome Statistics -->
+      <div class="paired-grid">
+        <div class="paired-card">
+          <div class="metric-label">Both Succeeded</div>
+          <div class="paired-val" style="color: var(--accent-cyan);" id="paired-both">14</div>
+          <div class="metric-sub">20.3% of paired instances</div>
+        </div>
+
+        <div class="paired-card">
+          <div class="metric-label">Only BKZ-20 Succeeded</div>
+          <div class="paired-val" style="color: var(--accent-emerald);" id="paired-only-bkz">+35</div>
+          <div class="metric-sub">50.7% — LLL failed, BKZ won</div>
+        </div>
+
+        <div class="paired-card">
+          <div class="metric-label">Only LLL Succeeded</div>
+          <div class="paired-val" style="color: var(--accent-rose);" id="paired-only-lll">0</div>
+          <div class="metric-sub">0.0% — Zero LLL regressions</div>
+        </div>
+
+        <div class="paired-card">
+          <div class="metric-label">Neither Succeeded</div>
+          <div class="paired-val" style="color: var(--text-dim);" id="paired-neither">20</div>
+          <div class="metric-sub">29.0% — Sub-margin / barrier cells</div>
+        </div>
+      </div>
+
+      <!-- Grouped Comparison Chart -->
+      <div class="card" style="margin-top: 1.5rem;">
+        <div class="card-title">
+          <span>Comparative Recovery Rates by Parameter Cell (l, m)</span>
+          <span style="font-size: 0.8rem; color: var(--text-dim);">FPLLL &bull; DELTA=0.99 &bull; MAX_LOOPS=8</span>
+        </div>
+        <div class="chart-wrapper-tall">
+          <canvas id="chart-bkz-comparison"></canvas>
+        </div>
+
+        <!-- Comparative Table -->
+        <div class="table-responsive" style="margin-top: 1.5rem;">
+          <table class="research-table" id="bkz-summary-table">
+            <thead>
+              <tr>
+                <th>Cell (l, m)</th>
+                <th>Dim (D)</th>
+                <th>Mean Gap</th>
+                <th>LLL Success</th>
+                <th>BKZ-10 Success</th>
+                <th>BKZ-20 Success</th>
+                <th>Median Runtime (LLL / B10 / B20)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Populated via JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6: External Replication -->
+    <section id="replication" class="dashboard-section">
+      <div class="section-header">
+        <span class="section-tag">Independent Validation</span>
+        <h2 class="section-title">External Published Replication (Breitner &amp; Heninger FC 2019)</h2>
+        <p class="section-desc">
+          Validating NonceGuard's attack pipeline against published synthetic benchmarks on secp256k1 from Breitner &amp; Heninger (FC 2019, Section 4.5).
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Published Benchmarks vs. NonceGuard Empirical Replications (20 Trials / Cell)</span>
+        </div>
+
+        <div class="table-responsive">
+          <table class="research-table" id="replication-table">
+            <thead>
+              <tr>
+                <th>Benchmark Cell</th>
+                <th>Nonce Length</th>
+                <th>Params (l, m)</th>
+                <th>NonceGuard Dim</th>
+                <th>BH Published Dim</th>
+                <th>BH Published Rate</th>
+                <th>NonceGuard Measured</th>
+                <th>Wilson 95% CI</th>
+                <th>Mean Runtime</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Populated via JavaScript -->
+            </tbody>
+          </table>
+        </div>
+
+        <div style="margin-top: 1rem; font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;">
+          <strong>Dimensionality Difference Note:</strong> Breitner &amp; Heninger eliminate the secret variable <span style="font-family: var(--font-mono);">y</span> (private key <span style="font-family: var(--font-mono);">d</span>) algebraically across adjacent equations (BH Section 4.2), producing an <span style="font-family: var(--font-mono);">(m+1)</span>-dimensional lattice. NonceGuard preserves <span style="font-family: var(--font-mono);">d</span> in a Kannan primal embedding, yielding an <span style="font-family: var(--font-mono);">(m+2)</span>-dimensional lattice. Despite NonceGuard's basis being 1 dimension larger, empirical recovery rates match published figures in the expected ballpark.
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 7: Live Demonstration -->
+    <section id="demo" class="dashboard-section">
+      <div class="section-header">
+        <span class="section-tag">Interactive Terminal Protocol</span>
+        <h2 class="section-title">Reproducible Live Demonstration</h2>
+        <p class="section-desc">
+          Run the deterministic end-to-end demonstration in under 3 seconds from the local command line.
+        </p>
+      </div>
+
+      <div class="card">
+        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">
+          To ensure strict safety and avoid browser-to-process execution vulnerabilities, run the verified deterministic demo script directly in your terminal:
+        </p>
+
+        <div class="terminal-card">
+          <div class="terminal-header">
+            <div class="terminal-dots">
+              <span class="terminal-dot red"></span>
+              <span class="terminal-dot yellow"></span>
+              <span class="terminal-dot green"></span>
+            </div>
+            <span class="terminal-title">Terminal &mdash; sage -python experiments/demo/run_demo.py</span>
+            <button class="copy-btn" onclick="copyDemoCmd()">Copy Command</button>
+          </div>
+          <div class="terminal-body">
+            <span class="terminal-prompt">$ </span><span id="demo-cmd-text">/Applications/SageMath-10-9.app/Contents/Frameworks/Sage.framework/Versions/Current/local/bin/sage -python experiments/demo/run_demo.py</span>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin-top: 1.25rem;">
+          <div style="background: var(--bg-secondary); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 1rem;">
+            <div style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent-emerald); font-weight: 700; margin-bottom: 0.35rem;">
+              [CASE 1: EXPECTED SUCCESS]
+            </div>
+            <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;">
+              <strong>Parameters:</strong> l=8 bits, m=40 signatures, Dim D=42, Seed=7300.<br>
+              <strong>Gap:</strong> +1.0712 bits (positive margin).<br>
+              <strong>Outcome:</strong> Key recovered &amp; verified via [d]G == Q in ~0.40 seconds.
+            </p>
+          </div>
+
+          <div style="background: var(--bg-secondary); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 1rem;">
+            <div style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent-rose); font-weight: 700; margin-bottom: 0.35rem;">
+              [CASE 2: EXPECTED FAILURE]
+            </div>
+            <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;">
+              <strong>Parameters:</strong> l=5 bits, m=50 signatures, Dim D=52, Seed=5400.<br>
+              <strong>Gap:</strong> -0.5323 bits (sub-threshold).<br>
+              <strong>Outcome:</strong> Target vector not in basis; LLL fails cleanly in ~0.44 seconds.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 8: Limitations & Future Work -->
+    <section id="limitations" class="dashboard-section">
+      <div class="section-header">
+        <span class="section-tag">Scientific Integrity</span>
+        <h2 class="section-title">Limitations &amp; Future Work</h2>
+        <p class="section-desc">
+          Honest demarcation of project scope, unverified hypotheses, and future research avenues.
+        </p>
+      </div>
+
+      <div class="card">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+          <div>
+            <h4 style="color: var(--accent-amber); font-size: 0.95rem; margin-bottom: 0.5rem;">Identified Scope Limitations:</h4>
+            <ul style="color: var(--text-muted); font-size: 0.85rem; padding-left: 1.25rem; line-height: 1.6;">
+              <li><strong>Synthetic Data Only:</strong> Tested on clean synthetic keys and signatures; no real blockchain or side-channel traces.</li>
+              <li><strong>Clean MSB Leakage:</strong> Assumes 100% reliable MSB observation with zero measurement noise or bit-flips.</li>
+              <li><strong>Modest Pilot Sample Size:</strong> Phase 2B pilot used N=10 trials per cell (directional calibration, not asymptotic proof).</li>
+              <li><strong>Heuristic Predictor:</strong> Gaussian Heuristic is an expected first minimum of a random lattice; deviations occur on planted lattices.</li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 style="color: var(--accent-cyan); font-size: 0.95rem; margin-bottom: 0.5rem;">Planned Future Work:</h4>
+            <ul style="color: var(--text-muted); font-size: 0.85rem; padding-left: 1.25rem; line-height: 1.6;">
+              <li><strong>Noisy Leakage Models:</strong> Implementing input-error tolerance via geometric bounds (Minerva TCHES 2020) and erroneous-input predicates (Gao et al. 2024).</li>
+              <li><strong>Arbitrary-Position Leakage:</strong> Extending beyond MSB to LSB and middle-bit leakage formulations.</li>
+              <li><strong>Sieving with Predicates:</strong> Integrating progressive lattice sieving (G6K) to tackle the low-leakage barrier (l &le; 4 bits).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <div><strong>Project NonceGuard</strong> &bull; University Cryptography Research Showcase</div>
+    <div style="margin-top: 0.35rem; font-family: var(--font-mono); font-size: 0.75rem;">
+      Git Commit: 6f2a4af &bull; Tag: viva-freeze &bull; Defense Date: 29 Oct 2026
+    </div>
+    <div class="footer-links">
+      <a href="#overview">Overview</a>
+      <a href="#pipeline">Pipeline</a>
+      <a href="#phase2a">Phase 2A</a>
+      <a href="#lattice-intel">Lattice Intelligence</a>
+      <a href="#bkz-pilot">BKZ Pilot</a>
+      <a href="#replication">Replication</a>
+      <a href="#demo">Demo</a>
+    </div>
+  </footer>
+
+  <!-- Scripts: Local Vendored Chart.js + Data Bundle + App Logic -->
+  <script src="vendor/chart.umd.min.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
