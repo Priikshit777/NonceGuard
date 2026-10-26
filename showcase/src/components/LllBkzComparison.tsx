@@ -56,7 +56,7 @@ export const LllBkzComparison: React.FC<LllBkzComparisonProps> = ({ pilotData })
             <div style={{ background: '#0b1320', border: '1px solid #1e3a5f', padding: '14px', borderRadius: '4px' }}>
               <div style={{ color: 'var(--text-dim)', fontSize: '11px', textTransform: 'uppercase', fontFamily: 'var(--font-mono)' }}>Both Succeeded</div>
               <div style={{ fontSize: '24px', fontWeight: 700, color: '#38bdf8', fontFamily: 'var(--font-mono)' }}>{paired_comparison.both_succeeded}</div>
-              <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Easy / saturated instances ($l=8, m \ge 36$)</div>
+              <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Easy / saturated instances (<span className="math-var">l</span> = 8, <span className="math-var">m</span> ≥ 36)</div>
             </div>
 
             <div style={{ background: '#06281e', border: '1px solid #065f46', padding: '14px', borderRadius: '4px' }}>

@@ -24,11 +24,11 @@ export const PipelineExplainer: React.FC = () => {
               ECDSA Signing on secp256k1
             </div>
             <div style={{ fontSize: '12px', color: 'var(--text-muted)', lineHeight: '1.5' }}>
-              For message hashes $z_i$, signatures $(r_i, s_i)$ satisfy:
-              <pre style={{ margin: '8px 0', padding: '6px', background: '#0a0e14', borderRadius: '3px', color: '#38bdf8' }}>
-                s_i * k_i ≡ z_i + r_i * d (mod n)
-              </pre>
-              where $k_i$ is an ephemeral nonce and $d$ is the unknown private scalar.
+              For message hashes <span className="math-var">z<sub>i</sub></span>, signatures (<span className="math-var">r<sub>i</sub></span>, <span className="math-var">s<sub>i</sub></span>) satisfy:
+              <div className="math-formula-box">
+                s<sub>i</sub> · k<sub>i</sub> ≡ z<sub>i</sub> + r<sub>i</sub> · d (mod n)
+              </div>
+              where <span className="math-var">k<sub>i</sub></span> is an ephemeral nonce and <span className="math-var">d</span> is the unknown private scalar.
             </div>
           </div>
 
@@ -41,11 +41,11 @@ export const PipelineExplainer: React.FC = () => {
               MSB Nonce Decomposition
             </div>
             <div style={{ fontSize: '12px', color: 'var(--text-muted)', lineHeight: '1.5' }}>
-              Top $l$ bits $a_i$ of each nonce $k_i$ are provided, decomposing the nonce as:
-              <pre style={{ margin: '8px 0', padding: '6px', background: '#0a0e14', borderRadius: '3px', color: '#38bdf8' }}>
-                k_i = 2^(256-l)*a_i + b_i
-              </pre>
-              where $b_i$ is strictly bounded by $|b_i| &lt; 2^(256-l).
+              Top <span className="math-var">l</span> bits <span className="math-var">a<sub>i</sub></span> of each nonce <span className="math-var">k<sub>i</sub></span> are provided, decomposing the nonce as:
+              <div className="math-formula-box">
+                k<sub>i</sub> = 2<sup>256−l</sup> · a<sub>i</sub> + b<sub>i</sub>
+              </div>
+              where <span className="math-var">b<sub>i</sub></span> is strictly bounded: |<span className="math-var">b<sub>i</sub></span>| &lt; 2<sup>256−<span className="math-var">l</span></sup>.
             </div>
           </div>
 
@@ -58,11 +58,11 @@ export const PipelineExplainer: React.FC = () => {
               Hidden Number Problem
             </div>
             <div style={{ fontSize: '12px', color: 'var(--text-muted)', lineHeight: '1.5' }}>
-              Multiplying by $s_i^{-1} \pmod n$ yields the standard HNP relation:
-              <pre style={{ margin: '8px 0', padding: '6px', background: '#0a0e14', borderRadius: '3px', color: '#38bdf8' }}>
-                t_i * d - u_i ≡ b_i (mod n)
-              </pre>
-              where $t_i = r_i s_i^{-1}$ and $u_i = 2^(256-l)*a_i - z_i s_i^{-1} (mod n).
+              Multiplying by <span className="math-var">s<sub>i</sub><sup>−1</sup></span> (mod <span className="math-var">n</span>) yields the standard HNP relation:
+              <div className="math-formula-box">
+                t<sub>i</sub> · d − u<sub>i</sub> ≡ b<sub>i</sub> (mod n)
+              </div>
+              where <span className="math-var">t<sub>i</sub> = r<sub>i</sub> · s<sub>i</sub><sup>−1</sup></span> and <span className="math-var">u<sub>i</sub> = 2<sup>256−l</sup> · a<sub>i</sub> − z<sub>i</sub> · s<sub>i</sub><sup>−1</sup></span> (mod <span className="math-var">n</span>).
             </div>
           </div>
 
@@ -75,11 +75,11 @@ export const PipelineExplainer: React.FC = () => {
               Lattice Matrix Construction
             </div>
             <div style={{ fontSize: '12px', color: 'var(--text-muted)', lineHeight: '1.5' }}>
-              An $(m+2) \times (m+2)$ basis matrix $M$ is formed with diagonal weights $2^l$. The target vector is:
-              <pre style={{ margin: '8px 0', padding: '6px', background: '#0a0e14', borderRadius: '3px', color: '#38bdf8' }}>
-                v = (-b_1*2^l, ..., d, 2^256)
-              </pre>
-              with expected Euclidean norm ||v||_2 ≈ sqrt(m+2) · 2^256.
+              An (<span className="math-var">m</span> + 2) × (<span className="math-var">m</span> + 2) basis matrix <span className="math-var">M</span> is formed with diagonal weights 2<sup><span className="math-var">l</span></sup>. The target vector is:
+              <div className="math-formula-box">
+                v = (−b₁·2<sup>l</sup>, ..., d, 2<sup>256</sup>)
+              </div>
+              with expected Euclidean norm ‖<span className="math-var">v</span>‖₂ ≈ √(<span className="math-var">m</span> + 2) · 2<sup>256</sup>.
             </div>
           </div>
 
@@ -93,10 +93,10 @@ export const PipelineExplainer: React.FC = () => {
             </div>
             <div style={{ fontSize: '12px', color: 'var(--text-muted)', lineHeight: '1.5' }}>
               Lattice reduction algorithms output a reduced basis whose shortest vectors are scanned for candidates:
-              <pre style={{ margin: '8px 0', padding: '6px', background: '#0a0e14', borderRadius: '3px', color: '#38bdf8' }}>
-                ± v_(m+1) = d_(cand)
-              </pre>
-              Targeting the private scalar directly from column $m+1$.
+              <div className="math-formula-box">
+                ± v<sub>m+1</sub> = d<sub>cand</sub>
+              </div>
+              Targeting the private scalar directly from column <span className="math-var">m</span> + 1.
             </div>
           </div>
 
@@ -109,14 +109,15 @@ export const PipelineExplainer: React.FC = () => {
               Independent Ground-Truth Check
             </div>
             <div style={{ fontSize: '12px', color: 'var(--text-muted)', lineHeight: '1.5' }}>
-              Candidate scalars are multiplied by curve base generator $G$:
-              <pre style={{ margin: '8px 0', padding: '6px', background: '#0a0e14', borderRadius: '3px', color: '#34d399' }}>
-                [d_(cand)] * G == Q
-              </pre>
-              Accepted if and only if the equality holds exactly.
+              Candidate scalars are multiplied by curve base generator <span className="math-var">G</span>:
+              <div className="math-formula-box" style={{ color: '#34d399', borderColor: 'rgba(16, 185, 129, 0.3)', borderLeftColor: '#10b981' }}>
+                [d<sub>cand</sub>] · G == Q
+              </div>
+              Accepted if and only if the elliptic curve point equality holds exactly.
             </div>
           </div>
         </div>
+
 
         {/* Provenance note */}
         <div className="provenance-bar">

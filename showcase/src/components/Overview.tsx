@@ -1,4 +1,12 @@
 import React from 'react';
+import {
+  ShieldAlert,
+  Binary,
+  CheckCircle2,
+  Cpu,
+  Layers,
+  KeyRound
+} from 'lucide-react';
 import { Phase2AFullDataset, Phase2BPilotDataset } from '../types';
 
 interface OverviewProps {
@@ -17,7 +25,10 @@ export const Overview: React.FC<OverviewProps> = ({ phase2aData, phase2bData }) 
       {/* Scope Box */}
       <div className="scope-box">
         <div className="scope-title">
-          <span>Cryptographic Scope & Integrity Boundaries</span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+            <ShieldAlert size={18} color="#f59e0b" />
+            Cryptographic Scope & Integrity Boundaries
+          </span>
           <span className="scope-badge-noise">noise: not implemented</span>
         </div>
         <p>
@@ -34,23 +45,27 @@ export const Overview: React.FC<OverviewProps> = ({ phase2aData, phase2bData }) 
       {/* Abstract & Research Question */}
       <div className="card">
         <div className="card-title">
-          <span>Research Question & Methodology</span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+            <Binary size={18} color="var(--accent-cyan)" />
+            Research Question & Methodology
+          </span>
           <span className="brand-badge">secp256k1 · HNP · Kannan Embedding</span>
         </div>
         <p style={{ fontSize: '14px', color: '#e2e8f0', marginBottom: '14px', lineHeight: '1.6' }}>
-          <strong>Core Research Question:</strong> Under what precise empirical combinations of known Most Significant Nonce Bits ($l$) and signature counts ($m$) can an ECDSA private key on <code>secp256k1</code> be recovered using polynomial-time lattice reduction algorithms, and how accurately do the Gaussian Heuristic and reduction quality models predict the empirical recovery boundary?
+          <strong>Core Research Question:</strong> Under what precise empirical combinations of known Most Significant Nonce Bits (<span className="math-var">l</span>) and signature counts (<span className="math-var">m</span>) can an ECDSA private key on <code>secp256k1</code> be recovered using polynomial-time lattice reduction algorithms, and how accurately do the Gaussian Heuristic and reduction quality models predict the empirical recovery boundary?
         </p>
 
-        <div style={{ background: '#0b1119', padding: '12px 16px', borderRadius: '4px', border: '1px solid #1f2b3e', marginBottom: '12px' }}>
-          <div style={{ color: '#38bdf8', fontFamily: 'var(--font-mono)', fontSize: '11px', textTransform: 'uppercase', marginBottom: '6px', fontWeight: 600 }}>
-            Methodology in 5 Lines
+        <div style={{ background: '#0b1119', padding: '14px 18px', borderRadius: '6px', border: '1px solid #1f2b3e', marginBottom: '12px' }}>
+          <div style={{ color: '#38bdf8', fontFamily: 'var(--font-mono)', fontSize: '11px', textTransform: 'uppercase', marginBottom: '8px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <Layers size={14} />
+            Experimental Pipeline in 5 Formal Stages
           </div>
-          <ol style={{ paddingLeft: '18px', color: '#cbd5e1', fontSize: '13px', lineHeight: '1.6' }}>
-            <li>Generate synthetic keypair $(d, Q=dG)$ and $m$ valid ECDSA signatures $(r_i, s_i)$ on <code>secp256k1</code>.</li>
-            <li>Simulate controlled MSB leakage by providing the exact leading $l$ bits of each ephemeral nonce $k_i$.</li>
-            <li>Algebraically transform the leakage into Hidden Number Problem (HNP) equations modulo group order $n$.</li>
-            <li>Embed the HNP inequalities into an $(m+2) \times (m+2)$ Kannan lattice matrix scaled by diagonal weights $2^l$.</li>
-            <li>Execute lattice reduction (LLL or BKZ) and accept key recovery if and only if $[d]G = Q$.</li>
+          <ol style={{ paddingLeft: '18px', color: '#cbd5e1', fontSize: '13px', lineHeight: '1.7' }}>
+            <li>Generate synthetic keypair (<span className="math-var">d</span>, <span className="math-var">Q = dG</span>) and <span className="math-var">m</span> valid ECDSA signatures (<span className="math-var">r<sub>i</sub></span>, <span className="math-var">s<sub>i</sub></span>) on <code>secp256k1</code>.</li>
+            <li>Simulate controlled MSB leakage by providing the exact leading <span className="math-var">l</span> bits of each ephemeral nonce <span className="math-var">k<sub>i</sub></span>.</li>
+            <li>Algebraically transform the leakage into Hidden Number Problem (HNP) equations modulo group order <span className="math-var">n</span>.</li>
+            <li>Embed the HNP inequalities into an (<span className="math-var">m</span> + 2) × (<span className="math-var">m</span> + 2) Kannan lattice matrix scaled by diagonal weights 2<sup><span className="math-var">l</span></sup>.</li>
+            <li>Execute lattice reduction (LLL or BKZ) and accept key recovery if and only if [<span className="math-var">d</span>]<span className="math-var">G</span> == <span className="math-var">Q</span>.</li>
           </ol>
         </div>
       </div>
@@ -68,7 +83,7 @@ export const Overview: React.FC<OverviewProps> = ({ phase2aData, phase2bData }) 
           <div className="metric-label">Phase 2A Verified Recoveries</div>
           <div className="metric-value">{p2aRecoveries} <span style={{ fontSize: '14px', color: '#94a3b8' }}>/ {p2aTotalRuns}</span></div>
           <div className="metric-denom">Overall Recovery Rate: {(p2aRecoveries / p2aTotalRuns * 100).toFixed(1)}%</div>
-          <div className="metric-note">Zero recoveries at $l \le 5$; 10/10 at $l=8, m \ge 40$</div>
+          <div className="metric-note">Zero recoveries at <span className="math-var">l</span> ≤ 5; 10/10 at <span className="math-var">l</span> = 8, <span className="math-var">m</span> ≥ 40</div>
         </div>
 
         <div className="metric-card">
@@ -80,8 +95,11 @@ export const Overview: React.FC<OverviewProps> = ({ phase2aData, phase2bData }) 
 
         <div className="metric-card">
           <div className="metric-label">Cryptographic Verification</div>
-          <div className="metric-value" style={{ color: 'var(--accent-emerald)' }}>100%</div>
-          <div className="metric-denom">Ground truth: $[d]G == Q$ verified</div>
+          <div className="metric-value" style={{ color: 'var(--accent-emerald)', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+            <CheckCircle2 size={22} color="var(--accent-emerald)" />
+            100%
+          </div>
+          <div className="metric-denom">Ground truth: [<span className="math-var">d</span>]<span className="math-var">G</span> == <span className="math-var">Q</span> verified</div>
           <div className="metric-note">Zero unverified or vector-only claims</div>
         </div>
       </div>
@@ -97,3 +115,4 @@ export const Overview: React.FC<OverviewProps> = ({ phase2aData, phase2bData }) 
     </div>
   );
 };
+

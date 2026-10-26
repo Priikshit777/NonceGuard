@@ -29,7 +29,7 @@ export const ReplicationView: React.FC<ReplicationViewProps> = ({ replicationDat
             <strong>Mathematical Formulation Difference:</strong> {metadata.formulation_difference}
           </div>
           <div style={{ marginTop: '6px' }}>
-            <strong>Verification Distinction:</strong> NonceGuard observed values represent <em>independently verified</em> executions on synthetic data ($[d]G == Q$). The published numbers represent <em>reported comparisons</em> cited directly from Breitner & Heninger Table 1 / Section 4.5.
+            <strong>Verification Distinction:</strong> NonceGuard observed values represent <em>independently verified</em> executions on synthetic data ([<span className="math-var">d</span>]<span className="math-var">G</span> == <span className="math-var">Q</span>). The published numbers represent <em>reported comparisons</em> cited directly from Breitner & Heninger Table 1 / Section 4.5.
           </div>
         </div>
 
@@ -37,8 +37,8 @@ export const ReplicationView: React.FC<ReplicationViewProps> = ({ replicationDat
         <table className="data-table">
           <thead>
             <tr>
-              <th>Signatures (m)</th>
-              <th>Nonce Leakage</th>
+              <th>Signatures (<span className="math-var">m</span>)</th>
+              <th>Nonce Leakage (<span className="math-var">l</span>)</th>
               <th>Published Lattice Dim</th>
               <th>NonceGuard Lattice Dim</th>
               <th>Published Recovery Rate</th>
@@ -53,8 +53,8 @@ export const ReplicationView: React.FC<ReplicationViewProps> = ({ replicationDat
               const pubPercent = (c.bh_published_rate * 100).toFixed(0);
               return (
                 <tr key={i}>
-                  <td><strong>m = {c.signature_count}</strong></td>
-                  <td>l = {c.leaked_bits} MSB</td>
+                  <td><strong><span className="math-var">m</span> = {c.signature_count}</strong></td>
+                  <td><span className="math-var">l</span> = {c.leaked_bits} MSB</td>
                   <td>dim {c.lattice_dim_bh} (CVP)</td>
                   <td>dim {c.lattice_dim_nonceguard} (Kannan)</td>
                   <td>

@@ -165,13 +165,13 @@ export const Phase2AExplorer: React.FC<Phase2AExplorerProps> = ({ fullData, d5Da
                     <div className="val">{selectedCell.mean_runtime_s.toFixed(4)} s</div>
                   </div>
                   <div className="inspector-item">
-                    <div className="label">Information Load (rho = m*l/256)</div>
+                    <div className="label">Information Load (ρ = m · l / 256)</div>
                     <div className="val">{(selectedCell.signature_count * selectedCell.leaked_bits / 256).toFixed(3)}</div>
                   </div>
                 </div>
               ) : (
                 <div style={{ color: 'var(--text-dim)', fontSize: '12px' }}>
-                  No cell selected. The original Phase 2A grid displays uniform $n=10$ trials across all 25 parameter configurations. Notice the sharp transition: zero recoveries occur below $l=6$, while $l=8$ reaches complete saturation ($10/10$) for $m \ge 40$.
+                  No cell selected. The original Phase 2A grid displays uniform <span className="math-var">n</span> = 10 trials across all 25 parameter configurations. Notice the sharp transition: zero recoveries occur below <span className="math-var">l</span> = 6, while <span className="math-var">l</span> = 8 reaches complete saturation (10/10) for <span className="math-var">m</span> ≥ 40.
                 </div>
               )}
             </div>
@@ -182,16 +182,16 @@ export const Phase2AExplorer: React.FC<Phase2AExplorerProps> = ({ fullData, d5Da
         {activeTab === 'd5grid' && (
           <div className="d5-container">
             <div className="alert-box alert-warning">
-              <strong>Methodological Separation Requirement:</strong> The D5 Informative Grid ($N=180$) was non-uniformly sampled across $\rho = m \cdot l / 256 \in [0.7, 1.4]$ to probe the transition boundary. It features varying signature counts ($m$) per cell and MUST NOT be merged with the uniform 250-run Phase 2A baseline grid.
+              <strong>Methodological Separation Requirement:</strong> The D5 Informative Grid (<span className="math-var">N</span> = 180) was non-uniformly sampled across <span className="math-var">ρ = m · l / 256</span> ∈ [0.7, 1.4] to probe the transition boundary. It features varying signature counts (<span className="math-var">m</span>) per cell and MUST NOT be merged with the uniform 250-run Phase 2A baseline grid.
             </div>
 
             {d5Data ? (
               <table className="data-table">
                 <thead>
                   <tr>
-                    <th>Leaked Bits (l)</th>
-                    <th>Target Load (rho)</th>
-                    <th>Signatures (m)</th>
+                    <th>Leaked Bits (<span className="math-var">l</span>)</th>
+                    <th>Target Load (<span className="math-var">ρ</span>)</th>
+                    <th>Signatures (<span className="math-var">m</span>)</th>
                     <th>Lattice Dim</th>
                     <th>Trials</th>
                     <th>Successes</th>
@@ -235,33 +235,34 @@ export const Phase2AExplorer: React.FC<Phase2AExplorerProps> = ({ fullData, d5Da
               {/* Gap vs Success Box */}
               <div style={{ background: 'var(--bg-card)', padding: '16px', borderRadius: '5px', border: '1px solid var(--border-dim)' }}>
                 <div style={{ fontWeight: 600, color: '#fff', marginBottom: '8px', fontSize: '14px' }}>
-                  Gaussian Heuristic Gap: Δ = log₂(GH) - log₂(||v||)
+                  Gaussian Heuristic Gap: Δ = log₂(GH) − log₂(‖v‖₂)
                 </div>
                 <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '14px' }}>
                   Theoretical expectation: Δ &gt; 0 means the target vector norm is below the Gaussian Heuristic expectation of the shortest vector.
                 </div>
                 {renderScatterSVG(instances, 'gap', 'Gaussian Heuristic Gap (bits)', [-22, 5])}
                 <div style={{ marginTop: '10px', fontSize: '11px', color: 'var(--text-dim)', lineHeight: '1.4' }}>
-                  <strong>Empirical Observation:</strong> While Δ &gt; 0 is geometrically favorable, LLL achieves zero recoveries at l=6, m=40 despite Δ ≈ +0.13 bits due to the LLL approximation penalty.
+                  <strong>Empirical Observation:</strong> While Δ &gt; 0 is geometrically favorable, LLL achieves zero recoveries at <span className="math-var">l</span> = 6, <span className="math-var">m</span> = 40 despite Δ ≈ +0.13 bits due to the LLL approximation penalty.
                 </div>
               </div>
 
               {/* Margin vs Success Box */}
               <div style={{ background: 'var(--bg-card)', padding: '16px', borderRadius: '5px', border: '1px solid var(--border-dim)' }}>
                 <div style={{ fontWeight: 600, color: '#fff', marginBottom: '8px', fontSize: '14px' }}>
-                  LLL Margin: Margin = Δ - log₂(1.02) · D
+                  LLL Margin: Margin = Δ − log₂(1.02) · <span className="math-var">D</span>
                 </div>
                 <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '14px' }}>
                   Penalizes the gap by the empirical LLL reduction approximation factor (≈ 0.0272 bits/dim vs theoretical 0.0286).
                 </div>
                 {renderScatterSVG(instances, 'margin', 'LLL Margin (bits)', [-25, 4])}
                 <div style={{ marginTop: '10px', fontSize: '11px', color: 'var(--accent-cyan)', lineHeight: '1.4' }}>
-                  <strong>Sample-Fitted Boundary:</strong> Empirical 50% recovery occurs at Margin = -0.6462 bits. <em>(Label: fitted to this sample; uncertainty ±0.18 bits).</em>
+                  <strong>Sample-Fitted Boundary:</strong> Empirical 50% recovery occurs at Margin = −0.6462 bits. <em>(Label: fitted to this sample; uncertainty ±0.18 bits).</em>
                 </div>
               </div>
             </div>
           </div>
         )}
+
 
         {/* Provenance footer */}
         <div className="provenance-bar">

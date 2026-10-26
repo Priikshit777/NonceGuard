@@ -1,4 +1,15 @@
 import React, { useState, useEffect } from 'react';
+import {
+  ShieldCheck,
+  LayoutGrid,
+  Scale,
+  GitCompare,
+  Terminal,
+  Workflow,
+  ShieldAlert,
+  Activity,
+  Layers
+} from 'lucide-react';
 import { Overview } from './components/Overview';
 import { Phase2AExplorer } from './components/Phase2AExplorer';
 import { LllBkzComparison } from './components/LllBkzComparison';
@@ -80,7 +91,10 @@ export const App: React.FC = () => {
       <header className="header-banner">
         <div className="brand-row">
           <div className="brand-title">
-            <span>NonceGuard Research Lab</span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+              <ShieldCheck size={20} color="var(--accent-cyan)" />
+              NonceGuard Research Lab
+            </span>
             <span className="brand-badge">secp256k1 · HNP · Lattice Reduction</span>
           </div>
 
@@ -104,45 +118,54 @@ export const App: React.FC = () => {
           className={`nav-btn ${activeSection === 'overview' ? 'active' : ''}`}
           onClick={() => setActiveSection('overview')}
         >
-          1. Overview & Scope
+          <Activity size={15} />
+          1. Overview
         </button>
         <button
           className={`nav-btn ${activeSection === 'phase2a' ? 'active' : ''}`}
           onClick={() => setActiveSection('phase2a')}
         >
-          2. Phase 2A Explorer
+          <LayoutGrid size={15} />
+          2. Phase 2A Grid
         </button>
         <button
           className={`nav-btn ${activeSection === 'phase2b' ? 'active' : ''}`}
           onClick={() => setActiveSection('phase2b')}
         >
-          3. LLL vs BKZ Evaluation
+          <Scale size={15} />
+          3. LLL vs BKZ
         </button>
         <button
           className={`nav-btn ${activeSection === 'replication' ? 'active' : ''}`}
           onClick={() => setActiveSection('replication')}
         >
-          4. External Replication
+          <GitCompare size={15} />
+          4. Replication
         </button>
         <button
           className={`nav-btn ${activeSection === 'demo' ? 'active' : ''}`}
           onClick={() => setActiveSection('demo')}
         >
-          5. Live Demo Launcher
+          <Terminal size={15} />
+          5. Live Demo
         </button>
         <button
           className={`nav-btn ${activeSection === 'pipeline' ? 'active' : ''}`}
           onClick={() => setActiveSection('pipeline')}
         >
+          <Workflow size={15} />
           6. Attack Pipeline
         </button>
         <button
           className={`nav-btn ${activeSection === 'limitations' ? 'active' : ''}`}
           onClick={() => setActiveSection('limitations')}
         >
-          7. Reproducibility & Limitations
+          <ShieldAlert size={15} />
+          7. Reproducibility
         </button>
       </nav>
+
+
 
       {/* Loading & Error States */}
       {loading && <div className="state-box">Loading preprocessed research datasets...</div>}

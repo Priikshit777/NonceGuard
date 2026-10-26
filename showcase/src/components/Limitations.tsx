@@ -46,7 +46,7 @@ export const Limitations: React.FC = () => {
               </tr>
               <tr>
                 <td><strong>Target Elliptic Curve</strong></td>
-                <td><code>secp256k1</code> (256-bit prime group order $n$)</td>
+                <td><code>secp256k1</code> (256-bit prime group order <span className="math-var">n</span>)</td>
               </tr>
             </tbody>
           </table>
@@ -93,7 +93,7 @@ export const Limitations: React.FC = () => {
             <strong>No Noisy Leakage Evaluation:</strong> In physical side-channel analysis, measurements frequently contain bit-flip noise. Noise models were not implemented or benchmarked in this project.
           </li>
           <li>
-            <strong>Pilot Sample Size Caveats:</strong> Phase 2B pilot experiments utilized small sample sizes ($n=10$ for $l=8$; $n=3$ to 5 for $l \in$ [4, 5, 6]). These provide empirical evidence of BKZ-20 advantage over LLL, but must not be interpreted as universal statistical guarantees.
+            <strong>Pilot Sample Size Caveats:</strong> Phase 2B pilot experiments utilized small sample sizes (<span className="math-var">n</span> = 10 for <span className="math-var">l</span> = 8; <span className="math-var">n</span> = 3 to 5 for <span className="math-var">l</span> ∈ [4, 5, 6]). These provide empirical evidence of BKZ-20 advantage over LLL, but must not be interpreted as universal statistical guarantees.
           </li>
           <li>
             <strong>Heuristic Predictor Boundary:</strong> The Gaussian Heuristic is a volume-based statistical estimator for random lattices; it does not constitute a mathematical proof of recovery or failure for any specific deterministic lattice.
@@ -102,6 +102,7 @@ export const Limitations: React.FC = () => {
             <strong>No Claim of ECDSA Vulnerability:</strong> Properly implemented ECDSA using cryptographically secure, uniform, uncompromised nonces (e.g. RFC 6979) remains secure against Hidden Number Problem lattice reduction attacks.
           </li>
         </ul>
+
 
         {/* Provenance bar */}
         <div className="provenance-bar">
