@@ -10,6 +10,8 @@ interface Phase2AExplorerProps {
 export const Phase2AExplorer: React.FC<Phase2AExplorerProps> = ({ fullData, d5Data, overlayData }) => {
   const [activeTab, setActiveTab] = useState<'grid5x5' | 'd5grid' | 'predictors'>('grid5x5');
   const [selectedCell, setSelectedCell] = useState<Phase2AGridCell | null>(null);
+  const [hoveredCell, setHoveredCell] = useState<Phase2AGridCell | null>(null);
+  const [hoveredInstance, setHoveredInstance] = useState<any | null>(null);
 
   if (!fullData) {
     return <div className="state-box">Loading Phase 2A baseline dataset...</div>;
@@ -74,7 +76,7 @@ export const Phase2AExplorer: React.FC<Phase2AExplorerProps> = ({ fullData, d5Da
         {activeTab === 'grid5x5' && (
           <div className="heatmap-container">
             <p style={{ color: '#cbd5e1', fontSize: '13px', marginBottom: '8px' }}>
-              Empirical recovery rate heatmap across 25 parameter configurations. Each cell evaluated exactly 10 independent trials with synthetic <code>secp256k1</code> keypairs and MSB leakage under polynomial-time LLL reduction. Click any cell to inspect detailed execution metrics.
+              Empirical recovery rate heatmap across 25 parameter configurations. Each cell evaluated exactly 10 independent trials with synthetic <code>secp256k1</code> keypairs and MSB leakage under polynomial-time LLL reduction. Hover to inspect parameters; click to pin detailed metrics.
             </p>
 
             <table className="grid-table">
@@ -96,6 +98,7 @@ export const Phase2AExplorer: React.FC<Phase2AExplorerProps> = ({ fullData, d5Da
                       const cell = getCell(l, m);
                       if (!cell) return <td key={m}>—</td>;
                       const isSelected = selectedCell && selectedCell.leaked_bits === l && selectedCell.signature_count === m;
+                      const isHovered = hoveredCell && hoveredCell.leaked_bits === l && hoveredCell.signature_count === m;
                       const bg = getCellBgColor(cell.success_rate, cell.trials);
                       const fg = getCellTextColor(cell.success_rate);
                       return (
@@ -108,11 +111,26 @@ export const Phase2AExplorer: React.FC<Phase2AExplorerProps> = ({ fullData, d5Da
                             fontWeight: 700
                           }}
                           onClick={() => setSelectedCell(cell)}
+                          onMouseEnter={() => setHoveredCell(cell)}
+                          onMouseLeave={() => setHoveredCell(null)}
                         >
                           <div>{(cell.success_rate * 100).toFixed(0)}%</div>
                           <div style={{ fontSize: '10px', opacity: 0.85, fontWeight: 'normal' }}>
                             {cell.successes}/{cell.trials}
                           </div>
+
+                          {/* Floating Micro-Tooltip */}
+                          {isHovered && (
+                            <div className="cell-tooltip animate-fade-in">
+                              <div style={{ fontWeight: 700, color: '#38bdf8', marginBottom: '2px' }}>
+                                l = {cell.leaked_bits} bits · m = {cell.signature_count} signatures
+                              </div>
+                              <div>Lattice Dimension: <strong>{cell.dimension}</strong></div>
+                              <div>Recoveries: <strong>{cell.successes} / {cell.trials} ({(cell.success_rate * 100).toFixed(0)}%)</strong></div>
+                              <div>Wilson 95% CI: <strong>[{(cell.wilson_ci_lower * 100).toFixed(1)}%, {(cell.wilson_ci_upper * 100).toFixed(1)}%]</strong></div>
+                              <div>Mean Runtime: <strong>{cell.mean_runtime_s.toFixed(4)}s</strong></div>
+                            </div>
+                          )}
                         </td>
                       );
                     })}
@@ -120,6 +138,7 @@ export const Phase2AExplorer: React.FC<Phase2AExplorerProps> = ({ fullData, d5Da
                 ))}
               </tbody>
             </table>
+
 
             {/* Legend */}
             <div className="legend-row">
@@ -227,9 +246,26 @@ export const Phase2AExplorer: React.FC<Phase2AExplorerProps> = ({ fullData, d5Da
         {/* TAB 3: Per-Instance Predictor Analysis */}
         {activeTab === 'predictors' && (
           <div className="predictors-container">
-            <p style={{ color: '#cbd5e1', fontSize: '13px', marginBottom: '12px' }}>
+            <p style={{ color: '#cbd5e1', fontSize: '13px', marginBottom: '10px' }}>
               Comparison of empirical attack success against geometric and information predictors across all 250 Phase 2A instances.
             </p>
+
+            {/* Hovered instance banner */}
+            {hoveredInstance ? (
+              <div style={{ background: '#090f19', border: '1px solid var(--accent-cyan)', padding: '10px 14px', borderRadius: '6px', marginBottom: '16px', fontSize: '12px', display: 'flex', gap: '16px', flexWrap: 'wrap', alignItems: 'center' }} className="animate-fade-in">
+                <span className="badge-pill badge-success">INSTANCE INSPECTION</span>
+                <span><strong>Seed:</strong> <code>{hoveredInstance.seed}</code></span>
+                <span><strong>Config:</strong> <span className="math-var">l</span> = {hoveredInstance.leaked_bits} bits, <span className="math-var">m</span> = {hoveredInstance.signature_count}</span>
+                <span><strong>Lattice Dim:</strong> {hoveredInstance.dimension}</span>
+                <span><strong>Gap Δ:</strong> <code style={{ color: hoveredInstance.gap > 0 ? '#34d399' : '#f87171' }}>{hoveredInstance.gap > 0 ? '+' : ''}{hoveredInstance.gap.toFixed(3)} bits</code></span>
+                <span><strong>LLL Margin:</strong> <code>{hoveredInstance.margin > 0 ? '+' : ''}{hoveredInstance.margin.toFixed(3)} bits</code></span>
+                <span><strong>Outcome:</strong> <strong style={{ color: hoveredInstance.success ? '#34d399' : '#f87171' }}>{hoveredInstance.success ? 'RECOVERED ([d]G==Q)' : 'FAILED'}</strong></span>
+              </div>
+            ) : (
+              <div style={{ background: '#090f19', border: '1px solid var(--border-dim)', padding: '10px 14px', borderRadius: '6px', marginBottom: '16px', fontSize: '12px', color: 'var(--text-dim)' }}>
+                Hover over any data point in either plot below to inspect individual run parameters, gap metrics, and cryptographic recovery outcomes.
+              </div>
+            )}
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px' }}>
               {/* Gap vs Success Box */}
@@ -240,7 +276,7 @@ export const Phase2AExplorer: React.FC<Phase2AExplorerProps> = ({ fullData, d5Da
                 <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '14px' }}>
                   Theoretical expectation: Δ &gt; 0 means the target vector norm is below the Gaussian Heuristic expectation of the shortest vector.
                 </div>
-                {renderScatterSVG(instances, 'gap', 'Gaussian Heuristic Gap (bits)', [-22, 5])}
+                {renderScatterSVG(instances, 'gap', 'Gaussian Heuristic Gap (bits)', [-22, 5], hoveredInstance, setHoveredInstance)}
                 <div style={{ marginTop: '10px', fontSize: '11px', color: 'var(--text-dim)', lineHeight: '1.4' }}>
                   <strong>Empirical Observation:</strong> While Δ &gt; 0 is geometrically favorable, LLL achieves zero recoveries at <span className="math-var">l</span> = 6, <span className="math-var">m</span> = 40 despite Δ ≈ +0.13 bits due to the LLL approximation penalty.
                 </div>
@@ -254,7 +290,7 @@ export const Phase2AExplorer: React.FC<Phase2AExplorerProps> = ({ fullData, d5Da
                 <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '14px' }}>
                   Penalizes the gap by the empirical LLL reduction approximation factor (≈ 0.0272 bits/dim vs theoretical 0.0286).
                 </div>
-                {renderScatterSVG(instances, 'margin', 'LLL Margin (bits)', [-25, 4])}
+                {renderScatterSVG(instances, 'margin', 'LLL Margin (bits)', [-25, 4], hoveredInstance, setHoveredInstance)}
                 <div style={{ marginTop: '10px', fontSize: '11px', color: 'var(--accent-cyan)', lineHeight: '1.4' }}>
                   <strong>Sample-Fitted Boundary:</strong> Empirical 50% recovery occurs at Margin = −0.6462 bits. <em>(Label: fitted to this sample; uncertainty ±0.18 bits).</em>
                 </div>
@@ -262,7 +298,6 @@ export const Phase2AExplorer: React.FC<Phase2AExplorerProps> = ({ fullData, d5Da
             </div>
           </div>
         )}
-
 
         {/* Provenance footer */}
         <div className="provenance-bar">
@@ -280,7 +315,9 @@ function renderScatterSVG(
   instances: any[],
   field: 'gap' | 'margin',
   xLabel: string,
-  xDomain: [number, number]
+  xDomain: [number, number],
+  hoveredInstance: any,
+  setHoveredInstance: (inst: any) => void
 ) {
   const width = 380;
   const height = 180;
@@ -300,7 +337,6 @@ function renderScatterSVG(
   };
 
   const scaleY = (success: boolean) => {
-    // jitter Y slightly for visibility
     const base = success ? padTop + innerH * 0.2 : padTop + innerH * 0.8;
     return base;
   };
@@ -337,23 +373,28 @@ function renderScatterSVG(
         <text x={padLeft - 8} y={padTop + innerH * 0.2 + 4} className="tick-label" textAnchor="end" fill="#34d399">Success</text>
         <text x={padLeft - 8} y={padTop + innerH * 0.8 + 4} className="tick-label" textAnchor="end" fill="#f87171">Failure</text>
 
-        {/* Scatter Points */}
-        {instances.map((inst, i) => {
+        {/* Scatter Points (sorted so successes render on top of failures) */}
+        {[...instances].sort((a, b) => (a.success === b.success ? 0 : a.success ? 1 : -1)).map((inst, i) => {
           const cx = scaleX(inst[field]);
-          // deterministic jitter
           const jitter = ((inst.seed % 17) - 8) * 1.5;
           const cy = scaleY(inst.success) + jitter;
+          const isPointHovered = hoveredInstance && hoveredInstance.seed === inst.seed && hoveredInstance.signature_count === inst.signature_count && hoveredInstance.leaked_bits === inst.leaked_bits;
           return (
             <circle
               key={i}
               cx={cx}
               cy={cy}
-              r="3.5"
+              r={isPointHovered ? 6.5 : (inst.success ? 4 : 3)}
               fill={inst.success ? '#10b981' : '#475569'}
-              opacity={inst.success ? 0.9 : 0.4}
-              stroke={inst.success ? '#047857' : 'none'}
-              strokeWidth="0.5"
-            />
+              opacity={isPointHovered ? 1.0 : (inst.success ? 0.9 : 0.4)}
+              stroke={isPointHovered ? '#fff' : (inst.success ? '#047857' : 'none')}
+              strokeWidth={isPointHovered ? 2 : (inst.success ? 0.75 : 0)}
+              className="scatter-point"
+              onMouseEnter={() => setHoveredInstance(inst)}
+              onClick={() => setHoveredInstance(inst)}
+            >
+              <title>{`Seed: ${inst.seed} | l=${inst.leaked_bits}b, m=${inst.signature_count} (dim ${inst.dimension}) | Gap: ${inst.gap > 0 ? '+' : ''}${inst.gap.toFixed(2)}b | Margin: ${inst.margin > 0 ? '+' : ''}${inst.margin.toFixed(2)}b | ${inst.success ? 'RECOVERED' : 'FAILED'}`}</title>
+            </circle>
           );
         })}
 
@@ -363,3 +404,4 @@ function renderScatterSVG(
     </div>
   );
 }
+

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Play, Terminal, CheckCircle2, XCircle, Copy, Check, Clock, AlertTriangle } from 'lucide-react';
+import { Play, Terminal, CheckCircle2, XCircle, Copy, Check, Clock, AlertTriangle, Loader2, ShieldCheck, Cpu } from 'lucide-react';
 import { DemoRunResult } from '../types';
 
 export const DemoLauncher: React.FC = () => {
@@ -60,27 +60,33 @@ export const DemoLauncher: React.FC = () => {
           <span className="card-subtitle">Local Subprocess Executor (127.0.0.1 Bound)</span>
         </div>
 
-        <p style={{ color: '#cbd5e1', fontSize: '13px', marginBottom: '18px' }}>
+        <p style={{ color: '#cbd5e1', fontSize: '13px', marginBottom: '18px', lineHeight: '1.6' }}>
           This launcher executes the verified deterministic research demo (<code>experiments/demo/run_demo.py</code>) via a safe local backend bound strictly to <code>127.0.0.1</code>. The backend accepts only predefined case identifiers and uses argument arrays with a 30-second subprocess timeout.
         </p>
 
-        {/* Pre-run Case Comparison Cards */}
+        {/* Pre-run Case Comparison Cards with distinct visual identities */}
         <div className="demo-preset-grid">
-          {/* Preset Case 1 */}
-          <div className="preset-card" style={{ borderColor: 'rgba(16, 185, 129, 0.3)' }}>
+          {/* Preset Case 1: Solvable */}
+          <div className="preset-card preset-card-success" style={{ borderColor: 'rgba(16, 185, 129, 0.3)' }}>
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                <strong style={{ color: '#fff', fontSize: '14px' }}>Case 1: Positive Margin</strong>
+                <strong style={{ color: '#fff', fontSize: '14.5px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <ShieldCheck size={16} color="var(--accent-emerald)" />
+                  Case 1: Positive Margin Instance
+                </strong>
                 <span className="badge-pill badge-success">Expected SUCCESS</span>
               </div>
-              <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '12px' }}>
-                High-leakage configuration where target vector norm is well below Gaussian Heuristic expectation after LLL penalization.
+              <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '12px', lineHeight: '1.45' }}>
+                Solvable configuration on secp256k1 where the target vector norm is below the Gaussian Heuristic bound, allowing LLL reduction to recover the private key.
               </p>
-              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '14px' }}>
-                <span className="status-tag">Leak: <span className="math-var">l</span> = 8 bits</span>
-                <span className="status-tag">Signatures: <span className="math-var">m</span> = 45</span>
-                <span className="status-tag">Lattice Dim: 47</span>
-                <span className="status-tag" style={{ color: '#34d399' }}>Margin: +0.57 bits</span>
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '16px' }}>
+                <span className="status-tag">Leak: <span className="math-var">l</span> = 8 bits MSB</span>
+                <span className="status-tag">Signatures: <span className="math-var">m</span> = 40</span>
+                <span className="status-tag">Lattice Dim: <span className="math-var">D</span> = 42</span>
+                <span className="status-tag">Seed: 7300</span>
+                <span className="status-tag" style={{ color: '#34d399', background: 'rgba(16, 185, 129, 0.1)' }}>
+                  Gap: +1.07 bits
+                </span>
               </div>
             </div>
             <button
@@ -89,26 +95,41 @@ export const DemoLauncher: React.FC = () => {
               disabled={isRunning}
               style={{ width: '100%', justifyContent: 'center' }}
             >
-              <Play size={14} />
-              {isRunning && activeCase === 'case_1' ? 'Executing Case 1...' : 'Run Case 1 (Expected SUCCESS)'}
+              {isRunning && activeCase === 'case_1' ? (
+                <>
+                  <Loader2 size={15} className="animate-spin" />
+                  <span>Executing LLL Reduction...</span>
+                </>
+              ) : (
+                <>
+                  <Play size={14} />
+                  <span>Run Case 1 (Expected SUCCESS)</span>
+                </>
+              )}
             </button>
           </div>
 
-          {/* Preset Case 2 */}
-          <div className="preset-card" style={{ borderColor: 'rgba(244, 63, 94, 0.3)' }}>
+          {/* Preset Case 2: Sub-threshold */}
+          <div className="preset-card preset-card-failure" style={{ borderColor: 'rgba(244, 63, 94, 0.3)' }}>
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                <strong style={{ color: '#fff', fontSize: '14px' }}>Case 2: Negative Gap</strong>
+                <strong style={{ color: '#fff', fontSize: '14.5px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <Cpu size={16} color="var(--accent-rose)" />
+                  Case 2: Negative Gap Instance
+                </strong>
                 <span className="badge-pill badge-failure">Expected FAILURE</span>
               </div>
-              <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '12px' }}>
-                Sub-threshold configuration where the target vector norm exceeds the Gaussian Heuristic expectation.
+              <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '12px', lineHeight: '1.45' }}>
+                Sub-threshold configuration where the target vector norm exceeds the Gaussian Heuristic expectation. LLL fails to isolate the target vector.
               </p>
-              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '14px' }}>
-                <span className="status-tag">Leak: <span className="math-var">l</span> = 4 bits</span>
-                <span className="status-tag">Signatures: <span className="math-var">m</span> = 20</span>
-                <span className="status-tag">Lattice Dim: 22</span>
-                <span className="status-tag" style={{ color: '#f87171' }}>Margin: −15.15 bits</span>
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '16px' }}>
+                <span className="status-tag">Leak: <span className="math-var">l</span> = 5 bits MSB</span>
+                <span className="status-tag">Signatures: <span className="math-var">m</span> = 50</span>
+                <span className="status-tag">Lattice Dim: <span className="math-var">D</span> = 52</span>
+                <span className="status-tag">Seed: 5400</span>
+                <span className="status-tag" style={{ color: '#f87171', background: 'rgba(244, 63, 94, 0.1)' }}>
+                  Gap: −0.53 bits
+                </span>
               </div>
             </div>
             <button
@@ -117,12 +138,20 @@ export const DemoLauncher: React.FC = () => {
               disabled={isRunning}
               style={{ width: '100%', justifyContent: 'center' }}
             >
-              <Play size={14} />
-              {isRunning && activeCase === 'case_2' ? 'Executing Case 2...' : 'Run Case 2 (Expected FAILURE)'}
+              {isRunning && activeCase === 'case_2' ? (
+                <>
+                  <Loader2 size={15} className="animate-spin" />
+                  <span>Executing LLL Reduction...</span>
+                </>
+              ) : (
+                <>
+                  <Play size={14} />
+                  <span>Run Case 2 (Expected FAILURE)</span>
+                </>
+              )}
             </button>
           </div>
         </div>
-
 
         {/* Error notification */}
         {errorMsg && (
@@ -131,18 +160,18 @@ export const DemoLauncher: React.FC = () => {
           </div>
         )}
 
-        {/* Result Card */}
+        {/* Result Card with Smooth Fade-in */}
         {result && (
-          <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-dim)', borderRadius: '5px', padding: '16px', marginBottom: '20px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', borderBottom: '1px solid var(--border-dim)', paddingBottom: '8px' }}>
+          <div className="animate-fade-in" style={{ background: 'var(--bg-card)', border: `1px solid ${result.success ? 'rgba(16, 185, 129, 0.4)' : 'rgba(244, 63, 94, 0.4)'}`, borderRadius: '8px', padding: '18px', marginBottom: '20px', boxShadow: result.success ? '0 8px 24px rgba(16, 185, 129, 0.15)' : '0 8px 24px rgba(244, 63, 94, 0.15)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', borderBottom: '1px solid var(--border-dim)', paddingBottom: '10px' }}>
               <div>
                 <strong style={{ color: '#fff', fontSize: '15px' }}>{result.case_title}</strong>
-                <div style={{ fontSize: '11px', color: 'var(--text-dim)', fontFamily: 'var(--font-mono)' }}>
-                  Executed at: {result.executed_at_utc.replace('T', ' ').substring(0, 19)} UTC
+                <div style={{ fontSize: '11px', color: 'var(--text-dim)', fontFamily: 'var(--font-mono)', marginTop: '2px' }}>
+                  Executed at: {result.executed_at_utc.replace('T', ' ').substring(0, 19)} UTC (Subprocess Wall Time: {result.runtime_seconds.toFixed(4)}s)
                 </div>
               </div>
-              <span className={`badge-pill ${result.success ? 'badge-success' : 'badge-failure'}`} style={{ fontSize: '12px', padding: '4px 10px' }}>
-                {result.success ? 'ATTACK SUCCESS' : 'ATTACK FAILURE'}
+              <span className={`badge-pill ${result.success ? 'badge-success' : 'badge-failure'}`} style={{ fontSize: '12px', padding: '5px 12px', fontWeight: 700 }}>
+                {result.success ? 'ATTACK SUCCESS: KEY RECOVERED' : 'ATTACK FAILURE: TARGET NOT FOUND'}
               </span>
             </div>
 
@@ -158,13 +187,13 @@ export const DemoLauncher: React.FC = () => {
               </div>
 
               <div className="inspector-item">
-                <div className="label">Reduction Algorithm</div>
+                <div className="label">Reduction Engine</div>
                 <div className="val">{result.reduction_algorithm}</div>
               </div>
 
               <div className="inspector-item">
-                <div className="label">LLL Execution Runtime</div>
-                <div className="val">{result.runtime_seconds.toFixed(4)} s</div>
+                <div className="label">Reduction Runtime</div>
+                <div className="val"><code>{result.runtime_seconds.toFixed(4)} s</code></div>
               </div>
 
               <div className="inspector-item">
@@ -176,18 +205,22 @@ export const DemoLauncher: React.FC = () => {
 
               <div className="inspector-item">
                 <div className="label">LLL Margin (gap − 0.0286 · D)</div>
-                <div className="val">{result.margin_bits.toFixed(4)} bits</div>
+                <div className="val" style={{ color: result.margin_bits > 0 ? '#34d399' : '#f87171' }}>
+                  {result.margin_bits > 0 ? '+' : ''}{result.margin_bits.toFixed(4)} bits
+                </div>
               </div>
 
               <div className="inspector-item">
                 <div className="label">Algebraic Check (v = C · M)</div>
-                <div className="val">{result.algebraic_check_passed ? 'PASSED (Exact)' : 'FAILED'}</div>
+                <div className="val" style={{ color: result.algebraic_check_passed ? '#34d399' : '#f87171' }}>
+                  {result.algebraic_check_passed ? 'PASSED (Exact Lattice Vector)' : 'FAILED'}
+                </div>
               </div>
 
               <div className="inspector-item">
                 <div className="label">Public-Key Verification ([d]G == Q)</div>
                 <div className="val" style={{ color: result.verification_passed ? '#34d399' : '#f87171' }}>
-                  {result.verification_passed ? 'VERIFIED (True)' : 'UNVERIFIED / NONE'}
+                  {result.verification_passed ? 'VERIFIED (Ground-truth Match)' : 'UNVERIFIED / NONE'}
                 </div>
               </div>
             </div>
@@ -195,23 +228,23 @@ export const DemoLauncher: React.FC = () => {
         )}
 
         {/* Read-only Manual Execution Instructions */}
-        <div style={{ background: '#0a0e14', border: '1px solid var(--border-dim)', borderRadius: '4px', padding: '14px' }}>
+        <div style={{ background: '#0a0e14', border: '1px solid var(--border-dim)', borderRadius: '6px', padding: '14px', marginBottom: '16px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
             <span style={{ fontSize: '12px', fontWeight: 600, color: '#fff', fontFamily: 'var(--font-mono)', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
               <Terminal size={14} color="var(--accent-cyan)" />
               Manual Terminal Reproduction Command
             </span>
-            <button className="btn" onClick={copyCommand} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+            <button className="btn" onClick={copyCommand} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '6px 12px' }}>
               {copied ? <Check size={14} color="var(--accent-emerald)" /> : <Copy size={14} />}
               {copied ? 'Copied to Clipboard!' : 'Copy Safe Command'}
             </button>
           </div>
 
-          <pre style={{ color: '#38bdf8', fontSize: '13px', overflowX: 'auto', padding: '8px 0' }}>
+          <pre style={{ color: '#38bdf8', fontSize: '13px', overflowX: 'auto', padding: '8px 0', margin: 0 }}>
             <code>{safeCommand}</code>
           </pre>
-          <div style={{ fontSize: '11px', color: 'var(--text-dim)', marginTop: '6px' }}>
-            Target execution time: &lt; 30 seconds (measured: 2.73s). Executes both Case 1 and Case 2 sequentially on synthetic keys.
+          <div style={{ fontSize: '11px', color: 'var(--text-dim)', marginTop: '8px' }}>
+            Target execution time: &lt; 30 seconds (measured: 2.63s). Executes both Case 1 and Case 2 sequentially on synthetic keys with zero private keys logged.
           </div>
         </div>
 
@@ -225,3 +258,4 @@ export const DemoLauncher: React.FC = () => {
     </div>
   );
 };
+
