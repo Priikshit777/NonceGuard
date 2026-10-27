@@ -142,3 +142,48 @@ export interface DemoRunResult {
   algebraic_check_passed: boolean;
   executed_at_utc: string;
 }
+
+export interface NoisyLeakageSummaryRow {
+  condition_name: string;
+  noise_sigma: number;
+  iter_time: number;
+  noise_ratio: number;
+  selected_m: number;
+  lattice_dim: number;
+  trials: number;
+  successes: number;
+  success_rate: number;
+  wilson_ci_lower: number;
+  wilson_ci_upper: number;
+  mean_runtime_s: number;
+  mean_bound_satisfaction_rate: number;
+}
+
+export interface NoisyTimingSample {
+  true_bit_length: number;
+  leading_zeros: number;
+  pure_time: number;
+  time_low_noise: number;
+  time_med_noise: number;
+  time_high_noise: number;
+}
+
+export interface NoisyLeakageDataset {
+  metadata: {
+    dataset_name: string;
+    reference_paper: string;
+    paper_url: string;
+    source_runs_csv: string;
+    source_runs_sha256: string;
+    source_summary_csv: string;
+    source_summary_sha256: string;
+    total_trials: number;
+    generated_at_utc: string;
+    hardware_disclosure: string;
+    leakage_model: string;
+  };
+  summary: NoisyLeakageSummaryRow[];
+  sample_runs: any[];
+  timing_distribution_samples: NoisyTimingSample[];
+}
+

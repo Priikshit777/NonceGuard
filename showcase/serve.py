@@ -207,6 +207,11 @@ def find_available_port(host="127.0.0.1", start_port=8000, max_attempts=20):
     return start_port
 
 
+class ThreadedTCPServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
+    daemon_threads = True
+    allow_reuse_address = True
+
+
 def main():
     parser = argparse.ArgumentParser(description="Serve the NonceGuard Research Showcase")
     parser.add_argument("--port", type=int, default=8000, help="Preferred port (default: 8000)")
@@ -218,7 +223,7 @@ def main():
 
     server_dir = str(DIST_DIR) if DIST_DIR.exists() else str(SHOWCASE_DIR)
 
-    with socketserver.TCPServer((host, port), ShowcaseRequestHandler) as httpd:
+    with ThreadedTCPServer((host, port), ShowcaseRequestHandler) as httpd:
         url = f"http://{host}:{port}/"
         print("=" * 65)
         print("NONCEGUARD RESEARCH LAB SHOWCASE SERVER")

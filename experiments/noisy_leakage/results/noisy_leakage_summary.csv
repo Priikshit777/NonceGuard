@@ -1,0 +1,5 @@
+condition_name,noise_sigma,iter_time,noise_ratio,selected_m,lattice_dim,trials,successes,success_rate,wilson_ci_lower,wilson_ci_upper,mean_runtime_s,mean_bound_satisfaction_rate
+Zero-Noise Baseline,0.0,10.0,0.0,40,42,10,10,1.0,0.7225,1.0,0.2428,1.0
+Low Noise (rho = 0.25),2.5,10.0,0.25,40,42,10,10,1.0,0.7225,1.0,0.1835,0.9975
+Moderate Noise (rho = 0.50),5.0,10.0,0.5,42,44,10,10,1.0,0.7225,1.0,0.2075,0.9976
+Challenging Noise (rho = 1.00),10.0,10.0,1.0,44,46,10,6,0.6,0.3127,0.8318,1.0945,0.9955

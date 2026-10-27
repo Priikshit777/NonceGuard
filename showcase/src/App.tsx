@@ -8,7 +8,8 @@ import {
   Workflow,
   ShieldAlert,
   Activity,
-  Layers
+  Layers,
+  Volume2
 } from 'lucide-react';
 import { Overview } from './components/Overview';
 import { Phase2AExplorer } from './components/Phase2AExplorer';
@@ -17,18 +18,20 @@ import { ReplicationView } from './components/ReplicationView';
 import { DemoLauncher } from './components/DemoLauncher';
 import { PipelineExplainer } from './components/PipelineExplainer';
 import { Limitations } from './components/Limitations';
+import { NoisyLeakageView } from './components/NoisyLeakageView';
 import {
   Phase2AFullDataset,
   D5GridDataset,
   DiagnosticOverlayDataset,
   Phase2BPilotDataset,
-  ReplicationDataset
+  ReplicationDataset,
+  NoisyLeakageDataset
 } from './types';
 
 export const App: React.FC = () => {
   const getInitialSection = () => {
     const hash = window.location.hash.replace('#', '').toLowerCase();
-    const valid = ['overview', 'phase2a', 'phase2b', 'replication', 'demo', 'pipeline', 'limitations'];
+    const valid = ['overview', 'phase2a', 'phase2b', 'replication', 'demo', 'pipeline', 'limitations', 'noisy-leakage'];
     return valid.includes(hash) ? hash : 'overview';
   };
 
@@ -38,6 +41,7 @@ export const App: React.FC = () => {
   const [overlayData, setOverlayData] = useState<DiagnosticOverlayDataset | null>(null);
   const [pilotData, setPilotData] = useState<Phase2BPilotDataset | null>(null);
   const [replicationData, setReplicationData] = useState<ReplicationDataset | null>(null);
+  const [noisyData, setNoisyData] = useState<NoisyLeakageDataset | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -49,7 +53,7 @@ export const App: React.FC = () => {
   useEffect(() => {
     const onHashChange = () => {
       const hash = window.location.hash.replace('#', '').toLowerCase();
-      const valid = ['overview', 'phase2a', 'phase2b', 'replication', 'demo', 'pipeline', 'limitations'];
+      const valid = ['overview', 'phase2a', 'phase2b', 'replication', 'demo', 'pipeline', 'limitations', 'noisy-leakage'];
       if (valid.includes(hash)) {
         setActiveSection(hash);
       }
@@ -65,12 +69,13 @@ export const App: React.FC = () => {
         // Load datasets from public/data/
         const basePath = './data/';
 
-        const [p2aRes, d5Res, overlayRes, pilotRes, repRes] = await Promise.all([
+        const [p2aRes, d5Res, overlayRes, pilotRes, repRes, noisyRes] = await Promise.all([
           fetch(`${basePath}phase2a_full.json`),
           fetch(`${basePath}phase2a_d5_grid.json`),
           fetch(`${basePath}phase2a_diag_overlay.json`),
           fetch(`${basePath}phase2b_pilot.json`),
-          fetch(`${basePath}replication.json`)
+          fetch(`${basePath}replication.json`),
+          fetch(`${basePath}noisy_leakage.json`)
         ]);
 
         if (!p2aRes.ok) throw new Error(`Failed to load phase2a_full.json: HTTP ${p2aRes.status}`);
@@ -95,6 +100,11 @@ export const App: React.FC = () => {
         if (repRes.ok) {
           const rep = await repRes.json();
           setReplicationData(rep);
+        }
+
+        if (noisyRes.ok) {
+          const noisy = await noisyRes.json();
+          setNoisyData(noisy);
         }
 
         setLoading(false);
@@ -122,7 +132,7 @@ export const App: React.FC = () => {
           </div>
 
           <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-            <span className="status-tag status-warning">noise: not implemented</span>
+            <span className="status-tag status-success">noise: Minerva study added</span>
             <span className="status-tag status-success">tag: viva-freeze (6f2a4af)</span>
           </div>
         </div>
@@ -186,6 +196,13 @@ export const App: React.FC = () => {
           <ShieldAlert size={15} />
           7. Reproducibility
         </button>
+        <button
+          className={`nav-btn ${activeSection === 'noisy-leakage' ? 'active' : ''}`}
+          onClick={() => switchSection('noisy-leakage')}
+        >
+          <Volume2 size={15} />
+          8. Noisy Leakage (Exp)
+        </button>
       </nav>
 
 
@@ -227,6 +244,10 @@ export const App: React.FC = () => {
 
           {activeSection === 'limitations' && (
             <Limitations />
+          )}
+
+          {activeSection === 'noisy-leakage' && (
+            <NoisyLeakageView noisyData={noisyData} />
           )}
         </main>
       )}
