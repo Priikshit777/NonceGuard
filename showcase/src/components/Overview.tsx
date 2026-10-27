@@ -5,16 +5,21 @@ import {
   CheckCircle2,
   Cpu,
   Layers,
-  KeyRound
+  KeyRound,
+  Terminal,
+  LayoutGrid,
+  Scale,
+  Workflow
 } from 'lucide-react';
 import { Phase2AFullDataset, Phase2BPilotDataset } from '../types';
 
 interface OverviewProps {
   phase2aData: Phase2AFullDataset | null;
   phase2bData: Phase2BPilotDataset | null;
+  onNavigate?: (section: string) => void;
 }
 
-export const Overview: React.FC<OverviewProps> = ({ phase2aData, phase2bData }) => {
+export const Overview: React.FC<OverviewProps> = ({ phase2aData, phase2bData, onNavigate }) => {
   const p2aTotalRuns = phase2aData ? phase2aData.metadata.total_runs : 250;
   const p2aRecoveries = phase2aData ? phase2aData.metadata.total_verified_recoveries : 22;
   const p2bTotalRuns = phase2bData ? phase2bData.metadata.row_count_runs : 205;
@@ -55,7 +60,7 @@ export const Overview: React.FC<OverviewProps> = ({ phase2aData, phase2bData }) 
           <strong>Core Research Question:</strong> Under what precise empirical combinations of known Most Significant Nonce Bits (<span className="math-var">l</span>) and signature counts (<span className="math-var">m</span>) can an ECDSA private key on <code>secp256k1</code> be recovered using polynomial-time lattice reduction algorithms, and how accurately do the Gaussian Heuristic and reduction quality models predict the empirical recovery boundary?
         </p>
 
-        <div style={{ background: '#0b1119', padding: '14px 18px', borderRadius: '6px', border: '1px solid #1f2b3e', marginBottom: '12px' }}>
+        <div style={{ background: '#0b1119', padding: '14px 18px', borderRadius: '6px', border: '1px solid #1f2b3e', marginBottom: '16px' }}>
           <div style={{ color: '#38bdf8', fontFamily: 'var(--font-mono)', fontSize: '11px', textTransform: 'uppercase', marginBottom: '8px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
             <Layers size={14} />
             Experimental Pipeline in 5 Formal Stages
@@ -68,12 +73,39 @@ export const Overview: React.FC<OverviewProps> = ({ phase2aData, phase2bData }) 
             <li>Execute lattice reduction (LLL or BKZ) and accept key recovery if and only if [<span className="math-var">d</span>]<span className="math-var">G</span> == <span className="math-var">Q</span>.</li>
           </ol>
         </div>
+
+        {/* Quick Launch Buttons */}
+        {onNavigate && (
+          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', paddingTop: '6px', borderTop: '1px solid var(--border-dim)' }}>
+            <button className="btn btn-primary" onClick={() => onNavigate('demo')} style={{ padding: '8px 14px' }}>
+              <Terminal size={14} />
+              Run Live Attack Demo (Tab 5) →
+            </button>
+            <button className="btn" onClick={() => onNavigate('phase2a')} style={{ padding: '8px 14px' }}>
+              <LayoutGrid size={14} />
+              Explore Phase 2A Heatmap →
+            </button>
+            <button className="btn" onClick={() => onNavigate('phase2b')} style={{ padding: '8px 14px' }}>
+              <Scale size={14} />
+              Compare LLL vs BKZ →
+            </button>
+            <button className="btn" onClick={() => onNavigate('pipeline')} style={{ padding: '8px 14px' }}>
+              <Workflow size={14} />
+              Inspect Attack Pipeline →
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Headline Metric Cards with Strict Denominators */}
       <div className="metrics-grid">
         {/* Metric 1 */}
-        <div className="metric-card metric-card-runs card-accent-cyan">
+        <div
+          className="metric-card metric-card-runs card-accent-cyan"
+          onClick={() => onNavigate?.('phase2a')}
+          style={{ cursor: onNavigate ? 'pointer' : 'default' }}
+          title="Click to explore Phase 2A Grid"
+        >
           <div className="metric-header">
             <div className="metric-label">
               <Layers size={13} className="metric-icon" color="var(--accent-cyan)" />
@@ -88,11 +120,16 @@ export const Overview: React.FC<OverviewProps> = ({ phase2aData, phase2bData }) 
           </div>
           <div className="metric-value">{p2aTotalRuns}</div>
           <div className="metric-denom">Denominator: 5×5 grid × 10 seeds (uniform)</div>
-          <div className="metric-note" style={{ color: 'var(--accent-cyan)' }}>Algorithm: LLL (SageMath / fpylll)</div>
+          <div className="metric-note" style={{ color: 'var(--accent-cyan)' }}>Algorithm: LLL (SageMath / fpylll) →</div>
         </div>
 
         {/* Metric 2 */}
-        <div className="metric-card metric-card-recoveries card-accent-amber">
+        <div
+          className="metric-card metric-card-recoveries card-accent-amber"
+          onClick={() => onNavigate?.('phase2a')}
+          style={{ cursor: onNavigate ? 'pointer' : 'default' }}
+          title="Click to inspect Phase 2A recoveries"
+        >
           <div className="metric-header">
             <div className="metric-label">
               <KeyRound size={13} className="metric-icon" color="#fbbf24" />
@@ -107,11 +144,16 @@ export const Overview: React.FC<OverviewProps> = ({ phase2aData, phase2bData }) 
           </div>
           <div className="metric-value">{p2aRecoveries} <span style={{ fontSize: '14px', color: '#94a3b8' }}>/ {p2aTotalRuns}</span></div>
           <div className="metric-denom">Overall Recovery Rate: {(p2aRecoveries / p2aTotalRuns * 100).toFixed(1)}%</div>
-          <div className="metric-note" style={{ color: '#fbbf24' }}>Zero recoveries at <span className="math-var">l</span> ≤ 5; 10/10 at <span className="math-var">l</span> = 8, <span className="math-var">m</span> ≥ 40</div>
+          <div className="metric-note" style={{ color: '#fbbf24' }}>Zero recoveries at <span className="math-var">l</span> ≤ 5; 10/10 at <span className="math-var">l</span> = 8, <span className="math-var">m</span> ≥ 40 →</div>
         </div>
 
         {/* Metric 3 */}
-        <div className="metric-card metric-card-pilot card-accent-purple">
+        <div
+          className="metric-card metric-card-pilot card-accent-purple"
+          onClick={() => onNavigate?.('phase2b')}
+          style={{ cursor: onNavigate ? 'pointer' : 'default' }}
+          title="Click to compare LLL vs BKZ pilot"
+        >
           <div className="metric-header">
             <div className="metric-label">
               <Cpu size={13} className="metric-icon" color="#c084fc" />
@@ -126,11 +168,16 @@ export const Overview: React.FC<OverviewProps> = ({ phase2aData, phase2bData }) 
           </div>
           <div className="metric-value">{p2bTotalRuns}</div>
           <div className="metric-denom">Evaluated across {p2bPairedInstances} paired instances</div>
-          <div className="metric-note" style={{ color: '#c084fc' }}>Algorithms: LLL, BKZ-10, BKZ-20</div>
+          <div className="metric-note" style={{ color: '#c084fc' }}>Algorithms: LLL, BKZ-10, BKZ-20 →</div>
         </div>
 
         {/* Metric 4 */}
-        <div className="metric-card metric-card-verify card-accent-emerald">
+        <div
+          className="metric-card metric-card-verify card-accent-emerald"
+          onClick={() => onNavigate?.('demo')}
+          style={{ cursor: onNavigate ? 'pointer' : 'default' }}
+          title="Click to run live cryptographic demonstration"
+        >
           <div className="metric-header">
             <div className="metric-label">
               <CheckCircle2 size={13} className="metric-icon" color="var(--accent-emerald)" />
@@ -148,7 +195,7 @@ export const Overview: React.FC<OverviewProps> = ({ phase2aData, phase2bData }) 
             100%
           </div>
           <div className="metric-denom">Ground truth: [<span className="math-var">d</span>]<span className="math-var">G</span> == <span className="math-var">Q</span> verified</div>
-          <div className="metric-note">Zero unverified or vector-only claims</div>
+          <div className="metric-note">Test Live in Demo Launcher (Tab 5) →</div>
         </div>
       </div>
 

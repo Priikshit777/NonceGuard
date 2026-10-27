@@ -198,7 +198,7 @@ export const App: React.FC = () => {
       {!loading && !loadError && (
         <main>
           {activeSection === 'overview' && (
-            <Overview phase2aData={phase2aData} phase2bData={pilotData} />
+            <Overview phase2aData={phase2aData} phase2bData={pilotData} onNavigate={switchSection} />
           )}
 
           {activeSection === 'phase2a' && (
