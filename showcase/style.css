@@ -39,6 +39,11 @@
   padding: 0;
 }
 
+html, body {
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
 body {
   background-color: var(--bg-primary);
   background-image: 
@@ -456,6 +461,24 @@ code, pre, .mono {
   opacity: 1;
   visibility: visible;
   transform: translateX(-50%) translateY(0);
+}
+
+/* Tooltip alignment for cards near the right edge to avoid viewport overflow */
+.metric-card:nth-child(3) .tooltip-box,
+.metric-card:nth-child(4) .tooltip-box,
+.tooltip-align-right .tooltip-box {
+  left: auto;
+  right: 0;
+  transform: translateY(4px);
+}
+
+.metric-card:nth-child(3) .tooltip-trigger:hover .tooltip-box,
+.metric-card:nth-child(3) .tooltip-trigger:focus-within .tooltip-box,
+.metric-card:nth-child(4) .tooltip-trigger:hover .tooltip-box,
+.metric-card:nth-child(4) .tooltip-trigger:focus-within .tooltip-box,
+.tooltip-align-right:hover .tooltip-box,
+.tooltip-align-right:focus-within .tooltip-box {
+  transform: translateY(0);
 }
 
 /* Heatmap & Grid */
