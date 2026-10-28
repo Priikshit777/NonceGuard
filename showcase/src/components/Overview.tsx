@@ -151,17 +151,17 @@ export const Overview: React.FC<OverviewProps> = ({ phase2aData, phase2bData, on
               <span className="fact-badge tier-1">
                 <EvidenceBadge tier="measured_baseline" size="sm" />
               </span>
-              <span className="fact-experiment-tag">Phase 2B Pilot (69 Paired Instances)</span>
+              <span className="fact-experiment-tag">Phase 2B Pilot (68 Paired Instances + 1 Incomplete)</span>
             </div>
 
             <div className="fact-stat-row">
-              <span className="fact-big-number">+50.7%</span>
+              <span className="fact-big-number">+51.5%</span>
               <span className="fact-rate-badge accent-purple">BKZ-20 Margin Advantage</span>
             </div>
 
             <h3 className="fact-heading">Block Reduction Extends Boundary Reach</h3>
             <p className="fact-body">
-              On 69 identical problem instances evaluated across LLL, BKZ-10, and BKZ-20, stronger basis reduction isolated the target private key in 35 instances where polynomial LLL failed. Crucially, in zero instances did LLL succeed where BKZ-20 failed, confirming a strict monotonic advantage near the transition boundary.
+              On 68 paired problem instances evaluated across LLL and BKZ-20, stronger basis reduction isolated the target private key in 35 instances (51.5%) where polynomial LLL failed, with 0 instances where LLL succeeded and BKZ-20 failed (an empirical pilot finding, not a universal guarantee). One instance with an LLL-only run is reported separately as incomplete.
             </p>
 
             <div className="fact-footer-link">

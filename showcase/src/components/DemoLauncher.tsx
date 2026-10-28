@@ -157,9 +157,9 @@ export const DemoLauncher: React.FC = () => {
                 <span className="case-number-badge">Instance 1</span>
                 <span className="case-expectation-badge verified">Expected: Verified Recovery</span>
               </div>
-              <h4 className="case-name">Positive Heuristic Margin Instance</h4>
+              <h4 className="case-name">Successful Recovery — Positive GH Gap</h4>
               <p className="case-desc">
-                Above-threshold instance on secp256k1 where cumulative leakage exceeds the private key size with a comfortable margin (<span className="math-var">ρ = 1.25</span>).
+                Above-threshold instance on secp256k1 where cumulative leakage exceeds the private key size (<span className="math-var">ρ<sub>info</sub> = 1.25</span>). Demonstrates successful recovery with a positive Gaussian Heuristic gap (<span className="math-var">Δ<sub>GH</sub> = +1.0712 bits</span>), despite a slightly negative LLL margin (<span className="math-var">-0.1287 bits</span>). The LLL margin is heuristic and guarantees neither success nor failure.
               </p>
 
               <div className="case-spec-grid">
@@ -198,7 +198,7 @@ export const DemoLauncher: React.FC = () => {
               </div>
               <h4 className="case-name">Sub-threshold Information Instance</h4>
               <p className="case-desc">
-                Sub-threshold instance on secp256k1 where total leaked bits (<span className="math-var">m · l = 250</span>) fall below key length (<span className="math-var">ρ = 0.977</span>).
+                Sub-threshold instance on secp256k1 where total leaked bits (<span className="math-var">m · l = 250</span>) fall below key length (<span className="math-var">ρ<sub>info</sub> = 0.977</span>). Negative gap and negative margin prevent recovery.
               </p>
 
               <div className="case-spec-grid">
@@ -396,7 +396,10 @@ export const DemoLauncher: React.FC = () => {
                 </div>
 
                 <div className="ledger-item">
-                  <span className="ledger-label">LLL Margin (gap − 0.0286·D)</span>
+                  <span className="ledger-label">
+                    LLL Margin (gap − 0.0286·D)
+                    <span className="ledger-sublabel">Heuristic margin (does not guarantee success or failure)</span>
+                  </span>
                   <span className={`ledger-value ${result.margin_bits > 0 ? 'text-positive' : 'text-subthreshold'}`}>
                     {result.margin_bits > 0 ? `+${result.margin_bits.toFixed(2)}` : result.margin_bits.toFixed(2)} bits
                   </span>

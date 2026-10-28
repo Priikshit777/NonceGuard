@@ -4,7 +4,7 @@
     "source_path": "experiments/results/phase2a_diag_overlay.csv",
     "source_sha256": "d6b44573f7a9e802305386b68aec5673c0f82e8b7cf82123028a81e80f973cab",
     "row_count": 250,
-    "generation_time_utc": "2026-10-28T16:58:06.793589+00:00",
+    "generation_time_utc": "2026-10-28T17:57:13.726280+00:00",
     "noise_status": "not implemented",
     "formula_rho": "m * l / 256",
     "formula_gap": "log2(GH) - log2(||v||)",

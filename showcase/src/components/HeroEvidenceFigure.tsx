@@ -74,10 +74,10 @@ export const HeroEvidenceFigure: React.FC<HeroEvidenceFigureProps> = ({ phase2aD
             <span className="figure-dataset-tag">Phase 2A Baseline Grid (250 Trials, secp256k1)</span>
           </div>
           <h3 className="hero-figure-title">
-            Empirical Recovery Rate vs. Information Load Ratio (<span className="math-var">ρ = m · l / 256</span>)
+            Empirical Recovery Rate vs. Information Load Ratio (<span className="math-var">ρ<sub>info</sub> = m · l / 256</span>)
           </h3>
           <p className="hero-figure-subtitle">
-            Cumulative leaked nonce bits relative to private key bit-length. Transition onset occurs exclusively above the theoretical bound <span className="math-var">ρ &gt; 1.0</span>.
+            Cumulative leaked nonce bits relative to private key bit-length. Transition onset occurs above the heuristic reference <span className="math-var">ρ<sub>info</sub> = 1.0</span>.
           </p>
         </div>
 
@@ -183,7 +183,7 @@ export const HeroEvidenceFigure: React.FC<HeroEvidenceFigureProps> = ({ phase2aD
               textAnchor="end"
               className="chart-heuristic-label"
             >
-              Heuristic Reference (ρ = 1.0)
+              Heuristic Reference (ρ_info = 1.0)
             </text>
 
             {/* S-curve trend guide (indicative sigmoid) */}
@@ -278,7 +278,7 @@ export const HeroEvidenceFigure: React.FC<HeroEvidenceFigureProps> = ({ phase2aD
               textAnchor="middle"
               className="chart-axis-title"
             >
-              Information Load Ratio (ρ = m · l / 256)
+              Information Load Ratio (ρ_info = m · l / 256)
             </text>
 
             <text
@@ -300,7 +300,7 @@ export const HeroEvidenceFigure: React.FC<HeroEvidenceFigureProps> = ({ phase2aD
               <tr>
                 <th>Leakage (<span className="math-var">l</span>)</th>
                 <th>Signatures (<span className="math-var">m</span>)</th>
-                <th>Ratio (<span className="math-var">ρ</span>)</th>
+                <th>Ratio (<span className="math-var">ρ<sub>info</sub></span>)</th>
                 <th>Lattice Dim (<span className="math-var">D</span>)</th>
                 <th>Recoveries</th>
                 <th>Success Rate</th>
@@ -342,7 +342,7 @@ export const HeroEvidenceFigure: React.FC<HeroEvidenceFigureProps> = ({ phase2aD
           </div>
           <div className="inspector-pill">
             <span className="pill-label">Information Load</span>
-            <span className="pill-value"><strong><span className="math-var">ρ</span> = {activeDetail.rho}</strong></span>
+            <span className="pill-value"><strong><span className="math-var">ρ<sub>info</sub></span> = {activeDetail.rho}</strong></span>
           </div>
           <div className="inspector-pill">
             <span className="pill-label">Lattice Dimension</span>
@@ -369,7 +369,7 @@ export const HeroEvidenceFigure: React.FC<HeroEvidenceFigureProps> = ({ phase2aD
         </div>
         <div className="legend-item">
           <span className="legend-marker marker-partial">●</span>
-          <span>Partial Transition (<span className="math-var">ρ &gt; 1.0</span>)</span>
+          <span>Partial Transition (<span className="math-var">ρ<sub>info</sub> &gt; 1.0</span>)</span>
         </div>
         <div className="legend-item">
           <span className="legend-marker marker-zero">○</span>
@@ -377,7 +377,7 @@ export const HeroEvidenceFigure: React.FC<HeroEvidenceFigureProps> = ({ phase2aD
         </div>
         <div className="legend-item">
           <span className="legend-marker marker-heuristic">---</span>
-          <span>Heuristic Bound (<span className="math-var">ρ = 1.0</span>)</span>
+          <span>Heuristic Reference (<span className="math-var">ρ<sub>info</sub> = 1.0</span>)</span>
         </div>
       </div>
     </div>

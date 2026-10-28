@@ -91,6 +91,20 @@ export interface Phase2BSummaryRow {
   target_in_basis_not_extracted: number;
 }
 
+export interface IncompleteInstance {
+  instance_key: string;
+  instance_hash: string;
+  leaked_bits: number;
+  signature_count: number;
+  seed: number;
+  dimension: number;
+  algorithms_present: string[];
+  algorithms_missing: string[];
+  lll_success: boolean;
+  status: string;
+  note: string;
+}
+
 export interface Phase2BPilotDataset {
   metadata: DatasetMetadata;
   summary: Phase2BSummaryRow[];
@@ -101,7 +115,9 @@ export interface Phase2BPilotDataset {
     lll_only: number;
     neither: number;
   };
+  incomplete_instances?: IncompleteInstance[];
   instances_count: number;
+  total_raw_instances?: number;
 }
 
 export interface ReplicationCell {

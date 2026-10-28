@@ -1,6 +1,6 @@
 {
   "project": "NonceGuard Research Lab Showcase",
-  "timestamp_utc": "2026-10-28T16:58:06.808741+00:00",
+  "timestamp_utc": "2026-10-28T17:57:13.739091+00:00",
   "noise_status": "experimental_extension_implemented",
   "noise_scope_disclosure": "Phase 3 experimental extension implements synthetic Gaussian timing noise (Minerva-inspired adaptation; preselected candidate pool). Physical oscilloscope and electromagnetic measurements were NOT performed.",
   "datasets": [

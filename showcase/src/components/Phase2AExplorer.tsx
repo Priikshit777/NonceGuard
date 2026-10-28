@@ -65,7 +65,7 @@ export const Phase2AExplorer: React.FC<Phase2AExplorerProps> = ({ fullData, d5Da
           role="tab"
           aria-selected={activeTab === 'd5grid'}
         >
-          <span>2. D5 Informative Grid (ρ-scaled, N = 180)</span>
+          <span>2. D5 Informative Grid (ρ_info-scaled, N = 180)</span>
         </button>
         <button
           className={`subnav-btn ${activeTab === 'predictors' ? 'active' : ''}`}
@@ -137,7 +137,7 @@ export const Phase2AExplorer: React.FC<Phase2AExplorerProps> = ({ fullData, d5Da
                             onMouseLeave={() => setHoveredCell(null)}
                             tabIndex={0}
                             role="button"
-                            aria-label={`Cell l=${l} bits, m=${m} signatures: ${cell.successes} of ${cell.trials} recovered (${(cell.success_rate * 100).toFixed(0)}%). Ratio rho=${rho}. Click to inspect details.`}
+                            aria-label={`Cell l=${l} bits, m=${m} signatures: ${cell.successes} of ${cell.trials} recovered (${(cell.success_rate * 100).toFixed(0)}%). Ratio rho_info=${rho}. Click to inspect details.`}
                             onKeyDown={(e) => {
                               if (e.key === 'Enter' || e.key === ' ') {
                                 e.preventDefault();
@@ -155,7 +155,7 @@ export const Phase2AExplorer: React.FC<Phase2AExplorerProps> = ({ fullData, d5Da
                                 {isZero ? 'None' : `${(cell.success_rate * 100).toFixed(0)}%`}
                               </span>
                               <span className="cell-rho">
-                                ρ = {rho}
+                                ρ_info = {rho}
                               </span>
                             </div>
                           </td>
@@ -199,7 +199,7 @@ export const Phase2AExplorer: React.FC<Phase2AExplorerProps> = ({ fullData, d5Da
                   <div className="metric-box">
                     <span className="m-label">Information Ratio</span>
                     <span className="m-value">
-                      <strong>ρ = {((activeInspectorCell.leaked_bits * activeInspectorCell.signature_count) / 256).toFixed(3)}</strong>
+                      <strong>ρ_info = {((activeInspectorCell.leaked_bits * activeInspectorCell.signature_count) / 256).toFixed(3)}</strong>
                     </span>
                     <span className="m-note">{activeInspectorCell.leaked_bits * activeInspectorCell.signature_count} / 256 bits</span>
                   </div>
@@ -262,7 +262,7 @@ export const Phase2AExplorer: React.FC<Phase2AExplorerProps> = ({ fullData, d5Da
       {activeTab === 'd5grid' && (
         <div className="tab-d5-container">
           <div className="alert-box alert-info">
-            <strong>Sampling Protocol Notice:</strong> The D5 Informative Grid evaluates 180 runs specifically focused along the transition boundary with variable signature counts scaled by information load <span className="math-var">ρ</span> ∈ [0.7, 1.4]. <strong>This dataset is non-uniform and is maintained strictly separate from the uniform 250-run Phase 2A benchmark.</strong>
+            <strong>Sampling Protocol Notice:</strong> The D5 Informative Grid evaluates 180 runs specifically focused along the transition boundary with variable signature counts scaled by information load <span className="math-var">ρ<sub>info</sub></span> ∈ [0.7, 1.4]. <strong>This dataset is non-uniform and is maintained strictly separate from the uniform 250-run Phase 2A benchmark.</strong>
           </div>
 
           <div className="table-responsive">
@@ -270,7 +270,7 @@ export const Phase2AExplorer: React.FC<Phase2AExplorerProps> = ({ fullData, d5Da
               <thead>
                 <tr>
                   <th>Leakage (<span className="math-var">l</span>)</th>
-                  <th>Target Info Ratio (<span className="math-var">ρ</span>)</th>
+                  <th>Target Info Ratio (<span className="math-var">ρ<sub>info</sub></span>)</th>
                   <th>Signatures (<span className="math-var">m</span>)</th>
                   <th>Lattice Dim (<span className="math-var">D</span>)</th>
                   <th>Recoveries</th>

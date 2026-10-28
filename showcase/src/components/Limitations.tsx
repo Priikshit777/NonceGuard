@@ -40,9 +40,25 @@ const CONCEPTS: ConceptDefinition[] = [
     id: 'lll-margin',
     term: 'LLL Reduction Margin',
     symbol: 'Margin_LLL',
-    summary: 'Gap penalized by LLL worst-case exponential approximation factor α ≈ 1.02^D.',
-    detail: 'Accounts for the polynomial-time approximation quality of the LLL algorithm. A positive margin suggests that LLL can isolate the target vector in polynomial time without requiring block reduction.',
+    summary: 'Heuristic gap penalized by LLL worst-case exponential approximation factor α ≈ 1.02^D.',
+    detail: 'Accounts for the polynomial-time approximation quality of the LLL algorithm. The LLL margin is a heuristic estimate that guarantees neither success nor failure. When slightly negative, successful recovery can still occur if the Gaussian Heuristic gap is positive (as observed in Live Demo Case 1 and Noisy Leakage Trials 3-4).',
     mathFormulaLatex: '\\text{Margin} = \\Delta_{GH} - 0.0286 \\cdot D'
+  },
+  {
+    id: 'rho-info',
+    term: 'Information Load Ratio',
+    symbol: 'ρ_info = m · l / 256',
+    summary: 'Cumulative leaked nonce bits relative to private key bit-length in clean MSB leakage.',
+    detail: 'Defined as ρ_info = m · l / 256 for m signatures each leaking l leading bits. The value ρ_info = 1.0 serves as a heuristic reference line where cumulative leaked entropy equals key length. Transition onset occurs empirically in the vicinity of ρ_info = 1.0; it is an empirical reference, not an asymptotic theorem.',
+    mathFormulaLatex: '\\rho_{\\text{info}} = \\frac{m \\cdot l}{256}'
+  },
+  {
+    id: 'rho-noise',
+    term: 'Noise-to-Signal Ratio',
+    symbol: 'ρ_noise = σ / t_iter',
+    summary: 'Gaussian timing jitter standard deviation relative to per-bit scalar loop iteration time.',
+    detail: 'Quantifies timing noise severity in the Phase 3 noisy-leakage extension. Defined as ρ_noise = σ / t_iter where σ is the Gaussian timing jitter standard deviation and t_iter is the duration of a single scalar multiplication loop iteration.',
+    mathFormulaLatex: '\\rho_{\\text{noise}} = \\frac{\\sigma}{t_{\\text{iter}}}'
   },
   {
     id: 'kannan-dim',
@@ -106,7 +122,7 @@ const REPRODUCE_COMMANDS: CommandReference[] = [
   {
     label: 'Execute Phase 2B LLL vs BKZ Pilot',
     command: 'sage -python experiments/phase2b/run_pilot.py',
-    description: 'Executes the 69 paired problem instances comparing LLL, BKZ-10, and BKZ-20.'
+    description: 'Executes the 68 paired problem instances comparing LLL, BKZ-10, and BKZ-20 (plus 1 incomplete instance reported separately).'
   },
   {
     label: 'Execute Phase 3 Noisy Leakage Pilot (40 Trials)',
@@ -282,6 +298,16 @@ export const Limitations: React.FC = () => {
               <strong className="limit-title">Strict Cryptographic Ground-Truth Isolation</strong>
               <p className="limit-desc">
                 Ground-truth private keys and ephemeral nonces are strictly quarantined. The lattice solver receives only public verification data <span className="math-var">(r_i, s_i, z_i, Q)</span>. Every private key recovery is verified exclusively through the public key relation <span className="math-var">[d]G == Q</span>.
+              </p>
+            </div>
+          </div>
+
+          <div className="limit-item">
+            <span className="limit-num">6</span>
+            <div>
+              <strong className="limit-title">Bayesian Prior Mismatch in Preselected Candidate Pool</strong>
+              <p className="limit-desc">
+                The Phase 3 Bayesian estimator evaluates posterior bit-length distributions under the theoretical geometric prior for uniformly distributed nonces, <span className="math-var">P(B=b) = 2^(b-257)</span>, where <span className="math-var">P(B=256) = 0.5</span> and short nonces are exponentially rare (<span className="math-var">P(B ≤ 248) ≈ 2⁻⁸</span>). However, the experimental candidate pool was deliberately pre-filtered with 100% short nonces (<span className="math-var">k &lt; 2²⁴⁸</span>, <span className="math-var">l ≥ 8</span>). Under noise, this prior mismatch exerts strong conservative shrinkage toward 256 bits, underestimating the true leakage. This theoretical prior mismatch is preserved as an audited limitation of the synthetic protocol without altering existing experimental results.
               </p>
             </div>
           </div>

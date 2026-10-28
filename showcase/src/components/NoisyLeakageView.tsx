@@ -99,7 +99,14 @@ export const NoisyLeakageView: React.FC<NoisyLeakageViewProps> = ({ noisyData })
           <div className="disclosure-item">
             <span className="disc-title">4. Heuristic Margins & Non-guarantees</span>
             <p className="disc-text">
-              Gaussian Heuristic gaps and LLL margins are heuristic indicators, not mathematical guarantees. In Challenging Noise (<MathView math="\rho = 1.0" />), Trials 3 and 4 successfully recovered keys despite negative reduction margins via secondary reduced basis vectors.
+              Gaussian Heuristic gaps and LLL margins are heuristic indicators, not mathematical guarantees. In Challenging Noise (<MathView math="\rho_{\text{noise}} = 1.0" />), Trials 3 and 4 successfully recovered keys despite negative reduction margins via secondary reduced basis vectors.
+            </p>
+          </div>
+
+          <div className="disclosure-item full-width-disc">
+            <span className="disc-title">5. Bayesian Prior Mismatch Limitation</span>
+            <p className="disc-text">
+              The Bayesian estimator computes posterior bit-length distributions under the theoretical geometric prior for uniformly distributed nonces, <MathView math="P(B=b) = 2^{b-257}" />, where <MathView math="P(B=256) = 0.5" /> and short nonces are exponentially rare (<MathView math="P(B \le 248) \approx 2^{-8}" />). However, the experimental candidate pool was deliberately pre-filtered with 100% short nonces (<MathView math="k < 2^{248}" />, true <MathView math="l \ge 8" /> bits). Under noise, this prior mismatch exerts strong conservative shrinkage toward 256 bits, underestimating the true leakage. This theoretical prior mismatch is documented as an audited limitation of the synthetic study protocol without altering existing experimental results.
             </p>
           </div>
         </div>
@@ -117,7 +124,7 @@ export const NoisyLeakageView: React.FC<NoisyLeakageViewProps> = ({ noisyData })
             <thead>
               <tr>
                 <th>Noise Condition</th>
-                <th>Noise Ratio (<span className="math-var">ρ = σ / iter</span>)</th>
+                <th>Noise Ratio (<span className="math-var">ρ<sub>noise</sub> = σ / t<sub>iter</sub></span>)</th>
                 <th>Jitter (<span className="math-var">σ</span>)</th>
                 <th>Lattice Sigs (<span className="math-var">m</span>)</th>
                 <th>Candidate Pool (<span className="math-var">N_pool</span>)</th>
@@ -144,8 +151,8 @@ export const NoisyLeakageView: React.FC<NoisyLeakageViewProps> = ({ noisyData })
                     onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setSelectedCondition(row.condition_name); }}
                     style={{ cursor: 'pointer' }}
                   >
-                    <td><strong>{row.condition_name}</strong></td>
-                    <td><span className="math-var">ρ = {row.noise_ratio.toFixed(2)}</span></td>
+                    <td><strong>{row.condition_name.replace('rho =', 'ρ_noise =')}</strong></td>
+                    <td><span className="math-var">ρ<sub>noise</sub> = {row.noise_ratio.toFixed(2)}</span></td>
                     <td className="mono">{row.noise_sigma.toFixed(1)} µs</td>
                     <td>{row.selected_m}</td>
                     <td className="mono text-muted">{row.selected_m + 10}</td>
@@ -171,7 +178,7 @@ export const NoisyLeakageView: React.FC<NoisyLeakageViewProps> = ({ noisyData })
         <div className="active-condition-callout">
           <div className="condition-callout-header">
             <div>
-              <h4 className="condition-name-title">{activeRow.condition_name}</h4>
+              <h4 className="condition-name-title">{activeRow.condition_name.replace('rho =', 'ρ_noise =')}</h4>
               <span className="condition-subtitle">Detailed condition audit & forensic analysis</span>
             </div>
             <span className={`condition-status-pill ${activeRow.success_rate === 1.0 ? 'pill-success' : 'pill-partial'}`}>
@@ -182,8 +189,8 @@ export const NoisyLeakageView: React.FC<NoisyLeakageViewProps> = ({ noisyData })
           <div className="condition-metrics-grid">
             <div className="cond-metric">
               <span className="cm-label">Noise Ratio</span>
-              <span className="cm-value">ρ = {activeRow.noise_ratio.toFixed(2)}</span>
-              <span className="cm-note">σ = {activeRow.noise_sigma} µs, iter = 10.0 µs</span>
+              <span className="cm-value">ρ<sub>noise</sub> = {activeRow.noise_ratio.toFixed(2)}</span>
+              <span className="cm-note">σ = {activeRow.noise_sigma} µs, t_iter = 10.0 µs</span>
             </div>
             <div className="cond-metric">
               <span className="cm-label">Lattice Matrix</span>

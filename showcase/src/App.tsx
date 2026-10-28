@@ -133,7 +133,7 @@ export const App: React.FC = () => {
         { id: 'overview', label: '1. Overview', icon: Activity, tier: 'measured_baseline' as const },
         { id: 'phase2a', label: '2. Baseline Recovery', icon: LayoutGrid, tier: 'measured_baseline' as const },
         { id: 'phase2b', label: '3. LLL vs BKZ', icon: Scale, tier: 'measured_baseline' as const },
-        { id: 'replication', label: '4. External Replication', icon: GitCompare, tier: 'measured_baseline' as const }
+        { id: 'replication', label: '4. Benchmark Comparison (§4.5)', icon: GitCompare, tier: 'measured_baseline' as const }
       ]
     },
     {

@@ -303,17 +303,26 @@ def build_phase2b_pilot():
                 instances[inst_key] = {"l": int(r["l"]), "m": int(r["m"]), "seed": int(r["seed"]), "runs": {}}
             instances[inst_key]["runs"][r["algorithm"]] = run_dict
 
-    # Compute paired 2x2 contingency matrix for LLL vs BKZ-20
+    # Partition into paired (both LLL and BKZ-20 present) and incomplete instances
+    paired_instances: Dict[str, Dict[str, Any]] = {}
+    incomplete: Dict[str, Dict[str, Any]] = {}
+    for k, inst in instances.items():
+        if "LLL" in inst["runs"] and "BKZ-20" in inst["runs"]:
+            paired_instances[k] = inst
+        else:
+            incomplete[k] = inst
+
+    # Compute paired 2x2 contingency matrix strictly on paired instances (N = 68)
     paired_stats = {
-        "total_paired_instances": len(instances),
+        "total_paired_instances": len(paired_instances),
         "both_succeeded": 0,
         "bkz20_only": 0,
         "lll_only": 0,
         "neither": 0
     }
-    for inst in instances.values():
-        lll_succ = inst["runs"].get("LLL", {}).get("success", False)
-        bkz20_succ = inst["runs"].get("BKZ-20", {}).get("success", False)
+    for inst in paired_instances.values():
+        lll_succ = inst["runs"]["LLL"]["success"]
+        bkz20_succ = inst["runs"]["BKZ-20"]["success"]
         if lll_succ and bkz20_succ:
             paired_stats["both_succeeded"] += 1
         elif bkz20_succ and not lll_succ:
@@ -322,6 +331,23 @@ def build_phase2b_pilot():
             paired_stats["lll_only"] += 1
         else:
             paired_stats["neither"] += 1
+
+    incomplete_instances: List[Dict[str, Any]] = []
+    for inst in incomplete.values():
+        first_run = list(inst["runs"].values())[0]
+        incomplete_instances.append({
+            "instance_key": f"{inst['l']}_{inst['m']}_{inst['seed']}",
+            "instance_hash": first_run["instance_hash"],
+            "leaked_bits": inst["l"],
+            "signature_count": inst["m"],
+            "seed": inst["seed"],
+            "dimension": first_run["dimension"],
+            "algorithms_present": list(inst["runs"].keys()),
+            "algorithms_missing": [alg for alg in ["LLL", "BKZ-20"] if alg not in inst["runs"]],
+            "lll_success": inst["runs"].get("LLL", {}).get("success", False),
+            "status": "Incomplete (Excluded from paired 68-instance contingency denominator)",
+            "note": "LLL run completed with non-recovery (success=False); BKZ-20 run missing in pilot dataset."
+        })
 
     output_data = {
         "metadata": {
@@ -338,13 +364,15 @@ def build_phase2b_pilot():
         },
         "summary": summary_rows,
         "paired_comparison": paired_stats,
-        "instances_count": len(instances)
+        "incomplete_instances": incomplete_instances,
+        "instances_count": len(paired_instances),
+        "total_raw_instances": len(instances)
     }
 
     out_file = PUBLIC_DATA_DIR / "phase2b_pilot.json"
     with open(out_file, "w", encoding="utf-8") as f:
         json.dump(output_data, f, indent=2)
-    print(f"[+] Wrote {out_file} ({len(raw_runs)} runs, {len(summary_rows)} summary rows)")
+    print(f"[+] Wrote {out_file} ({len(raw_runs)} runs, {len(summary_rows)} summary rows, {len(paired_instances)} paired, {len(incomplete_instances)} incomplete)")
 
 def build_replication():
     csv_path = CSV_DIR / "phase2b_external_replication.csv"

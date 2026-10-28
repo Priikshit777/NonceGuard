@@ -18,17 +18,17 @@ export const ReplicationView: React.FC<ReplicationViewProps> = ({ replicationDat
   const activeCell: ReplicationCell = cells[selectedCellIndex] || cells[0];
 
   return (
-    <div className="section-replication" role="region" aria-label="External Benchmark Replication">
+    <div className="section-replication" role="region" aria-label="External Benchmark Comparison — Breitner & Heninger §4.5">
       <header className="section-header">
         <div className="section-title-row">
           <div className="title-with-badge">
             <EvidenceBadge tier="measured_baseline" size="sm" />
-            <h2 className="section-title">External Benchmark Replication: Breitner & Heninger §4.5</h2>
+            <h2 className="section-title">External Benchmark Comparison — Breitner & Heninger §4.5</h2>
           </div>
           <span className="section-source-badge">Source: experiments/results/phase2b_external_replication.csv</span>
         </div>
         <p className="section-description">
-          Comparative replication evaluating NonceGuard's Kannan embedding against published results from Breitner & Heninger (Financial Cryptography 2019, Section 4.5).
+          Comparative benchmark contrasting NonceGuard's Kannan embedding against published results from Breitner & Heninger (Financial Cryptography 2019, Section 4.5). Note: While evaluating the same leakage regimes, NonceGuard uses a Kannan embedding SVP formulation (dim D = m + 2) whereas Breitner & Heninger employed an (m + 1) CVP formulation with Babai nearest plane; settings are comparative benchmarks rather than identical reproduction settings.
         </p>
       </header>
 
@@ -132,7 +132,7 @@ export const ReplicationView: React.FC<ReplicationViewProps> = ({ replicationDat
             <h4 className="callout-title">
               Detailed Formulation Analysis: <span className="math-var">m</span> = {activeCell.signature_count} Signatures, <span className="math-var">l</span> = {activeCell.leaked_bits} Bits Nonce Leakage
             </h4>
-            <span className="callout-sub">Ratio <span className="math-var">ρ</span> = {((activeCell.signature_count * activeCell.leaked_bits) / 256).toFixed(3)}</span>
+            <span className="callout-sub">Ratio <span className="math-var">ρ<sub>info</sub></span> = {((activeCell.signature_count * activeCell.leaked_bits) / 256).toFixed(3)}</span>
           </div>
 
           <div className="callout-content-grid">

@@ -56,13 +56,13 @@ export const LllBkzComparison: React.FC<LllBkzComparisonProps> = ({ pilotData })
       <div className="editorial-takeaway-card">
         <div className="takeaway-badge">
           <Zap size={14} color="var(--color-accent)" />
-          <span>Principal Experimental Finding</span>
+          <span>Principal Experimental Finding (Empirical Pilot)</span>
         </div>
         <h3 className="takeaway-headline">
-          BKZ-20 demonstrates a +50.7% recovery margin advantage over LLL near the transition boundary.
+          BKZ-20 demonstrates a +51.5% recovery margin advantage over LLL near the transition boundary in this pilot.
         </h3>
         <p className="takeaway-text">
-          Across 69 identical problem instances near the recovery threshold, BKZ-20 recovered the private key in <strong>35 instances where polynomial LLL yielded no recovery</strong>. Crucially, in <strong>zero instances did LLL succeed where BKZ-20 failed</strong>, confirming a strict monotonic recovery advantage for stronger basis reduction. However, BKZ-20 required substantial additional computational runtime.
+          Across 68 paired problem instances near the recovery threshold, BKZ-20 recovered the private key in <strong>35 instances where polynomial LLL yielded no recovery</strong> (51.5% empirical advantage). In <strong>zero instances did LLL succeed where BKZ-20 failed</strong> (0/68). <strong>This observed advantage is an empirical result in this pilot, not a theorem or universal guarantee.</strong> However, BKZ-20 required substantial additional computational runtime. One incomplete instance with an LLL-only run is reported separately below.
         </p>
       </div>
 
@@ -76,10 +76,10 @@ export const LllBkzComparison: React.FC<LllBkzComparisonProps> = ({ pilotData })
         </div>
       </div>
 
-      {/* Paired 2x2 Contingency Matrix (69 Paired Instances) */}
+      {/* Paired 2x2 Contingency Matrix (68 Paired Instances) */}
       <div className="paired-matrix-section">
         <div className="section-header-compact">
-          <h3 className="subsection-title">Paired Outcome Contingency Matrix (N = 69 Paired Instances)</h3>
+          <h3 className="subsection-title">Paired Outcome Contingency Matrix (N = 68 Paired Instances)</h3>
           <span className="subsection-subtitle">Direct paired outcome on identical (d, Q, k_i, r_i, s_i) instances</span>
         </div>
 
@@ -88,11 +88,11 @@ export const LllBkzComparison: React.FC<LllBkzComparisonProps> = ({ pilotData })
           <div className="quadrant-card both-succeeded">
             <div className="quadrant-head">
               <span className="quadrant-marker">● Both Recovered</span>
-              <span className="quadrant-count">{paired_comparison.both_succeeded} / 69</span>
+              <span className="quadrant-count">{paired_comparison.both_succeeded} / 68</span>
             </div>
-            <div className="quadrant-rate">{((paired_comparison.both_succeeded / 69) * 100).toFixed(1)}%</div>
+            <div className="quadrant-rate">{((paired_comparison.both_succeeded / 68) * 100).toFixed(1)}%</div>
             <p className="quadrant-desc">
-              Instances where both polynomial LLL and BKZ-20 successfully recovered the private key. Typically observed in above-threshold instances (<span className="math-var">l = 8</span>, <span className="math-var">m ≥ 40</span>).
+              Instances where both polynomial LLL and BKZ-20 successfully recovered the private key (14/68 = 20.6%). Observed in above-threshold instances (<span className="math-var">l = 8</span>, <span className="math-var">m ≥ 40</span>).
             </p>
           </div>
 
@@ -100,11 +100,11 @@ export const LllBkzComparison: React.FC<LllBkzComparisonProps> = ({ pilotData })
           <div className="quadrant-card bkz-only highlight-quadrant">
             <div className="quadrant-head">
               <span className="quadrant-marker">◆ BKZ-20 Only (Advantage)</span>
-              <span className="quadrant-count">{paired_comparison.bkz20_only} / 69</span>
+              <span className="quadrant-count">{paired_comparison.bkz20_only} / 68</span>
             </div>
-            <div className="quadrant-rate">{((paired_comparison.bkz20_only / 69) * 100).toFixed(1)}%</div>
+            <div className="quadrant-rate">{((paired_comparison.bkz20_only / 68) * 100).toFixed(1)}%</div>
             <p className="quadrant-desc">
-              <strong>The Advantage Zone:</strong> Instances where LLL failed to isolate the target vector, but BKZ-20 orthogonalization succeeded. Concentrated in transition zones (<span className="math-var">l = 5, 6</span>).
+              <strong>The Advantage Zone:</strong> Instances where LLL failed to isolate the target vector, but BKZ-20 orthogonalization succeeded (35/68 = 51.5%). Concentrated in transition zones (<span className="math-var">l = 5, 6</span>). Empirical result in this pilot.
             </p>
           </div>
 
@@ -112,11 +112,11 @@ export const LllBkzComparison: React.FC<LllBkzComparisonProps> = ({ pilotData })
           <div className="quadrant-card lll-only zero-quadrant">
             <div className="quadrant-head">
               <span className="quadrant-marker">○ LLL Only</span>
-              <span className="quadrant-count">{paired_comparison.lll_only} / 69</span>
+              <span className="quadrant-count">{paired_comparison.lll_only} / 68</span>
             </div>
             <div className="quadrant-rate">0.0%</div>
             <p className="quadrant-desc">
-              Zero instances. Confirming that BKZ-20 strictly preserved all recoveries achieved by polynomial LLL on the evaluated benchmark instances.
+              Zero instances (0/68 = 0.0%). In this pilot, BKZ-20 preserved all recoveries achieved by polynomial LLL on the evaluated benchmark instances.
             </p>
           </div>
 
@@ -124,13 +124,24 @@ export const LllBkzComparison: React.FC<LllBkzComparisonProps> = ({ pilotData })
           <div className="quadrant-card neither-succeeded">
             <div className="quadrant-head">
               <span className="quadrant-marker">✕ Neither Recovered</span>
-              <span className="quadrant-count">{paired_comparison.neither} / 69</span>
+              <span className="quadrant-count">{paired_comparison.neither} / 68</span>
             </div>
-            <div className="quadrant-rate">{((paired_comparison.neither / 69) * 100).toFixed(1)}%</div>
+            <div className="quadrant-rate">{((paired_comparison.neither / 68) * 100).toFixed(1)}%</div>
             <p className="quadrant-desc">
-              Sub-threshold instances (<span className="math-var">l = 3, 4</span>) where total information load was insufficient for both algorithms.
+              Sub-threshold instances (<span className="math-var">l = 3, 4</span>) where total information load was insufficient for both algorithms (19/68 = 27.9%).
             </p>
           </div>
+        </div>
+
+        {/* Incomplete Instance Report */}
+        <div className="incomplete-instance-callout">
+          <div className="incomplete-callout-header">
+            <Info size={14} color="var(--color-tier-illustration)" />
+            <span className="incomplete-title">Incomplete Instance Reported Separately (1 Instance)</span>
+          </div>
+          <p className="incomplete-desc">
+            Instance hash <code className="mono">433600afc582...</code> (<span className="math-var">l = 4</span>, <span className="math-var">m = 90</span>, seed <code className="mono">3724658183</code>, dimension <span className="math-var">D = 92</span>) completed polynomial LLL reduction with non-recovery (<code className="mono">success = False</code>, runtime 0.38s), but lacks an executed BKZ-20 reduction run in the pilot dataset. To maintain scientific integrity, this instance is excluded from the paired 2×2 contingency denominator (<span className="math-var">N = 68</span>) and reported separately as incomplete.
+          </p>
         </div>
       </div>
 
