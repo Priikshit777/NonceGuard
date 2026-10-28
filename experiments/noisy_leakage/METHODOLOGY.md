@@ -102,48 +102,65 @@ $$|k_i - c_i| \cdot W_i \le \frac{B_i}{2} \cdot \frac{2^{256}}{B_i} = 2^{255}$$
 ## 4. Variable-Bound Kannan Embedding Lattice
 
 ### 4.1 Lattice Basis Construction
-Let $m$ be the number of selected signatures. We construct an $(m+2) \times (m+2)$ basis matrix $M \in \mathbb{Z}^{(m+2) \times (m+2)}$ whose rows span lattice $\mathcal{L}(M)$:
+Let $m$ be the number of selected signatures. NonceGuard constructs an $(m+2) \times (m+2)$ basis matrix $M \in \mathbb{Z}^{(m+2) \times (m+2)}$ over the integers $\mathbb{Z}$, directly matching the implementation in `variable_lattice.py`:
 
 $$
 M = \begin{pmatrix}
-n W_1 & 0 & \dots & 0 & 0 & 0 \\
-0 & n W_2 & \dots & 0 & 0 & 0 \\
+W_0 n & 0 & \dots & 0 & 0 & 0 \\
+0 & W_1 n & \dots & 0 & 0 & 0 \\
 \vdots & \vdots & \ddots & \vdots & \vdots & \vdots \\
-0 & 0 & \dots & n W_m & 0 & 0 \\
-u_1 W_1 & u_2 W_2 & \dots & u_m W_m & \lfloor 2^{256} / n \rfloor & 0 \\
-(t_1 - c_1) W_1 & (t_2 - c_2) W_2 & \dots & (t_m - c_m) W_m & 0 & 2^{256}
+0 & 0 & \dots & W_{m-1} n & 0 & 0 \\
+W_0 \alpha_0 & W_1 \alpha_1 & \dots & W_{m-1} \alpha_{m-1} & 1 & 0 \\
+W_0 u_0 & W_1 u_1 & \dots & W_{m-1} u_{m-1} & 0 & n
 \end{pmatrix}
 $$
 
+where:
+- $\alpha_i \equiv s_i^{-1} r_i \pmod n$
+- $\beta_i \equiv s_i^{-1} z_i \pmod n$
+- Centering constant: $c_i = \lfloor B_i / 2 \rfloor$
+- Offset parameter: $u_i \equiv (c_i - \beta_i) \pmod n$
+- Diagonal weights: $W_i = 2^{l_i} = \lfloor 2^{256} / B_i \rfloor$
+
 ### 4.2 Target Vector and Coefficient Combination
+From the HNP identity $k_i \equiv \beta_i + \alpha_i d \pmod n$, subtracting $c_i$ yields:
+$$e_i = k_i - c_i \equiv \beta_i - c_i + \alpha_i d \equiv -u_i + \alpha_i d \pmod n$$
+Thus, there exists an integer quotient $q_i \in \mathbb{Z}$ such that:
+$$e_i - \alpha_i d + u_i = q_i n \implies q_i n + \alpha_i d - u_i = e_i$$
+
 Consider the integer linear combination of rows:
-$$C = (-q_1, -q_2, \dots, -q_m, d, 1) \in \mathbb{Z}^{m+2}$$
+$$C = (q_0, q_1, \dots, q_{m-1}, d, -1) \in \mathbb{Z}^{m+2}$$
 The resulting lattice vector $v = C \cdot M$ has coordinates:
-$$v_i = -q_i n W_i + d u_i W_i + (t_i - c_i) W_i = (t_i - c_i + u_i d - q_i n) W_i = (k_i - c_i) W_i \quad \text{for } 1 \le i \le m$$
-$$v_{m+1} = d \cdot \lfloor 2^{256} / n \rfloor \approx d$$
-$$v_{m+2} = 2^{256}$$
+- For $0 \le i < m$:
+  $$v_i = q_i (W_i n) + d (W_i \alpha_i) - 1 (W_i u_i) = W_i (q_i n + \alpha_i d - u_i) = W_i e_i = W_i (k_i - c_i)$$
+- For coordinate $m$: $v_m = d \cdot 1 = d$
+- For coordinate $m+1$: $v_{m+1} = -1 \cdot n = -n$
 
-Thus, the target vector is:
-$$v = \Big( (k_1 - c_1) W_1, \; (k_2 - c_2) W_2, \; \dots, \; (k_m - c_m) W_m, \; d \lfloor 2^{256} / n \rfloor, \; 2^{256} \Big) \in \mathcal{L}(M)$$
+Thus, the target short vector is:
+$$v = \Big( W_0 (k_0 - c_0), \; W_1 (k_1 - c_1), \; \dots, \; W_{m-1} (k_{m-1} - c_{m-1}), \; d, \; -n \Big) \in \mathcal{L}(M)$$
 
-### 4.3 Target Vector Norm vs. Gaussian Heuristic
+### 4.3 Target Vector Norm, Determinant & Gaussian Heuristic
 Each coordinate of $v$ satisfies:
-- For $1 \le i \le m$: $|v_i| = |k_i - c_i| W_i \le 2^{255}$
-- For $i = m+1$: $|v_{m+1}| \le 2^{256}$
-- For $i = m+2$: $|v_{m+2}| = 2^{256}$
+- For $0 \le i < m$: $|v_i| = W_i |k_i - c_i| \le \frac{B_i}{2} \cdot \frac{2^{256}}{B_i} = 2^{255}$
+- For coordinate $m$: $|v_m| = d < n < 2^{256}$
+- For coordinate $m+1$: $|v_{m+1}| = n < 2^{256}$
 
 The squared Euclidean norm is bounded by:
-$$\|v\|^2 \le m \cdot (2^{255})^2 + (2^{256})^2 + (2^{256})^2 = (2^{256})^2 \left( \frac{m}{4} + 2 \right)$$
+$$\|v\|^2 \le m \cdot (2^{255})^2 + d^2 + n^2 \approx (2^{256})^2 \left( \frac{m}{4} + 2 \right)$$
 $$\|v\| \approx 2^{256} \sqrt{\frac{m}{4} + 2}$$
 
-For $m = 40$:
-$$\|v\| \approx 2^{256} \sqrt{12} \approx 3.46 \cdot 2^{256} \approx 2^{257.79}$$
+For dimension $D = m + 2$, the lattice determinant is:
+$$\det(\mathcal{L}(M)) = \left(\prod_{i=0}^{m-1} W_i n\right) \cdot 1 \cdot n = n^{m+1} \prod_{i=0}^{m-1} W_i = n^{m+1} \cdot 2^{\sum_{i=0}^{m-1} l_i}$$
 
-Meanwhile, the lattice determinant is:
-$$\det(\mathcal{L}) = \left(\prod_{i=1}^m n W_i\right) \cdot \lfloor 2^{256} / n \rfloor \cdot 2^{256} \approx n^m \cdot 2^{\sum l_i} \cdot 2^{256}$$
-For dimension $D = m + 2$, the Gaussian heuristic prediction for the shortest non-zero vector length is:
+The Gaussian heuristic prediction for the expected shortest vector in a random lattice of dimension $D$ is:
 $$\text{GH}(\mathcal{L}) = \sqrt{\frac{D}{2\pi e}} \cdot (\det \mathcal{L})^{1/D}$$
-When $m \ge 40$ and $\sum l_i \ge 320$, $\text{GH}(\mathcal{L}) \gg \|v\|$, creating an unusually short vector that LLL isolates as the first basis vector.
+
+> [!IMPORTANT]
+> **Algebraic Invariant vs. LLL Solvability:**
+> The exact identity $v = C \cdot M$ proves that the target vector $v$ containing the secret key $d$ algebraically belongs to the lattice $\mathcal{L}(M)$.
+> However, $v = C \cdot M$ alone does **not** guarantee that LLL will recover $v$.
+> LLL will isolate $v$ as the shortest basis vector **if and only if** $\|v\|$ is sufficiently shorter than the lattice spectrum (positive reduction margin: $\text{gap} - \alpha \cdot D > 0$).
+> If timing noise causes the estimator to assign conservative bounds with lower $l_i$, $\det(\mathcal{L})$ drops, the margin becomes negative, and LLL will fail to find $v$ even though $v \in \mathcal{L}(M)$ remains algebraically exact.
 
 ---
 

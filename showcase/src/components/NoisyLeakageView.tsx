@@ -110,13 +110,13 @@ export const NoisyLeakageView: React.FC<NoisyLeakageViewProps> = ({ noisyData })
         <div className="card" style={{ background: '#0a101b', borderColor: 'var(--border-subtle)' }}>
           <div style={{ fontSize: '13px', fontWeight: 600, color: '#38bdf8', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
             <Volume2 size={14} />
-            Phase 3 Extension: Noisy Bit-Length Leakage
+            Phase 3 Extension: Minerva-Inspired Noisy Leakage (Adaptation)
           </div>
           <ul style={{ fontSize: '12px', color: '#cbd5e1', lineHeight: '1.6', paddingLeft: '16px' }}>
-            <li><strong>Leakage Type:</strong> Scalar bit-length <span className="math-var">B</span> inferred from noisy execution duration <span className="math-var">T</span>.</li>
-            <li><strong>Bounds:</strong> Variable per-signature bounds <span className="math-var">B<sub>i</sub></span> = 2<sup>256−<span className="math-var">l<sub>i</sub></span></sup> assigned via Bayesian posterior.</li>
+            <li><strong>Leakage Model:</strong> Nonce bit-length <span className="math-var">B</span> inferred from execution duration <span className="math-var">T</span> under synthetic Gaussian noise.</li>
+            <li><strong>Bound Estimation:</strong> Custom Bayesian posterior adaptation calculating 99.9% credible interval bound <span className="math-var">B<sub>i</sub></span> = 2<sup>256−<span className="math-var">l<sub>i</sub></span></sup> (vs. Minerva's order-statistic <span className="math-var">geom_bound</span>).</li>
             <li><strong>Lattice Weights:</strong> Individual diagonal weights <span className="math-var">W<sub>i</sub></span> = 2<sup><span className="math-var">l<sub>i</sub></span></sup> balancing every coordinate.</li>
-            <li><strong>Error Profile:</strong> Additive Gaussian noise; probability distributions overlap.</li>
+            <li><strong>Simulated vs. Physical:</strong> Sensitivity exploration under synthetic Gaussian noise; not a physical hardware acquisition.</li>
           </ul>
         </div>
       </div>
@@ -128,10 +128,11 @@ export const NoisyLeakageView: React.FC<NoisyLeakageViewProps> = ({ noisyData })
           <span className="card-subtitle">Source: {metadata.source_summary_csv}</span>
         </div>
 
-        <p style={{ color: '#94a3b8', fontSize: '12.5px', marginBottom: '14px' }}>
-          Each noise condition was evaluated over 10 independent synthetic trials with fixed random seeds. 
-          Recoveries are confirmed <strong>if and only if</strong> the recovered scalar candidate satisfies [<span className="math-var">d</span>]<span className="math-var">G</span> == <span className="math-var">Q</span>.
-        </p>
+        <div className="alert-box alert-info" style={{ fontSize: '12px', lineHeight: '1.5', margin: '10px 0 14px 0' }}>
+          <strong>Sample Complexity & Pool Disclosure:</strong> In an unconstrained uniform nonce stream, nonces with <span className="math-var">l</span> ≥ 8 leading zeros occur with probability <span className="math-var">P</span> ≈ 2<sup>−8</sup> = 1/256. 
+          Collecting <span className="math-var">m</span> ≈ 40 such signatures naturally requires an unconstrained pool of <span className="math-var">N</span> ≈ 25,000 signatures. 
+          For test-suite feasibility, each trial synthesizes a pre-filtered pool of <span className="math-var">N</span><sub>trial</sub> = <span className="math-var">m</span> + 10 signatures (50–54 signatures/trial; 2,060 total across 40 trials) with Gaussian timing noise, selecting the fastest <span className="math-var">m</span> for lattice reduction.
+        </div>
 
         <div className="table-wrapper">
           <table className="research-table">
@@ -139,18 +140,21 @@ export const NoisyLeakageView: React.FC<NoisyLeakageViewProps> = ({ noisyData })
               <tr>
                 <th>Noise Condition</th>
                 <th>Noise Ratio (<span className="math-var">ρ = σ / iter</span>)</th>
-                <th>Signatures (<span className="math-var">m</span>)</th>
+                <th>Lattice Sigs (<span className="math-var">m</span>)</th>
+                <th>Trial Pool (<span className="math-var">N</span><sub>trial</sub>)</th>
+                <th>Unconstrained Eqv. (<span className="math-var">N</span>)</th>
                 <th>Lattice Dim (<span className="math-var">D</span>)</th>
                 <th>Verified Recoveries</th>
                 <th>Wilson 95% CI</th>
                 <th>Mean LLL Runtime</th>
-                <th>Bound Sat. Rate</th>
+                <th>Mean Bound Sat.</th>
               </tr>
             </thead>
             <tbody>
               {summary.map((row, idx) => {
                 const isSelected = row.condition_name === selectedCondition;
                 const isHigh = row.noise_ratio >= 1.0;
+                const poolPerTrial = row.selected_m + 10;
                 return (
                   <tr
                     key={idx}
@@ -173,6 +177,8 @@ export const NoisyLeakageView: React.FC<NoisyLeakageViewProps> = ({ noisyData })
                       </span>
                     </td>
                     <td>{row.selected_m}</td>
+                    <td style={{ color: '#94a3b8' }}>{poolPerTrial}</td>
+                    <td style={{ color: '#94a3b8' }}>~25,000</td>
                     <td>{row.lattice_dim}</td>
                     <td>
                       <span style={{ color: row.success_rate >= 1.0 ? '#34d399' : isHigh ? '#fbbf24' : '#38bdf8', fontWeight: 700 }}>
@@ -222,7 +228,7 @@ export const NoisyLeakageView: React.FC<NoisyLeakageViewProps> = ({ noisyData })
               </div>
               <div className="metric-desc">WILSON 95% CONFIDENCE INTERVAL</div>
               <div style={{ fontSize: '10.5px', color: 'var(--text-dim)', marginTop: '2px' }}>
-                Statistical uncertainty bound
+                Statistical uncertainty bound (n = 10)
               </div>
             </div>
 
@@ -249,16 +255,16 @@ export const NoisyLeakageView: React.FC<NoisyLeakageViewProps> = ({ noisyData })
 
           <div style={{ marginTop: '12px', fontSize: '12px', color: '#94a3b8', lineHeight: '1.5' }}>
             {activeRow.noise_ratio === 0.0 && (
-              <span><strong>Interpretation (Zero-Noise):</strong> Exact timing directly exposes the scalar bit-length. With 100% bound satisfaction, LLL achieves 10/10 key recoveries in ~0.24s.</span>
+              <span><strong>Interpretation (Zero-Noise):</strong> Corresponds to Minerva's simulated data baseline (sdev = 0). Timing directly exposes the scalar bit-length. With 100% bound satisfaction, LLL achieves 10/10 verified key recoveries in ~0.24s.</span>
             )}
             {activeRow.noise_ratio === 0.25 && (
-              <span><strong>Interpretation (Low Noise):</strong> Timing jitter (σ = 2.5 µs) creates mild distribution overlap. The Bayesian posterior estimator maintains 99.8% bound satisfaction, sustaining 10/10 recoveries.</span>
+              <span><strong>Interpretation (Low Noise):</strong> Custom sensitivity setting (σ = 2.5 µs). The Bayesian posterior estimator maintains 99.8% bound satisfaction, sustaining 10/10 verified key recoveries.</span>
             )}
             {activeRow.noise_ratio === 0.50 && (
-              <span><strong>Interpretation (Moderate Noise):</strong> Calibrated to software cryptographic library jitter (σ = 5.0 µs). Increasing signature count to m = 42 compensates for overlap, retaining 10/10 recoveries.</span>
+              <span><strong>Interpretation (Moderate Noise):</strong> Custom sensitivity setting (σ = 5.0 µs). Increasing signature count to m = 42 compensates for mild distribution overlap, retaining 10/10 verified recoveries.</span>
             )}
             {activeRow.noise_ratio >= 1.0 && (
-              <span><strong>Interpretation (Challenging Noise):</strong> Calibrated to smartcard/TPM side-channel noise where σ ≈ iter_time. Overlap causes some true nonces to spill beyond inferred bounds, lowering LLL recovery rate to 60% (6/10) with higher runtime variance.</span>
+              <span><strong>Interpretation (Challenging Noise):</strong> Calibrated sensitivity setting (σ = 10.0 µs) roughly approximating the scale of TPM noise (sdev/iter ≈ 0.895). The 4 failed trials were caused by negative reduction margins (margin &lt; 0 bits) due to conservative bound estimates (mean l ≈ 6.8 bits), while bound satisfaction remained 99.6% (8/10 trials had 100% satisfaction). Does not simulate higher-noise software (ρ ≈ 1.35) or smartcard (ρ ≈ 1.22) profiles.</span>
             )}
           </div>
         </div>
