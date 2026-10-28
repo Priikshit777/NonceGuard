@@ -224,3 +224,63 @@ http://127.0.0.1:8000/
 # 3. Direct CLI execution of verified custom experiment:
 sage -python experiments/demo/run_custom_demo.py --l 8 --m 40 --seed 7300 --algo LLL
 ```
+
+---
+
+## 9. Technical Verification of Lattice Matrix Dimension ($D = m + 2$)
+
+### Matrix Formulation Audit
+A rigorous audit of the code (`src/lattice/constructor.py`, `src/attacks/baseline.py`, `experiments/demo/run_demo.py`, and `experiments/demo/run_custom_demo.py`) confirms that NonceGuard uses an **integer Shortest Vector Problem (SVP) Kannan embedding** with exact dimension:
+$$D = m + 2$$
+
+For $m$ signatures and $l$ leaked bits, the basis matrix $M \in \mathbb{Z}^{(m+2) \times (m+2)}$ is structured as follows:
+$$\begin{pmatrix}
+2^l n & 0 & \cdots & 0 & 0 & 0 \\
+0 & 2^l n & \cdots & 0 & 0 & 0 \\
+\vdots & \vdots & \ddots & \vdots & \vdots & \vdots \\
+0 & 0 & \cdots & 2^l n & 0 & 0 \\
+2^l \alpha_0 & 2^l \alpha_1 & \cdots & 2^l \alpha_{m-1} & 1 & 0 \\
+2^l u_0 & 2^l u_1 & \cdots & 2^l u_{m-1} & 0 & n
+\end{pmatrix}$$
+
+1. **Rows $0$ to $m-1$ ($m$ rows):** Diagonal modular multipliers $2^l n$ handling integer multiples $c_i n$.
+2. **Row $m$ (1 row):** Contains scaled HNP multipliers $2^l \alpha_i$ and plants $1$ at index $m$ to carry the secret key $d$.
+3. **Row $m+1$ (1 row):** Contains scaled target constants $2^l u_i$ and plants $n$ at index $m+1$ to balance the modular reduction.
+
+### Target Vector and Identity
+The target vector $v$ embedded in the lattice is formed by the integer linear combination:
+$$C = (c_0, c_1, \dots, c_{m-1}, d, -1) \in \mathbb{Z}^{m+2}$$
+Evaluating $v = C \cdot M$:
+$$v = \left(2^l e_0,\, 2^l e_1,\, \dots,\, 2^l e_{m-1},\, d,\, -n\right)$$
+Because $v$ contains $m$ error terms ($2^l e_i$), $1$ key term ($d$), and $1$ modulus term ($-n$), the coordinate length is strictly $m + 2$.
+
+### Distinction from the $(m+1)$ CVP Formulation
+In prior literature (notably Breitner & Heninger, Financial Cryptography 2019, Section 4.5), the authors formulate the problem as a **Closest Vector Problem (CVP)** reduced with Babai's Nearest Plane. By taking signature pairs $(i, j)$ or designating the first signature as a pivot, they algebraically eliminate the secret key variable $d$, yielding an $(m+1) \times (m+1)$ basis. 
+
+NonceGuard instead employs Kannan's SVP embedding, retaining $d$ as an explicit basis coordinate. Both the original frozen baseline and the custom live runner execute this exact $(m+2) \times (m+2)$ formulation. Any past reference to $D = m + 1$ was a documentation notation typo referencing the CVP literature rather than the running code.
+
+---
+
+## 10. Academic UI Refinement: Key Concepts & Questions Panels
+
+To ensure the user interface reflects a professional research platform rather than an examination cram tool, all user-facing exam terminology was replaced:
+
+| Former Label | Refactored Academic Label | Scope |
+| :--- | :--- | :--- |
+| `Viva Defense Prep` | `Key Concepts & Questions` | Section Panel Header Title |
+| `Defense Talking Points` | `Research Discussion Points` | Subtitle / Explanatory Copy |
+| `Key Viva Takeaway:` | `Key Insight:` | Question Callout Badge |
+| `Defense: 29 Oct 2026` | `Release: 29 Oct 2026` | Navigation Rail Footer |
+| `peer review and defense` | `peer review and research dissemination` | Limitations Body Prose |
+
+### Section Contextual Subtitles
+Each of the 8 research views displays a consistent primary title (`Key Concepts & Questions`) paired with a tailored contextual subtitle:
+- **Overview:** *"Research motivation and core contributions"*
+- **Baseline Recovery:** *"Understand the leakage model and recovery results"*
+- **LLL vs BKZ:** *"Compare reduction methods and experimental findings"*
+- **External Benchmark:** *"Explore prior research and formulation differences"*
+- **Live Demonstration:** *"Understand the execution and verification results"*
+- **Attack Pipeline:** *"Review the mathematical transformations"*
+- **Noisy Timing Leakage:** *"Explore timing noise and estimator assumptions"*
+- **Methods & Boundaries:** *"Review equations, methodology, and limitations"*
+
