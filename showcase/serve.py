@@ -121,7 +121,11 @@ class ShowcaseRequestHandler(http.server.SimpleHTTPRequestHandler):
         super().__init__(*args, directory=base_dir, **kwargs)
 
     def end_headers(self):
-        self.send_header("Access-Control-Allow-Origin", "http://127.0.0.1:5173")
+        origin = self.headers.get("Origin") if hasattr(self, "headers") and self.headers else None
+        if origin and (origin.startswith("http://127.0.0.1") or origin.startswith("http://localhost")):
+            self.send_header("Access-Control-Allow-Origin", origin)
+        else:
+            self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.send_header("Cache-Control", "no-cache, no-store, must-revalidate")

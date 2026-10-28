@@ -4,7 +4,7 @@
     "source_path": "experiments/results/phase2b_external_replication.csv",
     "source_sha256": "3103ad70ead8a9d2a67b9263479313750da7d8cb3e1930471e6ed04588510f41",
     "row_count": 100,
-    "generation_time_utc": "2026-10-26T03:52:34.134485+00:00",
+    "generation_time_utc": "2026-10-28T16:58:06.806093+00:00",
     "noise_status": "not implemented",
     "published_citation": "Breitner & Heninger, 'Biased Nonce Sense: Lattice Attacks against Weak ECDSA Signatures in Cryptocurrencies', Financial Cryptography 2019, Section 4.5",
     "formulation_difference": "Breitner & Heninger eliminate one unknown variable, resulting in an (m+1) x (m+1) CVP lattice. NonceGuard uses a Kannan embedding matrix of dimension (m+2) x (m+2) containing the secret scalar directly."

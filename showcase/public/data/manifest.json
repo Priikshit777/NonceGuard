@@ -1,7 +1,8 @@
 {
   "project": "NonceGuard Research Lab Showcase",
-  "timestamp_utc": "2026-10-26T03:52:34.135848+00:00",
-  "noise_status": "not implemented",
+  "timestamp_utc": "2026-10-28T16:58:06.808741+00:00",
+  "noise_status": "experimental_extension_implemented",
+  "noise_scope_disclosure": "Phase 3 experimental extension implements synthetic Gaussian timing noise (Minerva-inspired adaptation; preselected candidate pool). Physical oscilloscope and electromagnetic measurements were NOT performed.",
   "datasets": [
     {
       "id": "phase2a_full",
@@ -42,6 +43,14 @@
       "sha256": "3103ad70ead8a9d2a67b9263479313750da7d8cb3e1930471e6ed04588510f41",
       "rows": 100,
       "description": "Replication benchmark of Breitner & Heninger FC 2019 Section 4.5"
+    },
+    {
+      "id": "noisy_leakage",
+      "file": "noisy_leakage.json",
+      "source": "experiments/noisy_leakage/results/noisy_leakage_runs.csv",
+      "sha256": "96c4c34ce382bfb204a1d07e856842438f0c545ea4f387a14d18becfebd15488",
+      "rows": 40,
+      "description": "Phase 3 Minerva-inspired noisy leakage extension: preselected-candidate study over 4 calibrated Gaussian noise profiles (40 trials)"
     }
   ]
 }

@@ -421,52 +421,68 @@ def build_replication():
     print(f"[+] Wrote {out_file} ({len(rows)} rows, SHA: {sha256[:10]}...)")
 
 def build_manifest():
+    noisy_runs_csv = REPO_ROOT / "experiments" / "noisy_leakage" / "results" / "noisy_leakage_runs.csv"
+    has_noisy = noisy_runs_csv.exists()
+
+    datasets = [
+        {
+            "id": "phase2a_full",
+            "file": "phase2a_full.json",
+            "source": "experiments/results/phase2a_full.csv",
+            "sha256": compute_sha256(CSV_DIR / "phase2a_full.csv"),
+            "rows": 250,
+            "description": "Phase 2A uniform 5x5 benchmark grid (l in {3,4,5,6,8}, m in {10,20,30,40,50}, 10 trials/cell)"
+        },
+        {
+            "id": "phase2a_overlay",
+            "file": "phase2a_diag_overlay.json",
+            "source": "experiments/results/phase2a_diag_overlay.csv",
+            "sha256": compute_sha256(CSV_DIR / "phase2a_diag_overlay.csv"),
+            "rows": 250,
+            "description": "Phase 2A geometric diagnostic overlay (log2 det, target norm, GH, gap, margin)"
+        },
+        {
+            "id": "phase2a_d5_grid",
+            "file": "phase2a_d5_grid.json",
+            "source": "experiments/results/phase2a_diag_grid_with_metrics.csv" if (CSV_DIR / "phase2a_diag_grid_with_metrics.csv").exists() else "experiments/results/phase2a_diag_grid.csv",
+            "sha256": compute_sha256(CSV_DIR / "phase2a_diag_grid_with_metrics.csv" if (CSV_DIR / "phase2a_diag_grid_with_metrics.csv").exists() else CSV_DIR / "phase2a_diag_grid.csv"),
+            "rows": 180,
+            "description": "Phase 2A D5 informative grid scaled by information load rho in [0.7, 1.4]"
+        },
+        {
+            "id": "phase2b_pilot",
+            "file": "phase2b_pilot.json",
+            "source": "experiments/results/phase2b_pilot_runs.csv",
+            "sha256": compute_sha256(CSV_DIR / "phase2b_pilot_runs.csv"),
+            "rows": 205,
+            "description": "Phase 2B pilot comparing LLL, BKZ-10, and BKZ-20 across 69 paired instances"
+        },
+        {
+            "id": "replication",
+            "file": "replication.json",
+            "source": "experiments/results/phase2b_external_replication.csv",
+            "sha256": compute_sha256(CSV_DIR / "phase2b_external_replication.csv"),
+            "rows": 100,
+            "description": "Replication benchmark of Breitner & Heninger FC 2019 Section 4.5"
+        }
+    ]
+
+    if has_noisy:
+        datasets.append({
+            "id": "noisy_leakage",
+            "file": "noisy_leakage.json",
+            "source": "experiments/noisy_leakage/results/noisy_leakage_runs.csv",
+            "sha256": compute_sha256(noisy_runs_csv),
+            "rows": 40,
+            "description": "Phase 3 Minerva-inspired noisy leakage extension: preselected-candidate study over 4 calibrated Gaussian noise profiles (40 trials)"
+        })
+
     manifest = {
         "project": "NonceGuard Research Lab Showcase",
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-        "noise_status": "not implemented",
-        "datasets": [
-            {
-                "id": "phase2a_full",
-                "file": "phase2a_full.json",
-                "source": "experiments/results/phase2a_full.csv",
-                "sha256": compute_sha256(CSV_DIR / "phase2a_full.csv"),
-                "rows": 250,
-                "description": "Phase 2A uniform 5x5 benchmark grid (l in {3,4,5,6,8}, m in {10,20,30,40,50}, 10 trials/cell)"
-            },
-            {
-                "id": "phase2a_overlay",
-                "file": "phase2a_diag_overlay.json",
-                "source": "experiments/results/phase2a_diag_overlay.csv",
-                "sha256": compute_sha256(CSV_DIR / "phase2a_diag_overlay.csv"),
-                "rows": 250,
-                "description": "Phase 2A geometric diagnostic overlay (log2 det, target norm, GH, gap, margin)"
-            },
-            {
-                "id": "phase2a_d5_grid",
-                "file": "phase2a_d5_grid.json",
-                "source": "experiments/results/phase2a_diag_grid_with_metrics.csv" if (CSV_DIR / "phase2a_diag_grid_with_metrics.csv").exists() else "experiments/results/phase2a_diag_grid.csv",
-                "sha256": compute_sha256(CSV_DIR / "phase2a_diag_grid_with_metrics.csv" if (CSV_DIR / "phase2a_diag_grid_with_metrics.csv").exists() else CSV_DIR / "phase2a_diag_grid.csv"),
-                "rows": 180,
-                "description": "Phase 2A D5 informative grid scaled by information load rho in [0.7, 1.4]"
-            },
-            {
-                "id": "phase2b_pilot",
-                "file": "phase2b_pilot.json",
-                "source": "experiments/results/phase2b_pilot_runs.csv",
-                "sha256": compute_sha256(CSV_DIR / "phase2b_pilot_runs.csv"),
-                "rows": 205,
-                "description": "Phase 2B pilot comparing LLL, BKZ-10, and BKZ-20 across 69 paired instances"
-            },
-            {
-                "id": "replication",
-                "file": "replication.json",
-                "source": "experiments/results/phase2b_external_replication.csv",
-                "sha256": compute_sha256(CSV_DIR / "phase2b_external_replication.csv"),
-                "rows": 100,
-                "description": "Replication benchmark of Breitner & Heninger FC 2019 Section 4.5"
-            }
-        ]
+        "noise_status": "experimental_extension_implemented" if has_noisy else "not implemented",
+        "noise_scope_disclosure": "Phase 3 experimental extension implements synthetic Gaussian timing noise (Minerva-inspired adaptation; preselected candidate pool). Physical oscilloscope and electromagnetic measurements were NOT performed.",
+        "datasets": datasets
     }
     out_file = PUBLIC_DATA_DIR / "manifest.json"
     with open(out_file, "w", encoding="utf-8") as f:

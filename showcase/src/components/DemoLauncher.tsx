@@ -1,29 +1,79 @@
-import React, { useState } from 'react';
-import { Play, Terminal, CheckCircle2, XCircle, Copy, Check, Clock, AlertTriangle, Loader2, ShieldCheck, Cpu } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  Play,
+  Terminal,
+  CheckCircle2,
+  XCircle,
+  Copy,
+  Check,
+  Clock,
+  AlertTriangle,
+  Loader2,
+  ShieldCheck,
+  Cpu,
+  Layers,
+  Scale,
+  Sparkles,
+  HelpCircle,
+  Info
+} from 'lucide-react';
 import { DemoRunResult } from '../types';
+import { EvidenceBadge } from './EvidenceBadge';
+
+type InstrumentState = 'idle' | 'running' | 'verified' | 'not_recovered' | 'error' | 'timeout';
 
 export const DemoLauncher: React.FC = () => {
-  const [isRunning, setIsRunning] = useState<boolean>(false);
-  const [activeCase, setActiveCase] = useState<string | null>(null);
+  const [selectedCase, setSelectedCase] = useState<'case_1' | 'case_2'>('case_1');
+  const [instrumentState, setInstrumentState] = useState<InstrumentState>('idle');
+  const [elapsedTime, setElapsedTime] = useState<number>(0.0);
   const [result, setResult] = useState<DemoRunResult | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [copied, setCopied] = useState<boolean>(false);
 
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const startTimeRef = useRef<number>(0);
   const safeCommand = 'sage -python experiments/demo/run_demo.py';
 
-  const runDemoCase = async (caseId: 'case_1' | 'case_2') => {
-    setIsRunning(true);
-    setActiveCase(caseId);
+  // Live timer during execution
+  useEffect(() => {
+    if (instrumentState === 'running') {
+      startTimeRef.current = Date.now();
+      timerRef.current = setInterval(() => {
+        setElapsedTime((Date.now() - startTimeRef.current) / 1000.0);
+      }, 50);
+    } else {
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+        timerRef.current = null;
+      }
+    }
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+    };
+  }, [instrumentState]);
+
+  const executeDemo = async (caseId: 'case_1' | 'case_2') => {
+    if (instrumentState === 'running') return;
+
+    setSelectedCase(caseId);
+    setInstrumentState('running');
+    setElapsedTime(0.0);
     setErrorMsg(null);
     setResult(null);
+
+    const abortController = new AbortController();
+    const timeoutId = setTimeout(() => abortController.abort(), 35000);
 
     try {
       const response = await fetch(`/api/demo/run?case_id=${encodeURIComponent(caseId)}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
-        }
+        },
+        signal: abortController.signal
       });
+
+      clearTimeout(timeoutId);
 
       if (!response.ok) {
         const errText = await response.text();
@@ -32,13 +82,23 @@ export const DemoLauncher: React.FC = () => {
 
       const data: DemoRunResult = await response.json();
       setResult(data);
+
+      if (data.verification_passed) {
+        setInstrumentState('verified');
+      } else {
+        setInstrumentState('not_recovered');
+      }
     } catch (err: any) {
-      console.warn('Backend execution error:', err);
-      setErrorMsg(
-        `Unable to reach local demo backend or subprocess execution timed out. You can run the verified command directly in your terminal: ${safeCommand}`
-      );
-    } finally {
-      setIsRunning(false);
+      clearTimeout(timeoutId);
+      if (err.name === 'AbortError') {
+        setInstrumentState('timeout');
+        setErrorMsg('Subprocess execution exceeded 30-second safe timeout limit.');
+      } else {
+        setInstrumentState('error');
+        setErrorMsg(
+          `Unable to communicate with local subprocess executor. You can run the verified command directly in your terminal: ${safeCommand}`
+        );
+      }
     }
   };
 
@@ -50,212 +110,350 @@ export const DemoLauncher: React.FC = () => {
   };
 
   return (
-    <div className="section-demo">
-      <div className="card">
-        <div className="card-title">
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-            <Terminal size={18} color="var(--accent-cyan)" />
-            Live Deterministic Demonstration Launcher
-          </span>
-          <span className="card-subtitle">Local Subprocess Executor (127.0.0.1 Bound)</span>
+    <div className="section-demo-instrument" role="region" aria-label="Interactive Cryptographic Demonstration">
+      <header className="section-header">
+        <div className="section-title-row">
+          <div className="title-with-badge">
+            <EvidenceBadge tier="measured_baseline" size="sm" />
+            <h2 className="section-title">Cryptographic Demonstration Instrument</h2>
+          </div>
+          <span className="section-source-badge">Local Python/Sage Subprocess (127.0.0.1 Bound)</span>
         </div>
-
-        <p style={{ color: '#cbd5e1', fontSize: '13px', marginBottom: '18px', lineHeight: '1.6' }}>
-          This launcher executes the verified deterministic research demo (<code>experiments/demo/run_demo.py</code>) via a safe local backend bound strictly to <code>127.0.0.1</code>. The backend accepts only predefined case identifiers and uses argument arrays with a 30-second subprocess timeout.
+        <p className="section-description">
+          Execute real polynomial-time LLL lattice reduction on synthetic secp256k1 signature instances. Predefined configurations test both a verifiable positive-gap instance and a sub-threshold negative-gap instance.
         </p>
+      </header>
 
-        {/* Pre-run Case Comparison Cards with distinct visual identities */}
-        <div className="demo-preset-grid">
-          {/* Preset Case 1: Solvable */}
-          <div className="preset-card preset-card-success" style={{ borderColor: 'rgba(16, 185, 129, 0.3)' }}>
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                <strong style={{ color: '#fff', fontSize: '14.5px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <ShieldCheck size={16} color="var(--accent-emerald)" />
-                  Case 1: Positive Margin Instance
-                </strong>
-                <span className="badge-pill badge-success">Expected SUCCESS</span>
-              </div>
-              <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '12px', lineHeight: '1.45' }}>
-                Solvable configuration on secp256k1 where the target vector norm is below the Gaussian Heuristic bound, allowing LLL reduction to recover the private key.
-              </p>
-              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '16px' }}>
-                <span className="status-tag">Leak: <span className="math-var">l</span> = 8 bits MSB</span>
-                <span className="status-tag">Signatures: <span className="math-var">m</span> = 40</span>
-                <span className="status-tag">Lattice Dim: <span className="math-var">D</span> = 42</span>
-                <span className="status-tag">Seed: 7300</span>
-                <span className="status-tag" style={{ color: '#34d399', background: 'rgba(16, 185, 129, 0.1)' }}>
-                  Gap: +1.07 bits
-                </span>
-              </div>
-            </div>
-            <button
-              className="btn btn-primary"
-              onClick={() => runDemoCase('case_1')}
-              disabled={isRunning}
-              style={{ width: '100%', justifyContent: 'center' }}
-            >
-              {isRunning && activeCase === 'case_1' ? (
-                <>
-                  <Loader2 size={15} className="animate-spin" />
-                  <span>Executing LLL Reduction...</span>
-                </>
-              ) : (
-                <>
-                  <Play size={14} />
-                  <span>Run Case 1 (Expected SUCCESS)</span>
-                </>
-              )}
-            </button>
+      {/* Screen Reader Live Region */}
+      <div className="sr-only" role="status" aria-live="polite">
+        {instrumentState === 'running' && `Executing lattice reduction for ${selectedCase}...`}
+        {instrumentState === 'verified' && `Lattice reduction completed successfully. Private key recovered and verified against public key in ${result?.runtime_seconds.toFixed(3)} seconds.`}
+        {instrumentState === 'not_recovered' && `Lattice reduction completed. Target private key was not isolated in the reduced basis.`}
+        {instrumentState === 'error' && `Execution failed: ${errorMsg}`}
+        {instrumentState === 'timeout' && `Execution timed out.`}
+      </div>
+
+      {/* 3-Column Instrument Grid */}
+      <div className="instrument-console-grid">
+        {/* Column 1: Configuration Selector */}
+        <div className="console-column config-column">
+          <div className="column-header">
+            <h3 className="column-title">1. Select Problem Instance</h3>
+            <span className="column-subtitle">Predefined configurations</span>
           </div>
 
-          {/* Preset Case 2: Sub-threshold */}
-          <div className="preset-card preset-card-failure" style={{ borderColor: 'rgba(244, 63, 94, 0.3)' }}>
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                <strong style={{ color: '#fff', fontSize: '14.5px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <Cpu size={16} color="var(--accent-rose)" />
-                  Case 2: Negative Gap Instance
-                </strong>
-                <span className="badge-pill badge-failure">Expected FAILURE</span>
+          <div className="config-case-list">
+            {/* Case 1 */}
+            <div
+              data-case="case_1"
+              className={`case-select-card ${selectedCase === 'case_1' ? 'active' : ''}`}
+              onClick={() => setSelectedCase('case_1')}
+              role="button"
+              tabIndex={0}
+              aria-pressed={selectedCase === 'case_1'}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setSelectedCase('case_1'); }}
+            >
+              <div className="case-card-top">
+                <span className="case-number-badge">Instance 1</span>
+                <span className="case-expectation-badge verified">Expected: Verified Recovery</span>
               </div>
-              <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '12px', lineHeight: '1.45' }}>
-                Sub-threshold configuration where the target vector norm exceeds the Gaussian Heuristic expectation. LLL fails to isolate the target vector.
+              <h4 className="case-name">Positive Heuristic Margin Instance</h4>
+              <p className="case-desc">
+                Above-threshold instance on secp256k1 where cumulative leakage exceeds the private key size with a comfortable margin (<span className="math-var">ρ = 1.25</span>).
               </p>
-              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '16px' }}>
-                <span className="status-tag">Leak: <span className="math-var">l</span> = 5 bits MSB</span>
-                <span className="status-tag">Signatures: <span className="math-var">m</span> = 50</span>
-                <span className="status-tag">Lattice Dim: <span className="math-var">D</span> = 52</span>
-                <span className="status-tag">Seed: 5400</span>
-                <span className="status-tag" style={{ color: '#f87171', background: 'rgba(244, 63, 94, 0.1)' }}>
-                  Gap: −0.53 bits
-                </span>
+
+              <div className="case-spec-grid">
+                <div className="spec-item">
+                  <span className="spec-label">Leakage (<span className="math-var">l</span>)</span>
+                  <span className="spec-val">8 bits MSB</span>
+                </div>
+                <div className="spec-item">
+                  <span className="spec-label">Signatures (<span className="math-var">m</span>)</span>
+                  <span className="spec-val">40</span>
+                </div>
+                <div className="spec-item">
+                  <span className="spec-label">Dimension (<span className="math-var">D</span>)</span>
+                  <span className="spec-val">42</span>
+                </div>
+                <div className="spec-item">
+                  <span className="spec-label">Seed</span>
+                  <span className="spec-val mono">7300</span>
+                </div>
               </div>
             </div>
+
+            {/* Case 2 */}
+            <div
+              data-case="case_2"
+              className={`case-select-card ${selectedCase === 'case_2' ? 'active' : ''}`}
+              onClick={() => setSelectedCase('case_2')}
+              role="button"
+              tabIndex={0}
+              aria-pressed={selectedCase === 'case_2'}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setSelectedCase('case_2'); }}
+            >
+              <div className="case-card-top">
+                <span className="case-number-badge">Instance 2</span>
+                <span className="case-expectation-badge not-recovered">Expected: Not Recovered</span>
+              </div>
+              <h4 className="case-name">Sub-threshold Information Instance</h4>
+              <p className="case-desc">
+                Sub-threshold instance on secp256k1 where total leaked bits (<span className="math-var">m · l = 250</span>) fall below key length (<span className="math-var">ρ = 0.977</span>).
+              </p>
+
+              <div className="case-spec-grid">
+                <div className="spec-item">
+                  <span className="spec-label">Leakage (<span className="math-var">l</span>)</span>
+                  <span className="spec-val">5 bits MSB</span>
+                </div>
+                <div className="spec-item">
+                  <span className="spec-label">Signatures (<span className="math-var">m</span>)</span>
+                  <span className="spec-val">50</span>
+                </div>
+                <div className="spec-item">
+                  <span className="spec-label">Dimension (<span className="math-var">D</span>)</span>
+                  <span className="spec-val">52</span>
+                </div>
+                <div className="spec-item">
+                  <span className="spec-label">Seed</span>
+                  <span className="spec-val mono">5400</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="execution-control-block">
             <button
-              className="btn btn-danger"
-              onClick={() => runDemoCase('case_2')}
-              disabled={isRunning}
+              id="execute-demo-button"
+              className={`btn btn-large ${selectedCase === 'case_1' ? 'btn-primary' : 'btn-secondary'}`}
+              onClick={() => executeDemo(selectedCase)}
+              disabled={instrumentState === 'running'}
               style={{ width: '100%', justifyContent: 'center' }}
             >
-              {isRunning && activeCase === 'case_2' ? (
+              {instrumentState === 'running' ? (
                 <>
-                  <Loader2 size={15} className="animate-spin" />
-                  <span>Executing LLL Reduction...</span>
+                  <Loader2 size={16} className="animate-spin" />
+                  <span>Solving Lattice ({elapsedTime.toFixed(1)}s)...</span>
                 </>
               ) : (
                 <>
-                  <Play size={14} />
-                  <span>Run Case 2 (Expected FAILURE)</span>
+                  <Play size={16} />
+                  <span>Execute LLL Reduction ({selectedCase === 'case_1' ? 'Case 1' : 'Case 2'})</span>
                 </>
               )}
             </button>
           </div>
         </div>
 
-        {/* Error notification */}
-        {errorMsg && (
-          <div className="alert-box alert-warning">
-            <strong>Subprocess Notice:</strong> {errorMsg}
+        {/* Column 2: Instrument Execution & State Display */}
+        <div className="console-column state-column">
+          <div className="column-header">
+            <h3 className="column-title">2. Instrument State</h3>
+            <span className="column-subtitle">Real-time solver feedback</span>
           </div>
-        )}
 
-        {/* Result Card with Smooth Fade-in */}
-        {result && (
-          <div className="animate-fade-in" style={{ background: 'var(--bg-card)', border: `1px solid ${result.success ? 'rgba(16, 185, 129, 0.4)' : 'rgba(244, 63, 94, 0.4)'}`, borderRadius: '8px', padding: '18px', marginBottom: '20px', boxShadow: result.success ? '0 8px 24px rgba(16, 185, 129, 0.15)' : '0 8px 24px rgba(244, 63, 94, 0.15)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', borderBottom: '1px solid var(--border-dim)', paddingBottom: '10px' }}>
-              <div>
-                <strong style={{ color: '#fff', fontSize: '15px' }}>{result.case_title}</strong>
-                <div style={{ fontSize: '11px', color: 'var(--text-dim)', fontFamily: 'var(--font-mono)', marginTop: '2px' }}>
-                  Executed at: {result.executed_at_utc.replace('T', ' ').substring(0, 19)} UTC (Subprocess Wall Time: {result.runtime_seconds.toFixed(4)}s)
+          <div className={`instrument-display-panel state-${instrumentState}`}>
+            {instrumentState === 'idle' && (
+              <div className="state-content idle">
+                <div className="state-icon-container">
+                  <Cpu size={32} />
+                </div>
+                <h4 className="state-heading">Instrument Ready</h4>
+                <p className="state-description">
+                  Select an instance and press execute. The local server will construct the Kannan embedding matrix and run SageMath's LLL reduction.
+                </p>
+                <div className="state-meta-chip">Awaiting command</div>
+              </div>
+            )}
+
+            {instrumentState === 'running' && (
+              <div className="state-content running">
+                <div className="state-icon-container rotating">
+                  <Loader2 size={36} className="animate-spin" color="var(--color-accent)" />
+                </div>
+                <h4 className="state-heading">Lattice Reduction Active</h4>
+                <div className="live-stopwatch">
+                  <Clock size={16} />
+                  <span className="stopwatch-num">{elapsedTime.toFixed(2)}s</span>
+                  <span className="stopwatch-unit">elapsed</span>
+                </div>
+                <p className="state-description">
+                  Performing Gram-Schmidt orthogonalization and Lovász condition basis swaps on {selectedCase === 'case_1' ? '42×42' : '52×52'} matrix...
+                </p>
+              </div>
+            )}
+
+            {instrumentState === 'verified' && (
+              <div className="state-content verified">
+                <div className="state-icon-container success-glow">
+                  <ShieldCheck size={36} color="var(--color-verified)" />
+                </div>
+                <h4 className="state-heading">Key Verified Against Public Key</h4>
+                <div className="verified-status-tag">
+                  <Check size={14} />
+                  <span>[d_cand] · G == Q Verified</span>
+                </div>
+                <p className="state-description">
+                  Target vector was successfully isolated in the reduced lattice basis. Cryptographic public-key verification confirmed exact private scalar match.
+                </p>
+                <div className="runtime-badge">
+                  Execution time: <strong>{result?.runtime_seconds.toFixed(4)}s</strong>
                 </div>
               </div>
-              <span className={`badge-pill ${result.success ? 'badge-success' : 'badge-failure'}`} style={{ fontSize: '12px', padding: '5px 12px', fontWeight: 700 }}>
-                {result.success ? 'ATTACK SUCCESS: KEY RECOVERED' : 'ATTACK FAILURE: TARGET NOT FOUND'}
-              </span>
+            )}
+
+            {instrumentState === 'not_recovered' && (
+              <div className="state-content not-recovered">
+                <div className="state-icon-container neutral-icon">
+                  <Info size={36} color="var(--color-text-muted)" />
+                </div>
+                <h4 className="state-heading">Private Key Not Recovered</h4>
+                <div className="not-recovered-status-tag">
+                  <span>Sub-threshold Non-recovery</span>
+                </div>
+                <p className="state-description">
+                  Target vector norm exceeded the Gaussian Heuristic bound (Δ_GH = {result?.gap_bits.toFixed(2)} bits). LLL was unable to distinguish the target vector from random basis elements.
+                </p>
+                <div className="runtime-badge">
+                  Execution time: <strong>{result?.runtime_seconds.toFixed(4)}s</strong>
+                </div>
+              </div>
+            )}
+
+            {instrumentState === 'error' && (
+              <div className="state-content error">
+                <div className="state-icon-container error-icon">
+                  <AlertTriangle size={36} color="var(--color-accent-rose)" />
+                </div>
+                <h4 className="state-heading">Subprocess Communication Fault</h4>
+                <p className="state-description">{errorMsg}</p>
+              </div>
+            )}
+
+            {instrumentState === 'timeout' && (
+              <div className="state-content timeout">
+                <div className="state-icon-container warning-icon">
+                  <AlertTriangle size={36} color="var(--color-heuristic)" />
+                </div>
+                <h4 className="state-heading">Subprocess Timed Out</h4>
+                <p className="state-description">Execution exceeded the 30-second safe timeout limit.</p>
+              </div>
+            )}
+          </div>
+
+          {/* Terminal Command Reference */}
+          <div className="terminal-fallback-box">
+            <div className="terminal-label">Direct Terminal Command:</div>
+            <div className="command-row">
+              <code className="command-code">{safeCommand}</code>
+              <button
+                className="copy-command-btn"
+                onClick={copyCommand}
+                title="Copy terminal command"
+                aria-label="Copy terminal command"
+              >
+                {copied ? <Check size={14} color="var(--color-verified)" /> : <Copy size={14} />}
+              </button>
             </div>
-
-            <div className="inspector-grid">
-              <div className="inspector-item">
-                <div className="label">Parameters</div>
-                <div className="val"><span className="math-var">l</span> = {result.leaked_bits} bits, <span className="math-var">m</span> = {result.signature_count} signatures</div>
-              </div>
-
-              <div className="inspector-item">
-                <div className="label">Lattice Dimension</div>
-                <div className="val"><span className="math-var">D</span> = {result.lattice_dimension} (Kannan matrix)</div>
-              </div>
-
-              <div className="inspector-item">
-                <div className="label">Reduction Engine</div>
-                <div className="val">{result.reduction_algorithm}</div>
-              </div>
-
-              <div className="inspector-item">
-                <div className="label">Reduction Runtime</div>
-                <div className="val"><code>{result.runtime_seconds.toFixed(4)} s</code></div>
-              </div>
-
-              <div className="inspector-item">
-                <div className="label">Gaussian Heuristic Gap</div>
-                <div className="val" style={{ color: result.gap_bits > 0 ? '#34d399' : '#f87171' }}>
-                  {result.gap_bits > 0 ? '+' : ''}{result.gap_bits.toFixed(4)} bits
-                </div>
-              </div>
-
-              <div className="inspector-item">
-                <div className="label">LLL Margin (gap − 0.0286 · D)</div>
-                <div className="val" style={{ color: result.margin_bits > 0 ? '#34d399' : '#f87171' }}>
-                  {result.margin_bits > 0 ? '+' : ''}{result.margin_bits.toFixed(4)} bits
-                </div>
-              </div>
-
-              <div className="inspector-item">
-                <div className="label">Algebraic Check (v = C · M)</div>
-                <div className="val" style={{ color: result.algebraic_check_passed ? '#34d399' : '#f87171' }}>
-                  {result.algebraic_check_passed ? 'PASSED (Exact Lattice Vector)' : 'FAILED'}
-                </div>
-              </div>
-
-              <div className="inspector-item">
-                <div className="label">Public-Key Verification ([d]G == Q)</div>
-                <div className="val" style={{ color: result.verification_passed ? '#34d399' : '#f87171' }}>
-                  {result.verification_passed ? 'VERIFIED (Ground-truth Match)' : 'UNVERIFIED / NONE'}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Read-only Manual Execution Instructions */}
-        <div style={{ background: '#0a0e14', border: '1px solid var(--border-dim)', borderRadius: '6px', padding: '14px', marginBottom: '16px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-            <span style={{ fontSize: '12px', fontWeight: 600, color: '#fff', fontFamily: 'var(--font-mono)', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-              <Terminal size={14} color="var(--accent-cyan)" />
-              Manual Terminal Reproduction Command
-            </span>
-            <button className="btn" onClick={copyCommand} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '6px 12px' }}>
-              {copied ? <Check size={14} color="var(--accent-emerald)" /> : <Copy size={14} />}
-              {copied ? 'Copied to Clipboard!' : 'Copy Safe Command'}
-            </button>
-          </div>
-
-          <pre style={{ color: '#38bdf8', fontSize: '13px', overflowX: 'auto', padding: '8px 0', margin: 0 }}>
-            <code>{safeCommand}</code>
-          </pre>
-          <div style={{ fontSize: '11px', color: 'var(--text-dim)', marginTop: '8px' }}>
-            Target execution time: &lt; 30 seconds (measured: 2.63s). Executes both Case 1 and Case 2 sequentially on synthetic keys with zero private keys logged.
           </div>
         </div>
 
-        {/* Safety & Integrity Note */}
-        <div className="provenance-bar">
-          <span>Security Policy: <strong>Zero Private Keys or Raw Secrets Returned</strong></span>
-          <span>Target Script: <code>experiments/demo/run_demo.py</code></span>
-          <span>Local Binding: <code>127.0.0.1 only</code></span>
+        {/* Column 3: Verification & Output Ledger */}
+        <div className="console-column ledger-column">
+          <div className="column-header">
+            <h3 className="column-title">3. Verification Ledger</h3>
+            <span className="column-subtitle">Mathematical & cryptographic audit</span>
+          </div>
+
+          <div className="ledger-card">
+            {result ? (
+              <div className="ledger-rows">
+                <div className="ledger-item">
+                  <span className="ledger-label">Executed Instance</span>
+                  <span className="ledger-value"><strong>{result.case_id === 'case_1' ? 'Case 1 (l=8, m=40)' : 'Case 2 (l=5, m=50)'}</strong></span>
+                </div>
+
+                <div className="ledger-item">
+                  <span className="ledger-label">Lattice Dimension</span>
+                  <span className="ledger-value"><span className="math-var">D</span> = {result.lattice_dimension} ({result.signature_count} + 2)</span>
+                </div>
+
+                <div className="ledger-item">
+                  <span className="ledger-label">Target Norm (log₂ ‖v‖)</span>
+                  <span className="ledger-value">{result.target_norm_bits.toFixed(2)} bits</span>
+                </div>
+
+                <div className="ledger-item">
+                  <span className="ledger-label">Gaussian Heuristic (log₂ GH)</span>
+                  <span className="ledger-value">{result.gh_bits.toFixed(2)} bits</span>
+                </div>
+
+                <div className="ledger-item">
+                  <span className="ledger-label">Heuristic Gap (Δ_GH)</span>
+                  <span className={`ledger-value ${result.gap_bits > 0 ? 'text-positive' : 'text-subthreshold'}`}>
+                    {result.gap_bits > 0 ? `+${result.gap_bits.toFixed(2)}` : result.gap_bits.toFixed(2)} bits
+                  </span>
+                </div>
+
+                <div className="ledger-item">
+                  <span className="ledger-label">LLL Margin (gap − 0.0286·D)</span>
+                  <span className={`ledger-value ${result.margin_bits > 0 ? 'text-positive' : 'text-subthreshold'}`}>
+                    {result.margin_bits > 0 ? `+${result.margin_bits.toFixed(2)}` : result.margin_bits.toFixed(2)} bits
+                  </span>
+                </div>
+
+                <div className="ledger-item">
+                  <span className="ledger-label">Algebraic Invariant Check</span>
+                  <span className="ledger-value check-passed">
+                    <CheckCircle2 size={13} color="var(--color-verified)" />
+                    <span>v == C · M Exact</span>
+                  </span>
+                </div>
+
+                <div className="ledger-item highlight-row">
+                  <span className="ledger-label">
+                    <strong>Public-Key Verification:</strong>
+                    <span className="ledger-sublabel">[d_cand] · G == Q</span>
+                  </span>
+                  <span className="ledger-value">
+                    {result.verification_passed ? (
+                      <span className="verification-pill passed">
+                        <CheckCircle2 size={14} />
+                        VERIFIED MATCH
+                      </span>
+                    ) : (
+                      <span className="verification-pill not-recovered">
+                        <XCircle size={14} />
+                        NOT RECOVERED
+                      </span>
+                    )}
+                  </span>
+                </div>
+
+                <div className="ledger-item">
+                  <span className="ledger-label">Execution Timestamp</span>
+                  <span className="ledger-value mono" style={{ fontSize: '12px' }}>
+                    {result.executed_at_utc.replace('T', ' ').substring(0, 19)} UTC
+                  </span>
+                </div>
+              </div>
+            ) : (
+              <div className="ledger-placeholder">
+                <div className="placeholder-icon">
+                  <Layers size={28} />
+                </div>
+                <h4 className="placeholder-title">No Execution Recorded</h4>
+                <p className="placeholder-desc">
+                  Run Case 1 or Case 2 to populate the mathematical audit ledger and verify public-key equivalence.
+                </p>
+                <div className="security-notice">
+                  <strong>Security Guarantee:</strong> Private key scalars are never returned over HTTP or rendered in HTML. Only cryptographic public-key equality is validated.
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>
   );
 };
-

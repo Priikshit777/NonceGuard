@@ -4,7 +4,7 @@
     "source_path": "experiments/results/phase2a_full.csv",
     "source_sha256": "d13f84e753289f055074ae5ac353d920dcd163cbdb814fbe169f09996568a82e",
     "row_count": 250,
-    "generation_time_utc": "2026-10-26T03:52:34.120402+00:00",
+    "generation_time_utc": "2026-10-28T16:58:06.787616+00:00",
     "leakage_type": "MSB only",
     "noise_status": "not implemented",
     "total_runs": 250,

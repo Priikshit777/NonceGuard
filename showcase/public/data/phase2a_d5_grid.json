@@ -4,7 +4,7 @@
     "source_path": "experiments/results/phase2a_diag_grid_with_metrics.csv",
     "source_sha256": "ce261d2fdc8e18845185427090985659cee315813e4993323076288d6db47da8",
     "row_count": 180,
-    "generation_time_utc": "2026-10-26T03:52:34.129662+00:00",
+    "generation_time_utc": "2026-10-28T16:58:06.798425+00:00",
     "noise_status": "not implemented",
     "separation_note": "This dataset is non-uniform and scaled by rho; DO NOT MERGE with the uniform 250-run Phase 2A grid."
   },

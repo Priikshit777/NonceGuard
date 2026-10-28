@@ -8,8 +8,14 @@ import {
   Workflow,
   ShieldAlert,
   Activity,
-  Layers,
-  Volume2
+  Volume2,
+  BookOpen,
+  Sun,
+  Moon,
+  Menu,
+  X,
+  CheckCircle2,
+  Lock
 } from 'lucide-react';
 import { Overview } from './components/Overview';
 import { Phase2AExplorer } from './components/Phase2AExplorer';
@@ -19,6 +25,8 @@ import { DemoLauncher } from './components/DemoLauncher';
 import { PipelineExplainer } from './components/PipelineExplainer';
 import { Limitations } from './components/Limitations';
 import { NoisyLeakageView } from './components/NoisyLeakageView';
+import { EvidenceBadge } from './components/EvidenceBadge';
+import { RECONCILED_SCOPE } from './statusRegistry';
 import {
   Phase2AFullDataset,
   D5GridDataset,
@@ -36,6 +44,14 @@ export const App: React.FC = () => {
   };
 
   const [activeSection, setActiveSection] = useState<string>(getInitialSection);
+  const [theme, setTheme] = useState<'paper' | 'dark'>(() => {
+    const saved = localStorage.getItem('nonceguard-theme');
+    if (saved === 'dark' || saved === 'paper') return saved;
+    return 'paper'; // Default: Light "paper" as specified in design brief
+  });
+  const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
+
+  // Datasets
   const [phase2aData, setPhase2aData] = useState<Phase2AFullDataset | null>(null);
   const [d5Data, setD5Data] = useState<D5GridDataset | null>(null);
   const [overlayData, setOverlayData] = useState<DiagnosticOverlayDataset | null>(null);
@@ -45,9 +61,21 @@ export const App: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
+  // Apply theme to document
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('nonceguard-theme', theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme(prev => prev === 'paper' ? 'dark' : 'paper');
+  };
+
   const switchSection = (sec: string) => {
     setActiveSection(sec);
     window.location.hash = sec;
+    setMobileMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   useEffect(() => {
@@ -66,7 +94,6 @@ export const App: React.FC = () => {
     const loadAllDatasets = async () => {
       try {
         setLoading(true);
-        // Load datasets from public/data/
         const basePath = './data/';
 
         const [p2aRes, d5Res, overlayRes, pilotRes, repRes, noisyRes] = await Promise.all([
@@ -82,35 +109,16 @@ export const App: React.FC = () => {
         const p2a = await p2aRes.json();
         setPhase2aData(p2a);
 
-        if (d5Res.ok) {
-          const d5 = await d5Res.json();
-          setD5Data(d5);
-        }
-
-        if (overlayRes.ok) {
-          const ov = await overlayRes.json();
-          setOverlayData(ov);
-        }
-
-        if (pilotRes.ok) {
-          const pilot = await pilotRes.json();
-          setPilotData(pilot);
-        }
-
-        if (repRes.ok) {
-          const rep = await repRes.json();
-          setReplicationData(rep);
-        }
-
-        if (noisyRes.ok) {
-          const noisy = await noisyRes.json();
-          setNoisyData(noisy);
-        }
+        if (d5Res.ok) setD5Data(await d5Res.json());
+        if (overlayRes.ok) setOverlayData(await overlayRes.json());
+        if (pilotRes.ok) setPilotData(await pilotRes.json());
+        if (repRes.ok) setReplicationData(await repRes.json());
+        if (noisyRes.ok) setNoisyData(await noisyRes.json());
 
         setLoading(false);
       } catch (err: any) {
         console.error('Data loading error:', err);
-        setLoadError(`Failed to load preprocessed datasets: ${err.message}. Run 'python3 showcase/scripts/build_data.py' to generate derived JSON files.`);
+        setLoadError(`Failed to load preprocessed research datasets: ${err.message}. Run 'python3 showcase/scripts/build_data.py' to generate derived JSON files.`);
         setLoading(false);
       }
     };
@@ -118,139 +126,222 @@ export const App: React.FC = () => {
     loadAllDatasets();
   }, []);
 
+  const navItems = [
+    {
+      group: 'EVIDENCE',
+      items: [
+        { id: 'overview', label: '1. Overview', icon: Activity, tier: 'measured_baseline' as const },
+        { id: 'phase2a', label: '2. Baseline Recovery', icon: LayoutGrid, tier: 'measured_baseline' as const },
+        { id: 'phase2b', label: '3. LLL vs BKZ', icon: Scale, tier: 'measured_baseline' as const },
+        { id: 'replication', label: '4. External Replication', icon: GitCompare, tier: 'measured_baseline' as const }
+      ]
+    },
+    {
+      group: 'INSTRUMENT',
+      items: [
+        { id: 'demo', label: '5. Live Demonstration', icon: Terminal, tier: 'measured_baseline' as const },
+        { id: 'pipeline', label: '6. Attack Pipeline', icon: Workflow, tier: 'illustration' as const }
+      ]
+    },
+    {
+      group: 'EXPERIMENTAL EXTENSION',
+      items: [
+        { id: 'noisy-leakage', label: '7. Noisy Leakage (Exp)', icon: Volume2, tier: 'measured_extension' as const }
+      ]
+    },
+    {
+      group: 'REFERENCE',
+      items: [
+        { id: 'limitations', label: '8. Methods & Boundaries', icon: BookOpen, tier: 'heuristic_estimate' as const }
+      ]
+    }
+  ];
+
   return (
-    <div className="app-container">
-      {/* Top Banner */}
-      <header className="header-banner">
-        <div className="brand-row">
-          <div className="brand-title">
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-              <ShieldCheck size={20} color="var(--accent-cyan)" />
-              NonceGuard Research Lab
-            </span>
-            <span className="brand-badge">secp256k1 · HNP · Lattice Reduction</span>
-          </div>
+    <div className={`app-root theme-${theme}`}>
+      {/* Skip to Content Link for Keyboard Accessibility */}
+      <a href="#main-content" className="skip-to-content">
+        Skip to main research content
+      </a>
 
-          <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-            <span className="status-tag status-success">noise: Minerva study added</span>
-            <span className="status-tag status-success">tag: viva-freeze (6f2a4af)</span>
-          </div>
+      {/* Mobile Top Navigation Bar (<900px) */}
+      <header className="mobile-header-bar">
+        <div className="mobile-brand">
+          <ShieldCheck size={20} color="var(--color-accent)" />
+          <span className="mobile-title">NonceGuard Lab</span>
         </div>
-
-        <div className="header-meta">
-          <span>Project: <strong>NonceGuard Viva Showcase</strong></span>
-          <span>Defense Target: <strong>Thursday, 29 October 2026</strong></span>
-          <span>Environment: <strong>Offline Static / React + Vite</strong></span>
-          <span>Provenance: <strong>100% Traceable to Frozen CSVs</strong></span>
+        <div className="mobile-controls">
+          <button
+            className="theme-toggle-btn-compact"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${theme === 'paper' ? 'Dark' : 'Light'} theme`}
+          >
+            {theme === 'paper' ? <Moon size={16} /> : <Sun size={16} />}
+          </button>
+          <button
+            className="hamburger-btn"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label="Toggle navigation drawer"
+            aria-expanded={mobileMenuOpen}
+          >
+            {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
         </div>
       </header>
 
-      {/* Navigation Bar */}
-      <nav className="nav-bar">
-        <button
-          className={`nav-btn ${activeSection === 'overview' ? 'active' : ''}`}
-          onClick={() => switchSection('overview')}
+      {/* Main Layout: Left Rail + Content Viewport */}
+      <div className="layout-container">
+        {/* Persistent Left Rail Navigation */}
+        <nav
+          className={`left-rail-nav ${mobileMenuOpen ? 'drawer-open' : ''}`}
+          aria-label="Research Lab Navigation"
         >
-          <Activity size={15} />
-          1. Overview
-        </button>
-        <button
-          className={`nav-btn ${activeSection === 'phase2a' ? 'active' : ''}`}
-          onClick={() => switchSection('phase2a')}
-        >
-          <LayoutGrid size={15} />
-          2. Phase 2A Grid
-        </button>
-        <button
-          className={`nav-btn ${activeSection === 'phase2b' ? 'active' : ''}`}
-          onClick={() => switchSection('phase2b')}
-        >
-          <Scale size={15} />
-          3. LLL vs BKZ
-        </button>
-        <button
-          className={`nav-btn ${activeSection === 'replication' ? 'active' : ''}`}
-          onClick={() => switchSection('replication')}
-        >
-          <GitCompare size={15} />
-          4. Replication
-        </button>
-        <button
-          className={`nav-btn ${activeSection === 'demo' ? 'active' : ''}`}
-          onClick={() => switchSection('demo')}
-        >
-          <Terminal size={15} />
-          5. Live Demo
-        </button>
-        <button
-          className={`nav-btn ${activeSection === 'pipeline' ? 'active' : ''}`}
-          onClick={() => switchSection('pipeline')}
-        >
-          <Workflow size={15} />
-          6. Attack Pipeline
-        </button>
-        <button
-          className={`nav-btn ${activeSection === 'limitations' ? 'active' : ''}`}
-          onClick={() => switchSection('limitations')}
-        >
-          <ShieldAlert size={15} />
-          7. Reproducibility
-        </button>
-        <button
-          className={`nav-btn ${activeSection === 'noisy-leakage' ? 'active' : ''}`}
-          onClick={() => switchSection('noisy-leakage')}
-        >
-          <Volume2 size={15} />
-          8. Noisy Leakage (Exp)
-        </button>
-      </nav>
+          {/* Rail Header & Brand */}
+          <div className="rail-header">
+            <div className="rail-brand">
+              <div className="brand-logo-mark">
+                <ShieldCheck size={22} color="var(--color-accent)" />
+              </div>
+              <div>
+                <h1 className="brand-heading">NonceGuard Lab</h1>
+                <span className="brand-subheading">secp256k1 · HNP · Lattice Attacks</span>
+              </div>
+            </div>
 
+            <div className="rail-tier-status">
+              <EvidenceBadge tier="measured_baseline" size="sm" />
+              <button
+                className="theme-toggle-btn"
+                onClick={toggleTheme}
+                title={`Switch to ${theme === 'paper' ? 'Dark Slate' : 'Light Paper'} theme`}
+                aria-label={`Current theme: ${theme === 'paper' ? 'Light Paper' : 'Dark Slate'}. Click to toggle.`}
+              >
+                {theme === 'paper' ? (
+                  <>
+                    <Moon size={13} />
+                    <span>Dark</span>
+                  </>
+                ) : (
+                  <>
+                    <Sun size={13} />
+                    <span>Paper</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
 
+          {/* Rail Nav Groups */}
+          <div className="rail-nav-groups" role="navigation">
+            {navItems.map((grp) => (
+              <div key={grp.group} className="nav-group-block">
+                <span className="nav-group-heading">{grp.group}</span>
+                <div className="nav-group-items">
+                  {grp.items.map((item) => {
+                    const isActive = activeSection === item.id;
+                    const IconComponent = item.icon;
+                    return (
+                      <button
+                        key={item.id}
+                        data-section={item.id}
+                        className={`rail-nav-item ${isActive ? 'active' : ''}`}
+                        onClick={() => switchSection(item.id)}
+                        aria-current={isActive ? 'page' : undefined}
+                      >
+                        <span className="nav-active-bar" aria-hidden="true" />
+                        <IconComponent size={15} className="nav-icon" />
+                        <span className="nav-text">{item.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
 
-      {/* Loading & Error States */}
-      {loading && <div className="state-box">Loading preprocessed research datasets...</div>}
-      {loadError && <div className="alert-box alert-warning">{loadError}</div>}
+          {/* Rail Footer Provenance */}
+          <div className="rail-footer">
+            <div className="provenance-chip">
+              <span className="prov-dot" />
+              <span className="prov-text">Tag: <strong>viva-freeze</strong> (6f2a4af)</span>
+            </div>
+            <div className="rail-metadata-row">
+              <span>Defense: <strong>29 Oct 2026</strong></span>
+              <span><strong>100% Offline Static</strong></span>
+            </div>
+          </div>
+        </nav>
 
-      {/* Main Content Sections */}
-      {!loading && !loadError && (
-        <main>
-          {activeSection === 'overview' && (
-            <Overview phase2aData={phase2aData} phase2bData={pilotData} onNavigate={switchSection} />
+        {/* Backdrop for mobile drawer */}
+        {mobileMenuOpen && (
+          <div
+            className="mobile-backdrop"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-hidden="true"
+          />
+        )}
+
+        {/* Main Content Area */}
+        <main id="main-content" className="main-viewport" tabIndex={-1}>
+          {loading && (
+            <div className="loading-state-card" role="status" aria-live="polite">
+              <div className="loading-spinner" />
+              <h3>Loading Preprocessed Research Datasets...</h3>
+              <p>Verifying cryptographic SHA-256 integrity hashes from public/data/manifest.json</p>
+            </div>
           )}
 
-          {activeSection === 'phase2a' && (
-            <Phase2AExplorer
-              fullData={phase2aData}
-              d5Data={d5Data}
-              overlayData={overlayData}
-            />
+          {loadError && (
+            <div className="alert-box alert-warning" role="alert">
+              <strong>Data Loading Error:</strong> {loadError}
+            </div>
           )}
 
-          {activeSection === 'phase2b' && (
-            <LllBkzComparison pilotData={pilotData} />
-          )}
+          {!loading && !loadError && (
+            <div className="content-container">
+              {activeSection === 'overview' && (
+                <Overview
+                  phase2aData={phase2aData}
+                  phase2bData={pilotData}
+                  onNavigate={switchSection}
+                />
+              )}
 
-          {activeSection === 'replication' && (
-            <ReplicationView replicationData={replicationData} />
-          )}
+              {activeSection === 'phase2a' && (
+                <Phase2AExplorer
+                  fullData={phase2aData}
+                  d5Data={d5Data}
+                  overlayData={overlayData}
+                />
+              )}
 
-          {activeSection === 'demo' && (
-            <DemoLauncher />
-          )}
+              {activeSection === 'phase2b' && (
+                <LllBkzComparison pilotData={pilotData} />
+              )}
 
-          {activeSection === 'pipeline' && (
-            <PipelineExplainer />
-          )}
+              {activeSection === 'replication' && (
+                <ReplicationView replicationData={replicationData} />
+              )}
 
-          {activeSection === 'limitations' && (
-            <Limitations />
-          )}
+              {activeSection === 'demo' && (
+                <DemoLauncher />
+              )}
 
-          {activeSection === 'noisy-leakage' && (
-            <NoisyLeakageView noisyData={noisyData} />
+              {activeSection === 'pipeline' && (
+                <PipelineExplainer />
+              )}
+
+              {activeSection === 'limitations' && (
+                <Limitations />
+              )}
+
+              {activeSection === 'noisy-leakage' && (
+                <NoisyLeakageView noisyData={noisyData} />
+              )}
+            </div>
           )}
         </main>
-      )}
+      </div>
     </div>
   );
 };

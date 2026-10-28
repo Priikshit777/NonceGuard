@@ -7,7 +7,7 @@
     "source_summary_sha256": "a9095019b8ec429d7a5a5aadfb082090eadd3a8ff8cf9ba8b9e98807bc4bc3fb",
     "row_count_runs": 205,
     "row_count_summary": 24,
-    "generation_time_utc": "2026-10-26T03:52:34.133126+00:00",
+    "generation_time_utc": "2026-10-28T16:58:06.804542+00:00",
     "noise_status": "not implemented",
     "pilot_warning": "Preliminary pilot evaluation on small sample sizes (n=10 for l=8; n=3-5 for l in {4,5,6}). Do not extrapolate as universal asymptotics."
   },
