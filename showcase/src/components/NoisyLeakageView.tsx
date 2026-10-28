@@ -129,9 +129,9 @@ export const NoisyLeakageView: React.FC<NoisyLeakageViewProps> = ({ noisyData })
         </div>
 
         <div className="alert-box alert-info" style={{ fontSize: '12px', lineHeight: '1.5', margin: '10px 0 14px 0' }}>
-          <strong>Sample Complexity & Pool Disclosure:</strong> In an unconstrained uniform nonce stream, nonces with <span className="math-var">l</span> ≥ 8 leading zeros occur with probability <span className="math-var">P</span> ≈ 2<sup>−8</sup> = 1/256. 
-          Collecting <span className="math-var">m</span> ≈ 40 such signatures naturally requires an unconstrained pool of <span className="math-var">N</span> ≈ 25,000 signatures. 
-          For test-suite feasibility, each trial synthesizes a pre-filtered pool of <span className="math-var">N</span><sub>trial</sub> = <span className="math-var">m</span> + 10 signatures (50–54 signatures/trial; 2,060 total across 40 trials) with Gaussian timing noise, selecting the fastest <span className="math-var">m</span> for lattice reduction.
+          <strong>Protocol Notice (Preselected-Candidate Study):</strong> This experiment evaluates variable-bound lattice recovery on preselected candidate pools of <span className="math-var">N</span><sub>pool</sub> = 50–54 signatures per trial (2,060 total across 40 trials) generated with short nonces (<span className="math-var">k</span> &lt; 2<sup>248</sup>, true leading zeros <span className="math-var">l</span> ≥ 8) and observed under synthetic Gaussian timing noise. 
+          The fastest <span className="math-var">m</span> = 40–44 signatures are selected for lattice construction. 
+          <strong> An unconstrained collection of thousands of random signatures was neither simulated nor experimentally measured.</strong>
         </div>
 
         <div className="table-wrapper">
@@ -141,8 +141,7 @@ export const NoisyLeakageView: React.FC<NoisyLeakageViewProps> = ({ noisyData })
                 <th>Noise Condition</th>
                 <th>Noise Ratio (<span className="math-var">ρ = σ / iter</span>)</th>
                 <th>Lattice Sigs (<span className="math-var">m</span>)</th>
-                <th>Trial Pool (<span className="math-var">N</span><sub>trial</sub>)</th>
-                <th>Unconstrained Eqv. (<span className="math-var">N</span>)</th>
+                <th>Candidate Pool (<span className="math-var">N</span><sub>pool</sub>)</th>
                 <th>Lattice Dim (<span className="math-var">D</span>)</th>
                 <th>Verified Recoveries</th>
                 <th>Wilson 95% CI</th>
@@ -178,7 +177,6 @@ export const NoisyLeakageView: React.FC<NoisyLeakageViewProps> = ({ noisyData })
                     </td>
                     <td>{row.selected_m}</td>
                     <td style={{ color: '#94a3b8' }}>{poolPerTrial}</td>
-                    <td style={{ color: '#94a3b8' }}>~25,000</td>
                     <td>{row.lattice_dim}</td>
                     <td>
                       <span style={{ color: row.success_rate >= 1.0 ? '#34d399' : isHigh ? '#fbbf24' : '#38bdf8', fontWeight: 700 }}>
@@ -264,8 +262,11 @@ export const NoisyLeakageView: React.FC<NoisyLeakageViewProps> = ({ noisyData })
               <span><strong>Interpretation (Moderate Noise):</strong> Custom sensitivity setting (σ = 5.0 µs). Increasing signature count to m = 42 compensates for mild distribution overlap, retaining 10/10 verified recoveries.</span>
             )}
             {activeRow.noise_ratio >= 1.0 && (
-              <span><strong>Interpretation (Challenging Noise):</strong> Calibrated sensitivity setting (σ = 10.0 µs) roughly approximating the scale of TPM noise (sdev/iter ≈ 0.895). The 4 failed trials were caused by negative reduction margins (margin &lt; 0 bits) due to conservative bound estimates (mean l ≈ 6.8 bits), while bound satisfaction remained 99.6% (8/10 trials had 100% satisfaction). Does not simulate higher-noise software (ρ ≈ 1.35) or smartcard (ρ ≈ 1.22) profiles.</span>
+              <span><strong>Interpretation (Challenging Noise):</strong> Calibrated sensitivity setting (σ = 10.0 µs) roughly approximating the scale of TPM noise (sdev/iter ≈ 0.895). The 4 failed trials experienced negative reduction margins (margin &lt; 0 bits) due to conservative bound estimates (mean l ≈ 6.8 bits), while bound satisfaction remained 99.6% (8/10 trials had 100% satisfaction). Does not simulate higher-noise software (ρ ≈ 1.35) or smartcard (ρ ≈ 1.22) profiles.</span>
             )}
+            <div style={{ marginTop: '6px', fontSize: '11px', color: '#64748b' }}>
+              <em>Heuristic Note:</em> A positive Gaussian Heuristic gap or LLL margin provides a probabilistic expectation, not a mathematical guarantee of recovery. Similarly, negative margins reflect lower expected lattice gaps but do not strictly prevent recovery in individual instances.
+            </div>
           </div>
         </div>
       </div>

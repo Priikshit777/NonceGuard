@@ -52,17 +52,17 @@ experiments/noisy_leakage/
 
 The module evaluated **40 independent synthetic trials** (10 per noise profile) on secp256k1 using FPLLL-backed LLL reduction in SageMath:
 
-| Noise Condition | Noise Ratio ($\rho = \sigma / \text{iter}$) | Lattice Sigs ($m$) | Trial Pool ($N_{\text{trial}}$) | Unconstrained Eqv. ($N$) | Lattice Dim ($m+2$) | Verified Key Recoveries | Wilson 95% CI | Mean LLL Runtime | Mean Bound Sat. |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Zero-Noise Baseline** | $\rho = 0.00$ ($\sigma = 0.0\,\mu\text{s}$) | 40 | 50 | ~25,000 | 42 | **10 / 10 (100%)** | $[72.2\%, 100\%]$ | 0.243 s | 100.0% |
-| **Low Noise** | $\rho = 0.25$ ($\sigma = 2.5\,\mu\text{s}$) | 40 | 50 | ~25,000 | 42 | **10 / 10 (100%)** | $[72.2\%, 100\%]$ | 0.183 s | 99.8% |
-| **Moderate Noise** | $\rho = 0.50$ ($\sigma = 5.0\,\mu\text{s}$) | 42 | 52 | ~25,000 | 44 | **10 / 10 (100%)** | $[72.2\%, 100\%]$ | 0.207 s | 99.8% |
-| **Challenging Noise** | $\rho = 1.00$ ($\sigma = 10.0\,\mu\text{s}$) | 44 | 54 | ~25,000 | 46 | **6 / 10 (60%)** | $[31.3\%, 83.2\%]$ | 1.095 s | 99.6% |
+| Noise Condition | Noise Ratio ($\rho = \sigma / \text{iter}$) | Lattice Sigs ($m$) | Candidate Pool ($N_{\text{pool}}$) | Lattice Dim ($m+2$) | Verified Key Recoveries | Wilson 95% CI | Mean LLL Runtime | Mean Bound Sat. |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Zero-Noise Baseline** | $\rho = 0.00$ ($\sigma = 0.0\,\mu\text{s}$) | 40 | 50 | 42 | **10 / 10 (100%)** | $[72.2\%, 100\%]$ | 0.243 s | 100.0% |
+| **Low Noise** | $\rho = 0.25$ ($\sigma = 2.5\,\mu\text{s}$) | 40 | 50 | 42 | **10 / 10 (100%)** | $[72.2\%, 100\%]$ | 0.183 s | 99.8% |
+| **Moderate Noise** | $\rho = 0.50$ ($\sigma = 5.0\,\mu\text{s}$) | 42 | 52 | 44 | **10 / 10 (100%)** | $[72.2\%, 100\%]$ | 0.207 s | 99.8% |
+| **Challenging Noise** | $\rho = 1.00$ ($\sigma = 10.0\,\mu\text{s}$) | 44 | 54 | 46 | **6 / 10 (60%)** | $[31.3\%, 83.2\%]$ | 1.095 s | 99.6% |
 
 ### Key Observations:
-1. **Sample Complexity Disclosure:** In an unconstrained uniform random stream, nonces with $l \ge 8$ leading zeros occur with probability $P \approx 2^{-8} = 1/256$. Collecting $m \approx 40$ such signatures naturally requires an unconstrained pool of $N \approx 25{,}000$ signatures. To maintain test suite speed and determinism, each trial synthesizes a candidate pool of $N_{\text{trial}} = m + 10$ signatures ($50\text{--}54$ signatures per trial; 2,060 total across 40 trials) with Gaussian timing noise, selecting the fastest $m$ for lattice reduction.
-2. **Low to Moderate Noise Resilience ($\rho \le 0.50$):** Under mild timing noise, the Bayesian posterior estimator maintains $>99.8\%$ bound satisfaction. LLL reliably isolates the target vector $v$, recovering the exact private key with 100% success ($10/10$).
-3. **Information Deficit at $\rho = 1.00$:** Under challenging noise ($\sigma = \text{iter\_time} = 10\,\mu\text{s}$), the 4 failed trials were caused by **negative reduction margins** ($\text{margin} < 0$ bits) resulting from conservative leakage bound estimation ($\bar{l} \approx 6.8$ bits), not bound violations (8/10 trials maintained 100% bound satisfaction).
+1. **Preselected-Candidate Protocol Notice:** The experiment evaluates lattice recovery on preselected candidate pools of $N_{\text{pool}} = 50\text{--}54$ signatures per trial (2,060 total across 40 trials) generated with short nonces ($k < 2^{248}$, true leading zeros $l \ge 8$) and observed under synthetic Gaussian timing noise, selecting the fastest $m = 40\text{--}44$ for lattice reduction. **An unconstrained collection of thousands of random signatures was neither simulated nor experimentally measured.**
+2. **Prior Distribution Mismatch:** The Bayesian estimator uses an unconstrained geometric prior $P(B = b) = 2^{b-257}$ over all bit lengths, whereas the generated candidate pool contains only short nonces ($B \le 248$). Under noise, this mismatch pulls the posterior toward larger bit lengths, causing the estimator to assign conservative bounds ($\bar{l} \approx 6.8$ bits).
+3. **Information Deficit at $\rho = 1.00$:** Under challenging noise ($\sigma = \text{iter\_time} = 10\,\mu\text{s}$), the 4 failed trials were caused by **negative reduction margins** ($\text{margin} < 0$ bits) resulting from conservative leakage bound estimation, not bound violations (8/10 trials maintained 100% bound satisfaction). Note that reduction margins are heuristic expectations, not mathematical guarantees of recovery.
 4. **Cryptographic Ground Truth Isolation:** True private keys and ground-truth nonces are strictly quarantined. The solver receives only $(r_i, s_i, z_i, Q, T_i)$ and inferred bounds $(t_i, B_i, W_i)$. Every recovered candidate $d_{\text{cand}}$ is verified against public key $Q = [d_{\text{cand}}] G$.
 
 ---

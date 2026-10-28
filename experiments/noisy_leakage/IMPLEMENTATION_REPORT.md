@@ -66,25 +66,54 @@ NonceGuard implements a **Minerva-inspired adaptation** in `experiments/noisy_le
 
 ---
 
-## 3. Sample Complexity & Empirical Noise Study (40 Trials)
+## 3. Targeted Audit: Signature Selection Protocol & Sample Complexity (Approach B)
 
-### 3.1 Sample Complexity & Signature Pool Accounting
-In an unconstrained uniform random nonce stream, nonces with $l \ge 8$ leading zeros occur with probability:
-$$P(l \ge 8) = \frac{2^{256-8}}{n} \approx 2^{-8} = \frac{1}{256}$$
-To collect $m \approx 40$ signatures in the tail naturally without pre-filtering, an observer must sample an unconstrained empirical pool of:
-$$N \approx 40 \times 256 \approx 10{,}240 \text{ to } 25{,}000 \text{ signatures}$$
+### 3.1 Nonce Generation & Preselected-Candidate Protocol
+A critical finding of this audit is that NonceGuard's noisy-leakage experiment operates under a **preselected-candidate study design** (Approach B), not an unconstrained observation-pool collection.
 
-For computational feasibility and determinism within our automated test suite and demo suite, `run_experiment.py` directly synthesizes the pre-filtered tail by generating $N_{\text{trial}} = m + 10$ candidate signatures with $l \ge 8$ plus Gaussian timing noise, sorting them by execution time, and selecting the fastest $m$ for lattice reduction.
+Specifically, as implemented in `experiments/noisy_leakage/model.py` (`SyntheticLeakageGenerator.generate_dataset`) and invoked by `experiments/noisy_leakage/run_experiment.py`:
+- Each trial generates a candidate pool of size $N_{\text{pool}} = m + 10$ signatures ($50$ signatures for $m=40$, $52$ for $m=42$, and $54$ for $m=44$). Across all 40 trials, exactly $2{,}060$ synthetic signatures are generated.
+- In `model.py:150-156`, candidate nonces are drawn with `biased_nonce_prob=1.0` and `forced_leading_zeros=8`:
+  $$k \sim \mathcal{U}\left(1, \; 2^{256 - 8} - 1\right) = \mathcal{U}\left(1, \; 2^{248} - 1\right)$$
+  Consequently, **100% of candidate nonces in the generated pool are preselected to have at least 8 leading zero bits** ($k < 2^{248}$, bit-length $B \le 248$).
+- Synthetic timing is simulated per candidate according to:
+  $$T_i = \text{base} + \text{iter\_time} \cdot \text{bit\_length}(k_i) + \mathcal{N}(0, \sigma^2)$$
+- The candidates in the pool are sorted in ascending order of observed execution time $T_i$, and the fastest $m$ candidates are selected for lattice recovery.
+- The estimator receives an `AttackObservation` record containing only $(r_i, s_i, h_i, T_i)$—with ground-truth nonces $k_i$ and private key $d$ strictly quarantined.
 
-### Table 1: Comprehensive Sample Complexity & Recovery Summary (40 Trials)
+### 3.2 Non-Equivalence to Unconstrained Sampling (~25,000 Observations)
+In an unconstrained, natural signature stream where nonces are uniformly distributed over $[1, n-1]$, nonces with $l \ge 8$ leading zeros occur with probability:
+$$P(l \ge 8) = \frac{2^{248}}{n} \approx 2^{-8} = \frac{1}{256}$$
+To obtain $m \approx 40\text{--}44$ such signatures from an unconstrained stream, an attacker would need to collect an unconstrained pool of approximately:
+$$N \approx (40\text{--}44) \times 256 \approx 10{,}240 \text{ to } 25{,}000 \text{ signatures}$$
 
-| Noise Profile | Noise Ratio ($\rho = \sigma / \text{iter}$) | $\sigma$ ($\mu$s) | Lattice Sigs ($m$) | Trial Pool ($N_{\text{trial}}$) | Total Generated (10 Trials) | Unconstrained Eqv. ($N$) | Lattice Dim ($D$) | Verified Recoveries | Wilson 95% CI | Mean LLL Runtime | Mean Bound Sat. |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Zero-Noise Baseline** | $0.00$ | $0.0$ | 40 | 50 | 500 | ~25,000 | 42 | **10 / 10 (100%)** | $[72.2\%, 100.0\%]$ | 0.243 s | 100.0% |
-| **Low Noise** | $0.25$ | $2.5$ | 40 | 50 | 500 | ~25,000 | 42 | **10 / 10 (100%)** | $[72.2\%, 100.0\%]$ | 0.183 s | 99.8% |
-| **Moderate Noise** | $0.50$ | $5.0$ | 42 | 52 | 520 | ~25,000 | 44 | **10 / 10 (100%)** | $[72.2\%, 100.0\%]$ | 0.207 s | 99.8% |
-| **Challenging Noise** | $1.00$ | $10.0$ | 44 | 54 | 540 | ~25,000 | 46 | **6 / 10 (60%)** | $[31.3\%, 83.2\%]$ | 1.095 s | 99.6% |
-| **TOTALS / OVERALL** | — | — | — | — | **2,060** | — | — | **36 / 40 (90%)** | $[76.9\%, 96.0\%]$ | 0.432 s | 99.8% |
+**These two procedures are NOT equivalent:**
+1. **Absence of Tail Pollution:** In an unconstrained pool of $25{,}000$ signatures, the vast majority ($\approx 99.6\%$) have $255$ or $256$ bits. Measurement noise $\sigma$ causes some ordinary 256-bit signatures to execute unusually quickly, polluting the fastest-ranked subset with nonces that have zero leading zeros. In NonceGuard's preselected-candidate protocol, every single candidate already has $k < 2^{248}$, entirely eliminating tail pollution from full-length nonces.
+2. **True Observation Accounting:** No 25,000-signature pool was ever simulated or collected in these experiments. The actual number of observations generated and measured was strictly $N_{\text{pool}} = 50\text{--}54$ per trial ($2{,}060$ signatures total across the entire 40-trial suite). All previous references suggesting that 25,000 observations were simulated or equivalent have been removed under Approach B.
+
+### 3.3 Prior Distribution Mismatch in Bayesian Estimator
+The Bayesian estimator in `experiments/noisy_leakage/estimator.py` uses the standard unconstrained geometric prior:
+$$P(B = b) = 2^{b-257}, \quad b \in [1, 256]$$
+This prior allocates:
+$$P(B \le 248) = \sum_{b=1}^{248} 2^{b-257} = 2^{-9} \approx 0.00195 \quad (0.2\%)$$
+$$\text{and } P(B > 248) = \sum_{b=249}^{256} 2^{b-257} \approx 0.99805 \quad (99.8\%)$$
+
+**Discrepancy Analysis:**
+- The candidate pool contains **only** nonces with $B \le 248$ (empirical distribution has $100\%$ mass on $B \le 248$).
+- However, the estimator assumes $99.8\%$ of nonces have $B > 248$.
+- In the zero-noise ($\rho = 0.00$) or low-noise ($\rho = 0.25$) settings, the sharp timing likelihood dominates the prior, allowing accurate bound estimation.
+- In the challenging-noise setting ($\rho = 1.00$, $\sigma = 10.0\,\mu\text{s}$), timing likelihood distributions for adjacent bit-lengths heavily overlap. The unconstrained geometric prior exerts strong upward pressure on estimated bit-lengths, pulling inferred bit-lengths upward toward $b \approx 249\text{--}250$ ($\bar{l} \approx 6.8$ bits).
+- This conservative upward bias widens the assigned bounds $B_i = 2^{256 - l_i}$, shrinking the lattice determinant and driving the LLL reduction margin negative. The estimator's prior distribution mismatch directly contributes to the recovery drop observed at $\rho = 1.00$.
+
+### Table 1: Preselected-Candidate Study Recovery Summary (40 Trials, Approach B)
+
+| Noise Profile | Noise Ratio ($\rho = \sigma / \text{iter}$) | $\sigma$ ($\mu$s) | Lattice Sigs ($m$) | Candidate Pool ($N_{\text{pool}}$) | Total Generated (10 Trials) | Lattice Dim ($D$) | Verified Recoveries | Wilson 95% CI | Mean LLL Runtime | Mean Bound Sat. |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Zero-Noise Baseline** | $0.00$ | $0.0$ | 40 | 50 | 500 | 42 | **10 / 10 (100%)** | $[72.2\%, 100.0\%]$ | 0.243 s | 100.0% |
+| **Low Noise** | $0.25$ | $2.5$ | 40 | 50 | 500 | 42 | **10 / 10 (100%)** | $[72.2\%, 100.0\%]$ | 0.183 s | 99.8% |
+| **Moderate Noise** | $0.50$ | $5.0$ | 42 | 52 | 520 | 44 | **10 / 10 (100%)** | $[72.2\%, 100.0\%]$ | 0.207 s | 99.8% |
+| **Challenging Noise** | $1.00$ | $10.0$ | 44 | 54 | 540 | 46 | **6 / 10 (60%)** | $[31.3\%, 83.2\%]$ | 1.095 s | 99.6% |
+| **TOTALS / OVERALL** | — | — | — | — | **2,060** | — | **36 / 40 (90%)** | $[76.9\%, 96.0\%]$ | 0.432 s | 99.8% |
 
 ---
 
@@ -136,6 +165,17 @@ A superficial review might assume that the 4 recovery failures under Challenging
 4. **Summary Aggregation:** Across the 10 trials, 8 had $100\%$ satisfaction and 2 had $97.727\%$ satisfaction, giving an overall condition satisfaction rate of:
    $$\frac{8 \times 1.0 + 2 \times 0.97727}{10} = \frac{9.9545}{10} = 99.55\% \approx 99.6\%$$
 
+### 5.3 Reduction Margin & Gaussian Heuristic: Indicators, Not Guarantees
+In lattice reduction analysis, the reduction margin is defined as:
+$$\text{Margin} = \log_2 \text{GH}(\mathcal{L}) - \log_2 \|v\| - 0.0286 \cdot D$$
+where $\text{GH}(\mathcal{L}) \approx \sqrt{\frac{D}{2\pi e}} \det(\mathcal{L})^{1/D}$ is the Gaussian Heuristic expected shortest non-zero vector, and $0.0286 \cdot D$ accounts for LLL's worst-case approximation factor.
+
+**Scientific Clarification on Guarantees:**
+A positive reduction margin or positive Gaussian Heuristic gap does **NOT** guarantee key recovery:
+1. **Heuristic Indicator Only:** The Gaussian Heuristic models random lattices. The Kannan embedding is structured with a deliberately planted short vector $v$.
+2. **Success with Negative Margin:** In Challenging Noise ($\rho = 1.00$), Trials `t03` ($\text{margin} = -0.53\text{ b}$) and `t04` ($\text{margin} = -0.74\text{ b}$) both succeeded despite negative margins. The target vector was recovered not as the shortest basis vector $b_0$, but from secondary reduced basis vectors where projection onto orthogonal complements satisfied the recovery condition.
+3. **Failure with Positive Margin (Theoretical Possibility):** Conversely, even when the reduction margin is positive, LLL is a greedy, heuristic polynomial-time algorithm; it can become trapped in local minima, failing to recover the target vector unless stronger reduction (such as BKZ with block size $\beta \ge 20$) is applied.
+
 ---
 
 ## 6. Mathematical Implementation Verification
@@ -171,7 +211,9 @@ The implementation in `experiments/noisy_leakage/variable_lattice.py` was audite
 - **Statistical Intervals:** All Wilson score intervals use the correct denominator ($n = 10$).
 
 ### 7.2 What Was Corrected
-- **Sample Complexity:** Corrected previous vague descriptions to explicitly document that $N_{\text{trial}} = 50\text{--}54$ signatures were generated per trial ($2{,}060$ total across 40 trials) to extract $m = 40\text{--}44$, simulating the tail of an unconstrained pool of $N \approx 25{,}000$ signatures.
+- **Preselected-Candidate Study Classification (Approach B):** Explicitly categorized the experiment as a preselected-candidate study ($N_{\text{pool}} = 50\text{--}54$ candidate nonces pre-filtered to $k < 2^{248}$) rather than an unconstrained observation-pool collection. Removed all claims that a 25,000-observation collection was simulated or measured.
+- **Prior Distribution Mismatch Analysis:** Documented that the Bayesian estimator assumes an unconstrained geometric prior ($99.8\%$ mass on $B > 248$) while the candidate pool is 100% preselected with $B \le 248$. Identified this prior mismatch as the primary driver of conservative bound estimation and negative reduction margins under noise.
+- **Reduction Margin Guarantees Removed:** Removed all implications that positive Gaussian Heuristic gaps or LLL margins guarantee recovery, clarifying that they are heuristic indicators and documenting empirical recoveries under negative margins.
 - **Failure Cause Conflation:** Debunked the claim that 4 trials failed due to bound violations. The CSV records confirm that all 4 failed trials had 100% bound satisfaction, and failed due to negative reduction margins from conservative bound estimation.
 - **Methodology Documentation:** Reconciled `METHODOLOGY.md` Section 4 with the actual integer matrix $M$, vector $v$, and combination $C$ implemented in `variable_lattice.py`.
 - **Terminology:** Replaced misleading phrases like "genuine physical sensitivity" with "simulated sensitivity to the calibrated Gaussian timing-noise model".
@@ -179,6 +221,7 @@ The implementation in `experiments/noisy_leakage/variable_lattice.py` was audite
 
 ### 7.3 What Remains Unverified / Future Scope
 - **Live Hardware Measurements:** Physical power/EM/oscilloscope acquisitions from actual smart-card or TPM hardware remain unverified and out of scope.
+- **Unconstrained Stream Collection:** Processing a stream of $25{,}000$ raw nonces through timing discrimination with tail pollution is unverified and deferred to future work.
 - **Non-Gaussian Noise:** OS interrupt jitter exhibiting heavy-tailed distributions is not modeled.
 - **Higher-Noise Regimes ($\rho > 1.2$):** Regimes where noise dominates step duration remain unverified under LLL without larger sample pools and BKZ block reduction.
 
@@ -186,8 +229,12 @@ The implementation in `experiments/noisy_leakage/variable_lattice.py` was audite
 
 ### 7.4 Honest Scientific Verdict
 
-$$\mathbf{VERDICT: \quad PARTIALLY \quad VALIDATED}$$
+$$\mathbf{VERDICT: \quad PARTIALLY \quad VALIDATED \quad (PRESELECTED\text{-}CANDIDATE \quad STUDY)}$$
 
-**Justification:**
-- **Validated:** The mathematical formulation of the variable-bound Kannan lattice, the isolated synthetic timing model, the Bayesian bound estimation adaptation, and the cryptographic verification pipeline are fully validated, reproducible, and mathematically sound.
-- **Scope Limitation:** It is **partially validated** because it represents a **synthetic sensitivity study over simulated Gaussian timing noise**, not a reproduction of Minerva's physical hardware experiments. When presented with the full sample complexity disclosures and noise calibrations documented herein, the research module represents a genuine, scientifically sound educational and research instrument.
+**Scientific Rationale:**
+- **Validated:** The mathematical formulation of the variable-bound Kannan lattice, the algebraic identity $v = C \cdot M$, the isolated synthetic timing model, and the cryptographic verification pipeline are fully validated, reproducible, and mathematically sound.
+- **Not a Minerva Reproduction:** This implementation is a **Minerva-inspired adaptation**, not a reproduction of Minerva:
+  1. The sampling protocol is a **preselected-candidate study** ($N_{\text{pool}} = 50\text{--}54$ nonces with $k < 2^{248}$) rather than Minerva's unconstrained pool collection ($\sim 25{,}000$ to $10^6$ raw signatures filtered down).
+  2. The estimator uses a **Bayesian posterior log-likelihood model with a prior distribution mismatch**, whereas Minerva used geometric order statistics across unconstrained observation ranks.
+  3. All data are generated from a **synthetic Gaussian timing model**; no physical hardware, electromagnetic, or power traces were acquired or analyzed.
+- When properly documented as a preselected-candidate sensitivity study evaluating variable-bound Kannan lattices under synthetic Gaussian noise, NonceGuard provides a rigorous, transparent educational and research instrument.
