@@ -15,7 +15,9 @@ import {
   Menu,
   X,
   CheckCircle2,
-  Lock
+  Lock,
+  Compass,
+  Microscope
 } from 'lucide-react';
 import { Overview } from './components/Overview';
 import { Phase2AExplorer } from './components/Phase2AExplorer';
@@ -33,7 +35,8 @@ import {
   DiagnosticOverlayDataset,
   Phase2BPilotDataset,
   ReplicationDataset,
-  NoisyLeakageDataset
+  NoisyLeakageDataset,
+  ViewMode
 } from './types';
 
 export const App: React.FC = () => {
@@ -47,7 +50,12 @@ export const App: React.FC = () => {
   const [theme, setTheme] = useState<'paper' | 'dark'>(() => {
     const saved = localStorage.getItem('nonceguard-theme');
     if (saved === 'dark' || saved === 'paper') return saved;
-    return 'paper'; // Default: Light "paper" as specified in design brief
+    return 'paper'; // Default: Light "paper"
+  });
+  const [viewMode, setViewMode] = useState<ViewMode>(() => {
+    const saved = localStorage.getItem('nonceguard-view-mode');
+    if (saved === 'technical' || saved === 'guided') return saved;
+    return 'guided'; // Guided Mode by default per requirements
   });
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
 
@@ -66,6 +74,11 @@ export const App: React.FC = () => {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('nonceguard-theme', theme);
   }, [theme]);
+
+  // Apply viewMode to localStorage
+  useEffect(() => {
+    localStorage.setItem('nonceguard-view-mode', viewMode);
+  }, [viewMode]);
 
   const toggleTheme = () => {
     setTheme(prev => prev === 'paper' ? 'dark' : 'paper');
@@ -146,7 +159,7 @@ export const App: React.FC = () => {
     {
       group: 'EXPERIMENTAL EXTENSION',
       items: [
-        { id: 'noisy-leakage', label: '7. Noisy Leakage (Exp)', icon: Volume2, tier: 'measured_extension' as const }
+        { id: 'noisy-leakage', label: '7. Noisy Timing Leakage', icon: Volume2, tier: 'measured_extension' as const }
       ]
     },
     {
@@ -158,7 +171,7 @@ export const App: React.FC = () => {
   ];
 
   return (
-    <div className={`app-root theme-${theme}`}>
+    <div className={`app-root theme-${theme} view-mode-${viewMode}`}>
       {/* Skip to Content Link for Keyboard Accessibility */}
       <a href="#main-content" className="skip-to-content">
         Skip to main research content
@@ -171,6 +184,22 @@ export const App: React.FC = () => {
           <span className="mobile-title">NonceGuard Lab</span>
         </div>
         <div className="mobile-controls">
+          <div className="mobile-mode-switch">
+            <button
+              className={`mode-toggle-compact ${viewMode === 'guided' ? 'active' : ''}`}
+              onClick={() => setViewMode('guided')}
+              aria-label="Switch to Guided Mode"
+            >
+              <Compass size={14} />
+            </button>
+            <button
+              className={`mode-toggle-compact ${viewMode === 'technical' ? 'active' : ''}`}
+              onClick={() => setViewMode('technical')}
+              aria-label="Switch to Technical Mode"
+            >
+              <Microscope size={14} />
+            </button>
+          </div>
           <button
             className="theme-toggle-btn-compact"
             onClick={toggleTheme}
@@ -205,6 +234,32 @@ export const App: React.FC = () => {
               <div>
                 <h1 className="brand-heading">NonceGuard Lab</h1>
                 <span className="brand-subheading">secp256k1 · HNP · Lattice Attacks</span>
+              </div>
+            </div>
+
+            {/* Persistent Guided vs Technical Mode Switch */}
+            <div className="rail-mode-switch-container">
+              <div className="mode-switch-control" role="group" aria-label="Reading mode selection">
+                <button
+                  type="button"
+                  className={`mode-toggle-pill ${viewMode === 'guided' ? 'active' : ''}`}
+                  onClick={() => setViewMode('guided')}
+                  aria-pressed={viewMode === 'guided'}
+                  title="Guided Mode: plain-English explanations, core results, and progressive disclosures"
+                >
+                  <Compass size={13} />
+                  <span>Guided Mode</span>
+                </button>
+                <button
+                  type="button"
+                  className={`mode-toggle-pill ${viewMode === 'technical' ? 'active' : ''}`}
+                  onClick={() => setViewMode('technical')}
+                  aria-pressed={viewMode === 'technical'}
+                  title="Technical Mode: full mathematical formulas, HNP matrices, and rigorous definitions"
+                >
+                  <Microscope size={13} />
+                  <span>Technical Mode</span>
+                </button>
               </div>
             </div>
 
@@ -304,6 +359,7 @@ export const App: React.FC = () => {
                   phase2aData={phase2aData}
                   phase2bData={pilotData}
                   onNavigate={switchSection}
+                  viewMode={viewMode}
                 />
               )}
 
@@ -312,31 +368,47 @@ export const App: React.FC = () => {
                   fullData={phase2aData}
                   d5Data={d5Data}
                   overlayData={overlayData}
+                  viewMode={viewMode}
                 />
               )}
 
               {activeSection === 'phase2b' && (
-                <LllBkzComparison pilotData={pilotData} />
+                <LllBkzComparison
+                  pilotData={pilotData}
+                  viewMode={viewMode}
+                />
               )}
 
               {activeSection === 'replication' && (
-                <ReplicationView replicationData={replicationData} />
+                <ReplicationView
+                  replicationData={replicationData}
+                  viewMode={viewMode}
+                />
               )}
 
               {activeSection === 'demo' && (
-                <DemoLauncher />
+                <DemoLauncher
+                  viewMode={viewMode}
+                />
               )}
 
               {activeSection === 'pipeline' && (
-                <PipelineExplainer />
+                <PipelineExplainer
+                  viewMode={viewMode}
+                />
               )}
 
               {activeSection === 'limitations' && (
-                <Limitations />
+                <Limitations
+                  viewMode={viewMode}
+                />
               )}
 
               {activeSection === 'noisy-leakage' && (
-                <NoisyLeakageView noisyData={noisyData} />
+                <NoisyLeakageView
+                  noisyData={noisyData}
+                  viewMode={viewMode}
+                />
               )}
             </div>
           )}

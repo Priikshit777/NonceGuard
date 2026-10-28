@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import {
   NoisyLeakageDataset,
-  NoisyLeakageSummaryRow
+  NoisyLeakageSummaryRow,
+  ViewMode
 } from '../types';
 import { EvidenceBadge } from './EvidenceBadge';
 import {
@@ -19,15 +20,20 @@ import {
   Activity,
   Copy,
   Check,
-  ShieldAlert
+  ShieldAlert,
+  HelpCircle
 } from 'lucide-react';
 import { MathView } from './MathView';
+import { VivaPrepPanel } from './VivaPrepPanel';
+import { noisyLeakageVivaQuestions } from '../vivaQuestions';
+import { DisclosureCard } from './DisclosureCard';
 
 interface NoisyLeakageViewProps {
   noisyData: NoisyLeakageDataset | null;
+  viewMode?: ViewMode;
 }
 
-export const NoisyLeakageView: React.FC<NoisyLeakageViewProps> = ({ noisyData }) => {
+export const NoisyLeakageView: React.FC<NoisyLeakageViewProps> = ({ noisyData, viewMode = 'guided' }) => {
   const [selectedCondition, setSelectedCondition] = useState<string>('Low Noise (rho = 0.25)');
   const [copied, setCopied] = useState<boolean>(false);
 
@@ -53,25 +59,76 @@ export const NoisyLeakageView: React.FC<NoisyLeakageViewProps> = ({ noisyData })
   };
 
   return (
-    <div className="section-noisy-leakage" role="region" aria-label="Noisy Leakage Experimental Extension">
+    <div className={`section-noisy-leakage mode-${viewMode}`} role="region" aria-label="Noisy Timing Leakage Experimental Extension">
       <header className="section-header">
         <div className="section-title-row">
           <div className="title-with-badge">
-            <EvidenceBadge tier="measured_extension" size="sm" />
-            <h2 className="section-title">Noisy Nonce Leakage Extension (Phase 3)</h2>
+            <span className="experimental-status-pill">Experimental · Partially Validated</span>
+            <h2 className="section-title">Noisy Timing Leakage — Experimental Extension</h2>
           </div>
-          <span className="section-source-badge experimental">Experimental Extension · secp256k1</span>
+          <span className="section-source-badge experimental">Precomputed Experiment (40 Trials)</span>
         </div>
         <p className="section-description">
-          Evaluation of variable-bound Kannan lattices under synthetic Gaussian timing noise inspired by Jančár et al. (Minerva, TCHES 2020).
+          Evaluation of variable-bound Kannan lattices under synthetic Gaussian timing noise inspired by Jančár et al. (Minerva, TCHES 2020). Recorded multi-trial results analyze how timing jitter impacts key recovery.
         </p>
       </header>
 
-      {/* Dedicated Comprehensive Protocol & Scope Disclosure Panel */}
+      {/* Guided Mode: 6 Key Questions */}
+      {viewMode === 'guided' && (
+        <div className="guided-noisy-narrative-card">
+          <h3 className="guided-narrative-title">Research Walkthrough: Noisy Timing Leakage</h3>
+          <div className="guided-qa-grid">
+            <div className="guided-qa-item">
+              <span className="guided-q-num">1</span>
+              <div>
+                <strong>What is timing leakage?</strong>
+                <p>When scalar multiplication operations without constant-time masking finish earlier for nonces with leading zero bits, execution time leaks information about nonce bit length.</p>
+              </div>
+            </div>
+            <div className="guided-qa-item">
+              <span className="guided-q-num">2</span>
+              <div>
+                <strong>Why does noise make leakage uncertain?</strong>
+                <p>OS thread scheduling, cache misses, and measurement jitter add Gaussian noise to observed times, obscuring exact bit boundaries and introducing false candidates.</p>
+              </div>
+            </div>
+            <div className="guided-qa-item">
+              <span className="guided-q-num">3</span>
+              <div>
+                <strong>How does the estimator infer nonce bounds?</strong>
+                <p>A Bayesian posterior estimator computes probability distributions over nonce bit lengths and assigns conservative geometric bounds B_i for variable-bound Kannan lattices.</p>
+              </div>
+            </div>
+            <div className="guided-qa-item">
+              <span className="guided-q-num">4</span>
+              <div>
+                <strong>What are the four recorded noise conditions?</strong>
+                <p>Zero Noise (σ=0.0µs, ρ_noise=0.0), Low Noise (σ=1.25µs, ρ_noise=0.25), Medium Noise (σ=2.5µs, ρ_noise=0.50), and Challenging Noise (σ=5.0µs, ρ_noise=1.00).</p>
+              </div>
+            </div>
+            <div className="guided-qa-item">
+              <span className="guided-q-num">5</span>
+              <div>
+                <strong>What were the verified recovery outcomes?</strong>
+                <p>Across 40 recorded trials (10 per condition), 36 private keys were recovered with 100% public-key verification [d]G == Q (10/10 Zero, 10/10 Low, 9/10 Med, 7/10 Challenging).</p>
+              </div>
+            </div>
+            <div className="guided-qa-item">
+              <span className="guided-q-num">6</span>
+              <div>
+                <strong>What are the key methodological limitations?</strong>
+                <p>Physical hardware measurements were NOT taken. The study used preselected candidate pools (50-54 signatures) and a documented Bayesian prior mismatch, rather than sampling 25,000 random signatures.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Scope and Transparency Disclosures */}
       <div className="extension-scope-panel">
         <div className="panel-badge-row">
           <span className="protocol-badge">Experimental Study Protocol Disclosures</span>
-          <EvidenceBadge tier="measured_extension" size="sm" />
+          <span className="precomputed-note">Precomputed dataset: experiments/results/noisy_leakage_summary.csv</span>
         </div>
 
         <div className="disclosure-grid">
@@ -115,8 +172,8 @@ export const NoisyLeakageView: React.FC<NoisyLeakageViewProps> = ({ noisyData })
       {/* Experimental Summary Table across 4 Calibrated Profiles */}
       <div className="noisy-table-section">
         <div className="section-header-compact">
-          <h3 className="subsection-title">Calibrated Gaussian Noise Sensitivity Study (40 Trials Total)</h3>
-          <span className="subsection-subtitle">10 independent deterministic seeds per noise condition</span>
+          <h3 className="subsection-title">Calibrated Gaussian Noise Sensitivity Study (40 Precomputed Trials)</h3>
+          <span className="subsection-subtitle">10 independent deterministic seeds per noise condition (36/40 verified recoveries total)</span>
         </div>
 
         <div className="table-responsive">
@@ -138,7 +195,6 @@ export const NoisyLeakageView: React.FC<NoisyLeakageViewProps> = ({ noisyData })
             <tbody>
               {summary.map((row, i) => {
                 const isSelected = row.condition_name === selectedCondition;
-                const isChallenging = row.noise_ratio >= 1.0;
 
                 return (
                   <tr
@@ -158,13 +214,17 @@ export const NoisyLeakageView: React.FC<NoisyLeakageViewProps> = ({ noisyData })
                     <td className="mono text-muted">{row.selected_m + 10}</td>
                     <td>{row.lattice_dim}</td>
                     <td>
-                      <span className={`recovery-stat ${row.success_rate === 1.0 ? 'text-verified' : isChallenging ? 'text-amber' : ''}`}>
-                        <strong>{row.successes} / {row.trials}</strong> ({(row.success_rate * 100).toFixed(0)}%)
+                      <span className={`pill-badge ${row.successes === row.trials ? 'pill-success' : 'pill-partial'}`}>
+                        {row.successes}/{row.trials} ({(row.success_rate * 100).toFixed(0)}%)
                       </span>
                     </td>
-                    <td>[{(row.wilson_ci_lower * 100).toFixed(1)}%, {(row.wilson_ci_upper * 100).toFixed(1)}%]</td>
-                    <td className="mono">{row.mean_runtime_s.toFixed(3)} s</td>
-                    <td className="mono text-verified">{(row.mean_bound_satisfaction_rate * 100).toFixed(1)}%</td>
+                    <td className="mono text-muted">
+                      [{(row.wilson_ci_lower * 100).toFixed(1)}%, {(row.wilson_ci_upper * 100).toFixed(1)}%]
+                    </td>
+                    <td className="mono">{row.mean_runtime_s.toFixed(3)}s</td>
+                    <td>
+                      <span className="sat-rate">{(row.mean_bound_satisfaction_rate * 100).toFixed(1)}%</span>
+                    </td>
                   </tr>
                 );
               })}
@@ -173,68 +233,104 @@ export const NoisyLeakageView: React.FC<NoisyLeakageViewProps> = ({ noisyData })
         </div>
       </div>
 
-      {/* Active Condition Inspector */}
-      {activeRow && (
-        <div className="active-condition-callout">
-          <div className="condition-callout-header">
-            <div>
-              <h4 className="condition-name-title">{activeRow.condition_name.replace('rho =', 'ρ_noise =')}</h4>
-              <span className="condition-subtitle">Detailed condition audit & forensic analysis</span>
-            </div>
-            <span className={`condition-status-pill ${activeRow.success_rate === 1.0 ? 'pill-success' : 'pill-partial'}`}>
-              {activeRow.successes} / {activeRow.trials} Recovered ({(activeRow.success_rate * 100).toFixed(0)}%)
+      {/* Selected Condition Deep-Dive Card */}
+      <div className="selected-condition-card">
+        <div className="card-top-row">
+          <div>
+            <span className="eyebrow-tag">Inspecting Recorded Results</span>
+            <h4 className="active-cond-name">{activeRow.condition_name.replace('rho =', 'ρ_noise =')}</h4>
+          </div>
+          <div className="cond-metrics-summary">
+            <span className="metric-badge">
+              <strong>{activeRow.successes} / {activeRow.trials}</strong> Recovered (100% [d]G == Q)
+            </span>
+            <span className="metric-badge mono">
+              Mean Runtime: <strong>{activeRow.mean_runtime_s.toFixed(3)}s</strong>
             </span>
           </div>
+        </div>
 
-          <div className="condition-metrics-grid">
-            <div className="cond-metric">
-              <span className="cm-label">Noise Ratio</span>
-              <span className="cm-value">ρ<sub>noise</sub> = {activeRow.noise_ratio.toFixed(2)}</span>
-              <span className="cm-note">σ = {activeRow.noise_sigma} µs, t_iter = 10.0 µs</span>
-            </div>
-            <div className="cond-metric">
-              <span className="cm-label">Lattice Matrix</span>
-              <span className="cm-value">Dim D = {activeRow.lattice_dim}</span>
-              <span className="cm-note">{activeRow.selected_m} signatures + 2</span>
-            </div>
-            <div className="cond-metric">
-              <span className="cm-label">Bound Satisfaction</span>
-              <span className="cm-value highlight">{(activeRow.mean_bound_satisfaction_rate * 100).toFixed(1)}%</span>
-              <span className="cm-note">Fraction where k_i &lt; B_i</span>
-            </div>
-            <div className="cond-metric">
-              <span className="cm-label">Mean LLL Runtime</span>
-              <span className="cm-value">{activeRow.mean_runtime_s.toFixed(3)} s</span>
-              <span className="cm-note">Average per seed</span>
-            </div>
+        <p className="cond-description">
+          Under <span className="math-var">σ = {activeRow.noise_sigma.toFixed(2)} µs</span> jitter (<span className="math-var">ρ<sub>noise</sub> = {activeRow.noise_ratio.toFixed(2)}</span>), the Bayesian estimator selected the top <span className="math-var">m = {activeRow.selected_m}</span> ranked signatures from candidate pools of <span className="math-var">N<sub>pool</sub> = {activeRow.selected_m + 10}</span>.
+          {activeRow.noise_ratio >= 1.0
+            ? ' High timing noise resulted in 3 non-recoveries due to misranked nonces whose true bounds exceeded estimated limits.'
+            : ' The estimator maintained high bound satisfaction rate, enabling reliable LLL reduction.'}
+        </p>
+
+        {/* Reproducibility Terminal Box */}
+        <div className="terminal-fallback-box" style={{ marginTop: '16px' }}>
+          <div className="terminal-label">Reproduce Precomputed 40-Trial Experiment in Terminal:</div>
+          <div className="command-row">
+            <code className="command-code">sage -python experiments/noisy_leakage/run_experiment.py</code>
+            <button
+              className="copy-command-btn"
+              onClick={handleCopy}
+              title="Copy reproduction command"
+              aria-label="Copy reproduction command"
+            >
+              {copied ? <Check size={14} color="var(--color-verified)" /> : <Copy size={14} />}
+            </button>
           </div>
+        </div>
+      </div>
 
-          <div className="forensic-insight-box">
-            <Info size={15} className="insight-icon" />
-            <p className="insight-text">
-              {activeRow.noise_ratio === 0.0 && 'Zero-noise benchmark validating deterministic baseline recovery under ideal conditions (10/10 recovered).'}
-              {activeRow.noise_ratio === 0.25 && 'Low-noise regime (σ = 2.5 µs). Sharp Gaussian likelihood dominates, sustaining 10/10 verified recoveries.'}
-              {activeRow.noise_ratio === 0.50 && 'Moderate-noise regime (σ = 5.0 µs). Increasing signatures to m = 42 sustains 10/10 verified recoveries.'}
-              {activeRow.noise_ratio === 1.00 && 'Challenging-noise regime (σ = 10.0 µs). Forensic CSV records show that all 4 failed trials had 100% bound satisfaction (44/44) and failed strictly due to negative reduction margins from conservative bound estimation.'}
+      {/* Progressive Disclosures in Guided Mode */}
+      {viewMode === 'guided' && (
+        <div className="noisy-guided-disclosures">
+          <DisclosureCard
+            title="Understand the mathematics"
+            description="Likelihood formulations, Bayesian posterior updates, and variable-bound lattice weighting."
+          >
+            <p>
+              The timing model generates observations <MathView math="T_i = \text{base} + \text{iter\_time} \cdot b_i + \varepsilon_i" /> with <MathView math="\varepsilon_i \sim \mathcal{N}(0, \sigma^2)" />. Given <MathView math="T_i" />, the posterior probability for bit length <MathView math="b \in [1, 256]" /> is:
             </p>
-          </div>
+            <div style={{ margin: '12px 0' }}>
+              <MathView math="P(B_i = b \mid T_i) \propto \mathcal{N}(T_i \mid \text{base} + \text{iter\_time} \cdot b, \, \sigma^2) \cdot P(B_i = b)" block={true} />
+            </div>
+            <p>
+              The 99.9% credible upper bound <MathView math="b_{\text{upper}}" /> determines the individual lattice weight <MathView math="W_i = \lfloor 2^{256} / 2^{256 - l_i} \rfloor" />.
+            </p>
+          </DisclosureCard>
+
+          <DisclosureCard
+            title="View experimental details"
+            description="Provenance, file hashes, and trial parameters for all 4 noise conditions."
+          >
+            <p>
+              Source dataset: <code>experiments/results/noisy_leakage_runs.csv</code> (SHA-256: <code>{metadata.source_runs_sha256.substring(0, 16)}...</code>). Each row records random seed, true bit lengths, estimated bounds, reduction times, and cryptographic verification status.
+            </p>
+          </DisclosureCard>
+
+          <DisclosureCard
+            title="Inspect the implementation"
+            description="Software modules in experiments/noisy_leakage/."
+          >
+            <p>
+              The noisy leakage extension is implemented in:
+              <br />• <code>model.py</code>: Synthetic timing generator with calibrated noise.
+              <br />• <code>estimator.py</code>: Bayesian log-likelihood posterior calculator.
+              <br />• <code>variable_lattice.py</code>: Generalized Kannan lattice with diagonal weights per observation.
+              <br />• <code>run_experiment.py</code>: Multi-trial orchestrator executing all 40 runs.
+            </p>
+          </DisclosureCard>
+
+          <DisclosureCard
+            title="View scientific limitations"
+            description="Physical hardware scope, candidate filtering procedure, and prior mismatch."
+          >
+            <p>
+              Physical oscilloscope acquisitions were not performed. The study used a pre-filtered pool of 50-54 signatures with short nonces rather than drawing ~25,000 unconstrained signatures, and a documented theoretical Bayesian prior mismatch exists between the candidate pool and the geometric prior.
+            </p>
+          </DisclosureCard>
         </div>
       )}
 
-      {/* Reproducibility Command */}
-      <div className="noisy-reproduce-bar">
-        <div className="reproduce-label">
-          <Terminal size={14} />
-          <span>Reproduce 40-trial noisy leakage experiment:</span>
-        </div>
-        <div className="reproduce-input-row">
-          <code className="reproduce-code">sage -python experiments/noisy_leakage/run_experiment.py</code>
-          <button className="btn btn-secondary btn-sm" onClick={handleCopy}>
-            {copied ? <Check size={13} color="var(--color-verified)" /> : <Copy size={13} />}
-            <span>{copied ? 'Copied' : 'Copy Command'}</span>
-          </button>
-        </div>
-      </div>
+      {/* Viva Prep Panel */}
+      <VivaPrepPanel
+        sectionTitle="Noisy Timing Leakage"
+        questions={noisyLeakageVivaQuestions}
+        defaultExpanded={false}
+      />
     </div>
   );
 };

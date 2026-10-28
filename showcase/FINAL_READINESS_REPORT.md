@@ -255,19 +255,51 @@ cd /Users/prikshit/Documents/NonceGuard
 
 ---
 
-## 10. Final Readiness Verdict
+---
+
+## 11. Guided Research Mode, Custom Experiments & Viva Prep Validation
+
+As part of the final defense preparation pass (29 October 2026), the application received comprehensive usability, interactivity, and academic defense enhancements:
+
+1. **Guided Mode vs. Technical Mode:**
+   - Persistent switcher (`[ 🧭 Guided Mode | 🔬 Technical Mode ]`) added to desktop rail and mobile header, persisted via `localStorage('nonceguard-view-mode')`.
+   - Guided Mode formats each research section around 5 plain-English questions: What are we investigating? What did we implement? What did the experiment actually show? Why does the result matter? What limitations should the reader understand?
+   - Technical details are cleanly encapsulated in accessible progressive disclosure cards (`DisclosureCard.tsx`) with zero data loss when switching modes.
+
+2. **Interactive Custom Experiment Facility:**
+   - Dedicated interactive runner `experiments/demo/run_custom_demo.py` and API endpoint `POST /api/demo/run?case_id=custom&l=...&m=...&seed=...&algo=LLL` implemented.
+   - User can vary leakage $l \in [3, 128]$, signature count $m \in [2, 100]$, and random seed with dynamic PRNG generation.
+   - Strictly enforces polynomial LLL reduction with hard 35s timeout.
+   - All outcomes gated exclusively on cryptographic public-key verification $[d_{\text{cand}}]G == Q$; private keys and nonces are completely quarantined.
+   - Reference presets retained: "Replay Successful Case" ($l=8, m=40, \text{seed}=7300$) and "Replay Failed-Recovery Case" ($l=5, m=50, \text{seed}=5400$).
+
+3. **Noisy Leakage Section Clarification:**
+   - Section title updated from *"Noisy Nonce Leakage Extension (Phase 3)"* to **"Noisy Timing Leakage — Experimental Extension"**.
+   - Concise status badge updated to **"Experimental · Partially Validated"**.
+   - Explicit disclosures on synthetic scope, preselected candidate pools (50-54 signatures), and theoretical Bayesian prior mismatch.
+
+4. **Academic Viva Defense Panels:**
+   - `VivaPrepPanel` integrated across all 8 research sections with 3–5 grounded oral exam questions and takeaways.
+   - Direct reference documentation in `showcase/src/vivaQuestions.ts` and `showcase/GUIDED_MODE_AND_LIVE_EXPERIMENT_REPORT.md`.
+
+---
+
+## 12. Final Readiness Verdict
 
 | Item | Requirement | Actual Status | Verdict |
 |---|---|---|---|
 | **Git & Core Integrity** | Tag `viva-freeze` unchanged; 0 diff in core research code | Verified bit-for-bit identical (`6f2a4af`) | **PASSED** |
 | **Active Branch State** | Clean working tree on `design-editorial-lab` with all features | Complete UI redesign + noisy leakage + tests | **PASSED** |
-| **Production Build** | `npm run build` succeeds without TypeScript or bundling errors | Clean build in 1.31s with local KaTeX fonts | **PASSED** |
-| **Test Suite** | All pytest regression tests pass under SageMath | 22 / 22 passed in 32.66s | **PASSED** |
-| **Live Demo Execution** | Real execution in < 30s; Case 1 succeeds; Case 2 fails; no fake data | ~2.50s total; $[d]G == Q$ verified; honest failure | **PASSED** |
+| **Production Build** | `npm run build` succeeds without TypeScript or bundling errors | Clean build in 1.74s with local KaTeX fonts | **PASSED** |
+| **Test Suite** | All pytest regression tests pass under SageMath | 22 / 22 passed in 32.75s | **PASSED** |
+| **Live Demo Execution** | Real execution in < 35s; Presets 1 & 2 succeed/fail honestly | Both presets verified; live custom experiment functional | **PASSED** |
+| **Interactive Custom Demo** | User configurable $l, m$, seed; strict LLL only; $[d]G==Q$ verification | Implemented, validated, tested via live API | **PASSED** |
+| **Guided vs Technical Mode** | Persistent toggle switch; 5-question framework; progressive disclosure | Tested across all 8 sections in browser | **PASSED** |
+| **Viva Prep Panels** | Grounded oral exam questions and defense talking points | Embedded in all 8 sections with accordion UX | **PASSED** |
 | **Phase 2B Data** | Paired matrix reconciled to $N=68$; incomplete instance isolated | 14/68, 35/68, 0/68, 19/68 + 1 incomplete instance | **PASSED** |
 | **External Benchmark** | Published rates reconciled; 62.5% error refuted; CVP vs SVP contrasted | Configuration-specific rates (~75%..100%); 93% obs. | **PASSED** |
-| **Noisy Leakage Data** | Active parameters reconciled against code and CSVs; limitations disclosed | 4 conditions ($\sigma \in \{0, 2.5, 5, 10\}$, $t_{\text{iter}}=10$); Approach B | **PASSED** |
-| **Notation & Terminology** | Distinct $\rho_{\text{info}}$ and $\rho_{\text{noise}}$; "Positive GH Gap" terminology | Disambiguated throughout UI, code, and report | **PASSED** |
+| **Noisy Leakage Data** | Retitled "Noisy Timing Leakage — Experimental Extension"; status badge | Disclosed synthetic scope, preselected pool, prior mismatch | **PASSED** |
+| **Notation & Terminology** | Distinct $\rho_{\text{info}}$ and $\rho_{\text{noise}}$; "Positive GH Gap" terminology | Disambiguated throughout UI, code, and reports | **PASSED** |
 | **Offline Independence** | Zero remote network or CDN dependencies at runtime | Statically self-contained with bundled KaTeX fonts | **PASSED** |
 | **Literature Review** | Comprehensive comparative analysis & research gap document | `docs/RELATED_WORK_AND_RESEARCH_GAP.md` delivered | **PASSED** |
 

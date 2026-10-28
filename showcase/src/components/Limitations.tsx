@@ -16,7 +16,15 @@ import {
 } from 'lucide-react';
 import { EvidenceBadge } from './EvidenceBadge';
 import { MathView } from './MathView';
+import { ViewMode } from '../types';
 import { RECONCILED_SCOPE } from '../statusRegistry';
+import { VivaPrepPanel } from './VivaPrepPanel';
+import { limitationsVivaQuestions } from '../vivaQuestions';
+import { DisclosureCard } from './DisclosureCard';
+
+interface LimitationsProps {
+  viewMode?: ViewMode;
+}
 
 interface ConceptDefinition {
   id: string;
@@ -57,7 +65,7 @@ const CONCEPTS: ConceptDefinition[] = [
     term: 'Noise-to-Signal Ratio',
     symbol: 'ρ_noise = σ / t_iter',
     summary: 'Gaussian timing jitter standard deviation relative to per-bit scalar loop iteration time.',
-    detail: 'Quantifies timing noise severity in the Phase 3 noisy-leakage extension. Defined as ρ_noise = σ / t_iter where σ is the Gaussian timing jitter standard deviation and t_iter is the duration of a single scalar multiplication loop iteration.',
+    detail: 'Quantifies timing noise severity in the noisy-leakage extension. Defined as ρ_noise = σ / t_iter where σ is the Gaussian timing jitter standard deviation and t_iter is the duration of a single scalar multiplication loop iteration.',
     mathFormulaLatex: '\\rho_{\\text{noise}} = \\frac{\\sigma}{t_{\\text{iter}}}'
   },
   {
@@ -94,170 +102,146 @@ const CONCEPTS: ConceptDefinition[] = [
   },
   {
     id: 'noisy-leakage-exp',
-    term: 'Synthetic Noise Extension (Phase 3)',
+    term: 'Synthetic Noise Extension',
     symbol: 'T = base + iter·B + ε',
     summary: 'Calibrated Gaussian timing-noise simulation inspired by Jančár et al. (Minerva, TCHES 2020).',
     detail: 'Evaluated under synthetic Gaussian timing noise across 4 calibrated noise profiles (40 trials). NonceGuard uses a Bayesian posterior estimator on a preselected candidate pool (k < 2^248). Physical oscilloscope or EM measurements were NOT performed.',
-    mathFormulaLatex: 'T_i = \\text{base} + \\text{iter\\_time} \\cdot B(k_i) + \\mathcal{N}(0, \\sigma^2)'
+    mathFormulaLatex: 'T_i = \\text{base} + t_{\\text{iter}} \\cdot B(k_i) + \\varepsilon_i, \\quad \\varepsilon_i \\sim \\mathcal{N}(0, \\sigma^2)'
   }
 ];
 
-interface CommandReference {
-  label: string;
-  command: string;
-  description: string;
-}
-
-const REPRODUCE_COMMANDS: CommandReference[] = [
-  {
-    label: 'Run Complete Automated Test Suite (22 Tests)',
-    command: 'sage -python -m pytest tests/',
-    description: 'Executes all unit, property, mathematical identity, and integration tests across baseline and extension modules.'
-  },
-  {
-    label: 'Execute Phase 2A 250-Run Benchmark Grid',
-    command: 'sage -python experiments/phase2a/run_experiments.py',
-    description: 'Generates the 5×5 parameter matrix across 10 deterministic seeds (results saved to experiments/results/phase2a_full.csv).'
-  },
-  {
-    label: 'Execute Phase 2B LLL vs BKZ Pilot',
-    command: 'sage -python experiments/phase2b/run_pilot.py',
-    description: 'Executes the 68 paired problem instances comparing LLL, BKZ-10, and BKZ-20 (plus 1 incomplete instance reported separately).'
-  },
-  {
-    label: 'Execute Phase 3 Noisy Leakage Pilot (40 Trials)',
-    command: 'sage -python experiments/noisy_leakage/run_experiment.py',
-    description: 'Executes the 40-trial calibrated Gaussian noise study across 4 noise profiles.'
-  },
-  {
-    label: 'Rebuild Showcase Preprocessed Datasets & Manifest',
-    command: 'python3 showcase/scripts/build_data.py',
-    description: 'Generates derived JSON files in showcase/public/data/ with cryptographic SHA-256 provenance hashes.'
-  },
-  {
-    label: 'Launch Local Showcase Server',
-    command: 'python3 showcase/serve.py --port 8000',
-    description: 'Binds strictly to 127.0.0.1 and serves prebuilt static assets with safe local demo executor.'
-  }
-];
-
-export const Limitations: React.FC = () => {
+export const Limitations: React.FC<LimitationsProps> = ({ viewMode = 'guided' }) => {
   const [expandedConcept, setExpandedConcept] = useState<string | null>('gh-gap');
-  const [copiedCmd, setCopiedCmd] = useState<string | null>(null);
+  const [copiedScript, setCopiedScript] = useState<string | null>(null);
 
-  const copyToClipboard = (text: string, id: string) => {
-    navigator.clipboard.writeText(text).then(() => {
-      setCopiedCmd(id);
-      setTimeout(() => setCopiedCmd(null), 2000);
+  const toggleConcept = (id: string) => {
+    setExpandedConcept(expandedConcept === id ? null : id);
+  };
+
+  const copyText = (txt: string, label: string) => {
+    navigator.clipboard.writeText(txt).then(() => {
+      setCopiedScript(label);
+      setTimeout(() => setCopiedScript(null), 2000);
     });
   };
 
   return (
-    <div className="section-limitations-reference" role="region" aria-label="Reference, Methods, and Limitations">
+    <div className={`section-limitations mode-${viewMode}`} role="region" aria-label="Research Methods and Scientific Boundaries">
       <header className="section-header">
         <div className="section-title-row">
           <div className="title-with-badge">
             <EvidenceBadge tier="heuristic_estimate" size="sm" />
-            <h2 className="section-title">Methods, Reproducibility & Scientific Boundaries</h2>
+            <h2 className="section-title">Scientific Boundaries, Methods & Limitations</h2>
           </div>
-          <span className="section-source-badge">Frozen Commit: {RECONCILED_SCOPE.freeze_sha.substring(0, 8)}</span>
+          <span className="section-source-badge">Epistemological Ledger & Reproducibility Matrix</span>
         </div>
         <p className="section-description">
-          Formal mathematical definitions, verified reproduction commands, dataset provenance hashes, and consolidated experimental limitations.
+          Rigorous methodological disclosures, conceptual glossaries with mathematical definitions, and exact reproduction commands for all NonceGuard experimental datasets.
         </p>
       </header>
 
-      {/* Part 1: Interactive Mathematical Concepts Explorer */}
-      <section className="reference-section" aria-label="Mathematical Concepts">
+      {/* Guided Mode 5-Question Framework */}
+      {viewMode === 'guided' && (
+        <div className="guided-intro-card">
+          <div className="guided-qa-grid">
+            <div className="guided-qa-item">
+              <span className="guided-q-num">1</span>
+              <div>
+                <strong>What are the core concepts?</strong>
+                <p>Gaussian Heuristic gap (Δ_GH) measures whether the target vector is shorter than random vectors; LLL margin accounts for reduction quality; ρ_info measures total leaked entropy.</p>
+              </div>
+            </div>
+            <div className="guided-qa-item">
+              <span className="guided-q-num">2</span>
+              <div>
+                <strong>What did we implement?</strong>
+                <p>Precise mathematical metrics (exact GH with gamma functions, Kannan embedding, Wilson score confidence intervals, and public-key verification).</p>
+              </div>
+            </div>
+            <div className="guided-qa-item">
+              <span className="guided-q-num">3</span>
+              <div>
+                <strong>What do the metrics show?</strong>
+                <p>A positive gap is strongly predictive of recovery, but not an absolute guarantee. In boundary cases, secondary basis vectors can recover keys even with negative margins.</p>
+              </div>
+            </div>
+            <div className="guided-qa-item">
+              <span className="guided-q-num">4</span>
+              <div>
+                <strong>Why do boundaries matter?</strong>
+                <p>They prevent overclaiming: knowing exactly what our experiments established vs what remains unproven maintains scientific rigor during peer review and defense.</p>
+              </div>
+            </div>
+            <div className="guided-qa-item">
+              <span className="guided-q-num">5</span>
+              <div>
+                <strong>What are the key limitations?</strong>
+                <p>No physical hardware traces, synthetic secp256k1 focus, pre-filtered candidate pools in noisy extension, and 68-instance pilot scope for BKZ-20.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Concept Glossary Section */}
+      <section className="concepts-glossary-section" aria-label="Conceptual Definition Glossary">
         <div className="section-header-compact">
-          <h3 className="subsection-title">1. Mathematical Concepts & Governing Equations</h3>
-          <span className="subsection-subtitle">Click concept to inspect mathematical derivations and copy LaTeX</span>
+          <h3 className="subsection-title">Core Conceptual Glossary & Notation Ledger</h3>
+          <span className="subsection-subtitle">Distinct mathematical notation and definitions</span>
         </div>
 
         <div className="concepts-accordion-list">
-          {CONCEPTS.map(c => {
+          {CONCEPTS.map((c) => {
             const isExpanded = expandedConcept === c.id;
             return (
-              <article
+              <div
                 key={c.id}
-                className={`concept-card ${isExpanded ? 'expanded' : ''}`}
-                aria-expanded={isExpanded}
+                className={`concept-accordion-item ${isExpanded ? 'expanded' : ''}`}
               >
-                <div
-                  className="concept-header-row"
-                  onClick={() => setExpandedConcept(isExpanded ? null : c.id)}
-                  tabIndex={0}
-                  role="button"
-                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setExpandedConcept(isExpanded ? null : c.id); }}
+                <button
+                  type="button"
+                  className="concept-header-btn"
+                  onClick={() => toggleConcept(c.id)}
+                  aria-expanded={isExpanded}
                 >
-                  <div className="concept-title-group">
-                    <strong className="concept-title">{c.term}</strong>
-                    <span className="concept-symbol-chip">{c.symbol}</span>
+                  <div className="concept-header-left">
+                    <span className="concept-symbol-badge mono">{c.symbol}</span>
+                    <span className="concept-term-title">{c.term}</span>
                   </div>
-                  <span className="concept-toggle-icon">
+                  <div className="concept-header-right">
+                    <span className="concept-summary-preview">{c.summary}</span>
                     {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                  </span>
-                </div>
-
-                <p className="concept-summary">{c.summary}</p>
+                  </div>
+                </button>
 
                 {isExpanded && (
-                  <div className="concept-expanded-body">
-                    <p className="concept-detail-text">{c.detail}</p>
+                  <div className="concept-body-content">
                     <div className="concept-math-box">
-                      <MathView math={c.mathFormulaLatex} block copyable />
+                      <MathView math={c.mathFormulaLatex} block={true} />
                     </div>
+                    <p className="concept-detail-text">{c.detail}</p>
                   </div>
                 )}
-              </article>
+              </div>
             );
           })}
         </div>
       </section>
 
-      {/* Part 2: Verified Reproduction Commands & Provenance */}
-      <section className="reference-section" aria-label="Reproduction Commands">
+      {/* Six Methodological Boundaries Section */}
+      <section className="boundaries-section" aria-label="Explicit Methodological Boundaries">
         <div className="section-header-compact">
-          <h3 className="subsection-title">2. Verified Reproduction Commands</h3>
-          <span className="subsection-subtitle">Executable offline via SageMath and Python 3</span>
+          <h3 className="subsection-title">Six Methodological Boundaries & Limitations</h3>
+          <span className="subsection-subtitle">Transparent epistemological scope</span>
         </div>
 
-        <div className="reproduce-commands-grid">
-          {REPRODUCE_COMMANDS.map((cmd, i) => (
-            <div key={`cmd-${i}`} className="command-card">
-              <div className="cmd-header-row">
-                <span className="cmd-label">{cmd.label}</span>
-                <button
-                  className="cmd-copy-btn"
-                  onClick={() => copyToClipboard(cmd.command, `cmd-${i}`)}
-                  title="Copy command to clipboard"
-                  aria-label={`Copy command: ${cmd.command}`}
-                >
-                  {copiedCmd === `cmd-${i}` ? <Check size={13} color="var(--color-verified)" /> : <Copy size={13} />}
-                  <span>{copiedCmd === `cmd-${i}` ? 'Copied' : 'Copy'}</span>
-                </button>
-              </div>
-              <code className="cmd-string">{cmd.command}</code>
-              <p className="cmd-desc">{cmd.description}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Part 3: Consolidated Scientific Boundaries & Limitations */}
-      <section className="reference-section" aria-label="Scientific Limitations">
-        <div className="section-header-compact">
-          <h3 className="subsection-title">3. Consolidated Scientific Boundaries & Limitations</h3>
-          <span className="subsection-subtitle">Methodological boundaries for academic evaluation</span>
-        </div>
-
-        <div className="limitations-bullet-list">
+        <div className="limits-numbered-grid">
           <div className="limit-item">
             <span className="limit-num">1</span>
             <div>
-              <strong className="limit-title">Synthetic Key & Signature Scope (secp256k1)</strong>
+              <strong className="limit-title">Curve Scope (secp256k1 Only)</strong>
               <p className="limit-desc">
-                All experiments evaluate synthetic ECDSA keypairs and signatures generated under standard SEC 2 <code>secp256k1</code> curve parameters. No live cryptocurrency wallets, private user keys, or blockchain transactions were accessed or compromised.
+                All experiments were conducted on the Koblitz curve secp256k1. While the underlying Hidden Number Problem reduction generalizes to other Weierstrass curves (e.g., NIST P-256), the empirical transition thresholds (<span className="math-var">l</span> = 6 to 8 bits) reflect the specific order <span className="math-var">n</span> and field prime <span className="math-var">p</span> of secp256k1.
               </p>
             </div>
           </div>
@@ -265,7 +249,7 @@ export const Limitations: React.FC = () => {
           <div className="limit-item">
             <span className="limit-num">2</span>
             <div>
-              <strong className="limit-title">Configuration-Specific Empirical Results</strong>
+              <strong className="limit-title">Algorithmic Formulation Specificity</strong>
               <p className="limit-desc">
                 Results characterize deterministic algorithmic behavior for the tested lattice formulation (Kannan embedding of dimension <span className="math-var">D = m + 2</span>, scaled by diagonal weights <span className="math-var">W_i = 2^l</span>) under LLL (δ = 0.99) and BKZ (β ∈ {'{10, 20}'}). They do not prove universal hardness or solvability under arbitrary parameters or alternative lattice embeddings.
               </p>
@@ -275,9 +259,9 @@ export const Limitations: React.FC = () => {
           <div className="limit-item">
             <span className="limit-num">3</span>
             <div>
-              <strong className="limit-title">Phase 3 Experimental Extension Scope (Synthetic Noise Only)</strong>
+              <strong className="limit-title">Experimental Extension Scope (Synthetic Noise Only)</strong>
               <p className="limit-desc">
-                The Phase 3 noisy-leakage extension evaluates a calibrated Gaussian timing-noise model inspired by Minerva (Jančár et al., TCHES 2020) using a preselected-candidate study protocol (50–54 short nonces with <span className="math-var">k &lt; 2²⁴⁸</span>). <strong>No physical oscilloscope, electromagnetic (EM), or smartcard acquisitions were performed.</strong>
+                The noisy-leakage extension evaluates a calibrated Gaussian timing-noise model inspired by Minerva (Jančár et al., TCHES 2020) using a preselected-candidate study protocol (50–54 short nonces with <span className="math-var">k &lt; 2²⁴⁸</span>). <strong>No physical oscilloscope, electromagnetic (EM), or smartcard acquisitions were performed.</strong>
               </p>
             </div>
           </div>
@@ -307,12 +291,54 @@ export const Limitations: React.FC = () => {
             <div>
               <strong className="limit-title">Bayesian Prior Mismatch in Preselected Candidate Pool</strong>
               <p className="limit-desc">
-                The Phase 3 Bayesian estimator evaluates posterior bit-length distributions under the theoretical geometric prior for uniformly distributed nonces, <span className="math-var">P(B=b) = 2^(b-257)</span>, where <span className="math-var">P(B=256) = 0.5</span> and short nonces are exponentially rare (<span className="math-var">P(B ≤ 248) ≈ 2⁻⁸</span>). However, the experimental candidate pool was deliberately pre-filtered with 100% short nonces (<span className="math-var">k &lt; 2²⁴⁸</span>, <span className="math-var">l ≥ 8</span>). Under noise, this prior mismatch exerts strong conservative shrinkage toward 256 bits, underestimating the true leakage. This theoretical prior mismatch is preserved as an audited limitation of the synthetic protocol without altering existing experimental results.
+                The Bayesian estimator evaluates posterior bit-length distributions under the theoretical geometric prior for uniformly distributed nonces, <span className="math-var">P(B=b) = 2^(b-257)</span>, where <span className="math-var">P(B=256) = 0.5</span> and short nonces are exponentially rare (<span className="math-var">P(B ≤ 248) ≈ 2⁻⁸</span>). However, the experimental candidate pool was deliberately pre-filtered with 100% short nonces (<span className="math-var">k &lt; 2²⁴⁸</span>, <span className="math-var">l ≥ 8</span>). Under noise, this prior mismatch exerts strong conservative shrinkage toward 256 bits, underestimating the true leakage. This theoretical prior mismatch is preserved as an audited limitation of the synthetic protocol without altering existing experimental results.
               </p>
             </div>
           </div>
         </div>
       </section>
+
+      {/* Progressive Disclosures in Guided Mode */}
+      {viewMode === 'guided' && (
+        <div className="limitations-guided-disclosures">
+          <DisclosureCard
+            title="Understand the mathematics"
+            description="Statistical bounds and Wilson score continuity corrections."
+          >
+            <p>
+              All binomial proportions in NonceGuard use the Wilson score interval with continuity correction:
+            </p>
+            <div style={{ margin: '12px 0' }}>
+              <MathView math="w = \frac{2 n \hat{p} + z^2 \pm \left(z \sqrt{z^2 - 1/n + 4 n \hat{p}(1-\hat{p}) + (4\hat{p}-2)} + 1\right)}{2(n + z^2)}" block={true} />
+            </div>
+          </DisclosureCard>
+
+          <DisclosureCard
+            title="Inspect the implementation"
+            description="Diagnostic calculation modules in src/lattice/diagnostics.py."
+          >
+            <p>
+              Diagnostic metrics are computed in <code>src/lattice/diagnostics.py</code>. Gaussian Heuristic calculation uses <code>scipy.special.gammaln</code> for exact floating-point evaluation in high dimensions.
+            </p>
+          </DisclosureCard>
+
+          <DisclosureCard
+            title="View scientific limitations"
+            description="Summary of open research questions and unexplored parameter spaces."
+          >
+            <p>
+              Unexplored areas include higher block sizes (BKZ-40+), alternative lattices (e.g. Bai-Galbraith CVP embedding), and live physical side-channel acquisitions on production hardware wallets.
+            </p>
+          </DisclosureCard>
+        </div>
+      )}
+
+      {/* Viva Prep Panel */}
+      <VivaPrepPanel
+        sectionTitle="Methods and Limitations"
+        questions={limitationsVivaQuestions}
+        defaultExpanded={false}
+      />
     </div>
   );
 };

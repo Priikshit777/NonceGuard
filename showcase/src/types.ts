@@ -141,6 +141,8 @@ export interface ReplicationDataset {
   runs: any[];
 }
 
+export type ViewMode = 'guided' | 'technical';
+
 export interface DemoRunResult {
   case_id: string;
   case_title: string;
@@ -149,6 +151,10 @@ export interface DemoRunResult {
   lattice_dimension: number;
   reduction_algorithm: string;
   runtime_seconds: number;
+  total_elapsed_seconds?: number;
+  seed?: number;
+  rho_info?: number;
+  candidate_extracted?: boolean;
   success: boolean;
   verification_passed: boolean;
   gap_bits: number;

@@ -29,6 +29,42 @@ SHOWCASE_DIR = REPO_ROOT / "showcase"
 PUBLIC_DATA_DIR = REPO_ROOT / "showcase" / "public" / "data"
 
 DEMO_SCRIPT = REPO_ROOT / "experiments" / "demo" / "run_demo.py"
+CUSTOM_DEMO_SCRIPT = REPO_ROOT / "experiments" / "demo" / "run_custom_demo.py"
+
+
+def run_safe_custom_demo(l: int, m: int, seed: int, algo: str = "LLL") -> dict:
+    """Executes the verified custom demo script with parameter validation and subprocess timeout."""
+    if not (3 <= l <= 128):
+        raise ValueError(f"Leaked bits l={l} out of valid range [3, 128].")
+    if not (2 <= m <= 100):
+        raise ValueError(f"Signature count m={m} out of valid range [2, 100].")
+    if not (0 <= seed <= 0xFFFFFFFF):
+        raise ValueError(f"Seed {seed} out of valid range [0, 2^32 - 1].")
+    if algo.upper() != "LLL":
+        raise ValueError(f"Algorithm '{algo}' is not supported in the live runner. Only 'LLL' is available.")
+
+    if not CUSTOM_DEMO_SCRIPT.exists():
+        raise FileNotFoundError(f"Custom demo script not found: {CUSTOM_DEMO_SCRIPT}")
+
+    cmd = [
+        "sage", "-python", str(CUSTOM_DEMO_SCRIPT),
+        "--l", str(l),
+        "--m", str(m),
+        "--seed", str(seed),
+        "--algo", algo
+    ]
+
+    result = subprocess.run(
+        cmd,
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True,
+        timeout=35.0,
+        check=True
+    )
+
+    data = json.loads(result.stdout)
+    return data
 
 def run_safe_demo(case_id: str) -> dict:
     """Executes the verified demo script using an argument array with timeout and parses structured results."""
@@ -135,27 +171,91 @@ class ShowcaseRequestHandler(http.server.SimpleHTTPRequestHandler):
         self.send_response(200)
         self.end_headers()
 
+    def _handle_demo_api(self, parsed_url, method: str):
+        params = {}
+        # 1. Parse query string
+        qs = urllib.parse.parse_qs(parsed_url.query)
+        for k, v in qs.items():
+            if v:
+                params[k] = v[0]
+
+        # 2. Parse JSON body for POST if present
+        if method == "POST":
+            content_len = int(self.headers.get("Content-Length", 0))
+            if content_len > 0:
+                try:
+                    body_bytes = self.rfile.read(content_len)
+                    body_json = json.loads(body_bytes.decode("utf-8"))
+                    if isinstance(body_json, dict):
+                        params.update(body_json)
+                except Exception:
+                    pass
+
+        case_id = params.get("case_id", "case_1")
+
+        try:
+            if case_id in ("case_1", "case_2"):
+                data = run_safe_demo(case_id)
+            elif case_id == "custom":
+                try:
+                    l_val = int(params.get("l", 8))
+                    m_val = int(params.get("m", 40))
+                    seed_val = int(params.get("seed", 7300))
+                    algo_val = str(params.get("algo", "LLL")).strip()
+                except (ValueError, TypeError) as conv_err:
+                    raise ValueError(f"Invalid parameter types: {conv_err}")
+
+                data = run_safe_custom_demo(l_val, m_val, seed_val, algo_val)
+            else:
+                raise ValueError(f"Invalid case_id '{case_id}'. Permitted: 'case_1', 'case_2', 'custom'.")
+
+            body = json.dumps(data, indent=2).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        except subprocess.TimeoutExpired:
+            err_resp = json.dumps({
+                "error": "Experiment execution timed out (35s limit). Try reducing signature count m.",
+                "success": False,
+                "verification_passed": False
+            }, indent=2).encode("utf-8")
+            self.send_response(504)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(err_resp)))
+            self.end_headers()
+            self.wfile.write(err_resp)
+
+        except ValueError as val_err:
+            err_resp = json.dumps({
+                "error": str(val_err),
+                "success": False,
+                "verification_passed": False
+            }, indent=2).encode("utf-8")
+            self.send_response(400)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(err_resp)))
+            self.end_headers()
+            self.wfile.write(err_resp)
+
+        except Exception as err:
+            err_resp = json.dumps({
+                "error": str(err),
+                "success": False,
+                "verification_passed": False
+            }, indent=2).encode("utf-8")
+            self.send_response(500)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(err_resp)))
+            self.end_headers()
+            self.wfile.write(err_resp)
+
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
         if parsed.path == "/api/demo/run":
-            qs = urllib.parse.parse_qs(parsed.query)
-            case_id = qs.get("case_id", ["case_1"])[0]
-
-            try:
-                data = run_safe_demo(case_id)
-                body = json.dumps(data, indent=2).encode("utf-8")
-                self.send_response(200)
-                self.send_header("Content-Type", "application/json")
-                self.send_header("Content-Length", str(len(body)))
-                self.end_headers()
-                self.wfile.write(body)
-            except Exception as err:
-                err_resp = json.dumps({"error": str(err)}, indent=2).encode("utf-8")
-                self.send_response(500)
-                self.send_header("Content-Type", "application/json")
-                self.send_header("Content-Length", str(len(err_resp)))
-                self.end_headers()
-                self.wfile.write(err_resp)
+            self._handle_demo_api(parsed, method="POST")
         else:
             self.send_response(404)
             self.end_headers()
@@ -163,24 +263,7 @@ class ShowcaseRequestHandler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
         if parsed.path == "/api/demo/run":
-            qs = urllib.parse.parse_qs(parsed.query)
-            case_id = qs.get("case_id", ["case_1"])[0]
-
-            try:
-                data = run_safe_demo(case_id)
-                body = json.dumps(data, indent=2).encode("utf-8")
-                self.send_response(200)
-                self.send_header("Content-Type", "application/json")
-                self.send_header("Content-Length", str(len(body)))
-                self.end_headers()
-                self.wfile.write(body)
-            except Exception as err:
-                err_resp = json.dumps({"error": str(err)}, indent=2).encode("utf-8")
-                self.send_response(500)
-                self.send_header("Content-Type", "application/json")
-                self.send_header("Content-Length", str(len(err_resp)))
-                self.end_headers()
-                self.wfile.write(err_resp)
+            self._handle_demo_api(parsed, method="GET")
         elif parsed.path.startswith("/data/"):
             # Serve from PUBLIC_DATA_DIR
             filename = parsed.path.replace("/data/", "")

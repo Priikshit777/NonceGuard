@@ -1,13 +1,18 @@
 import React, { useState } from 'react';
-import { Phase2BPilotDataset } from '../types';
+import { Phase2BPilotDataset, ViewMode } from '../types';
 import { EvidenceBadge } from './EvidenceBadge';
 import { Info, Sparkles, Zap, ShieldAlert, CheckCircle2, XCircle, Clock } from 'lucide-react';
+import { MathView } from './MathView';
+import { VivaPrepPanel } from './VivaPrepPanel';
+import { phase2bVivaQuestions } from '../vivaQuestions';
+import { DisclosureCard } from './DisclosureCard';
 
 interface LllBkzComparisonProps {
   pilotData: Phase2BPilotDataset | null;
+  viewMode?: ViewMode;
 }
 
-export const LllBkzComparison: React.FC<LllBkzComparisonProps> = ({ pilotData }) => {
+export const LllBkzComparison: React.FC<LllBkzComparisonProps> = ({ pilotData, viewMode = 'guided' }) => {
   const [selectedCellKey, setSelectedCellKey] = useState<string | null>(null);
 
   if (!pilotData) {
@@ -38,7 +43,7 @@ export const LllBkzComparison: React.FC<LllBkzComparisonProps> = ({ pilotData })
   const cells = Object.values(cellMap);
 
   return (
-    <div className="section-phase2b" role="region" aria-label="LLL vs BKZ Algorithmic Comparison">
+    <div className={`section-phase2b mode-${viewMode}`} role="region" aria-label="LLL vs BKZ Algorithmic Comparison">
       <header className="section-header">
         <div className="section-title-row">
           <div className="title-with-badge">
@@ -52,124 +57,129 @@ export const LllBkzComparison: React.FC<LllBkzComparisonProps> = ({ pilotData })
         </p>
       </header>
 
+      {/* Guided Mode 5-Question Framework */}
+      {viewMode === 'guided' && (
+        <div className="guided-intro-card">
+          <div className="guided-qa-grid">
+            <div className="guided-qa-item">
+              <span className="guided-q-num">1</span>
+              <div>
+                <strong>What are we investigating?</strong>
+                <p>Whether stronger block lattice reduction (BKZ with block size β=20) can recover keys from fewer leaked bits than polynomial-time LLL.</p>
+              </div>
+            </div>
+            <div className="guided-qa-item">
+              <span className="guided-q-num">2</span>
+              <div>
+                <strong>What did we implement?</strong>
+                <p>A paired-instance experiment evaluating 68 instances identically across LLL, BKZ-10, and BKZ-20 with shared seeds and inputs (plus 1 incomplete instance).</p>
+              </div>
+            </div>
+            <div className="guided-qa-item">
+              <span className="guided-q-num">3</span>
+              <div>
+                <strong>What did the experiment show?</strong>
+                <p>BKZ-20 succeeded in 49/68 cases (72.1%) while LLL succeeded in 14/68 (20.6%). In 35 instances (51.5%), BKZ-20 recovered the key where LLL failed, with 0 instances where LLL succeeded and BKZ-20 failed.</p>
+              </div>
+            </div>
+            <div className="guided-qa-item">
+              <span className="guided-q-num">4</span>
+              <div>
+                <strong>Why does the result matter?</strong>
+                <p>It demonstrates that stronger reduction expands the attacker's reach into boundary cases where polynomial LLL is unable to separate the target vector.</p>
+              </div>
+            </div>
+            <div className="guided-qa-item">
+              <span className="guided-q-num">5</span>
+              <div>
+                <strong>What limitations exist?</strong>
+                <p>This is a focused pilot near the boundary (l=6-7 bits, m=30-50), not a universal guarantee across all possible curves or lattice dimensions.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Plain-Language Takeaway Banner */}
       <div className="editorial-takeaway-card">
         <div className="takeaway-badge">
           <Zap size={14} color="var(--color-accent)" />
           <span>Principal Experimental Finding (Empirical Pilot)</span>
         </div>
-        <h3 className="takeaway-headline">
-          BKZ-20 demonstrates a +51.5% recovery margin advantage over LLL near the transition boundary in this pilot.
-        </h3>
         <p className="takeaway-text">
-          Across 68 paired problem instances near the recovery threshold, BKZ-20 recovered the private key in <strong>35 instances where polynomial LLL yielded no recovery</strong> (51.5% empirical advantage). In <strong>zero instances did LLL succeed where BKZ-20 failed</strong> (0/68). <strong>This observed advantage is an empirical result in this pilot, not a theorem or universal guarantee.</strong> However, BKZ-20 required substantial additional computational runtime. One incomplete instance with an LLL-only run is reported separately below.
+          On 68 paired problem instances evaluated with identical seeds and inputs, <strong>BKZ-20 isolated the private key in 35 instances (51.5%) where polynomial LLL failed</strong>, with zero instances where LLL succeeded and BKZ-20 failed. This observed advantage is an empirical pilot finding on secp256k1, not a universal guarantee. One instance with an LLL-only run is reported separately as incomplete.
         </p>
       </div>
 
-      {/* Small-Sample Caveat Box */}
-      <div className="alert-box alert-warning">
-        <div className="alert-content-row">
-          <ShieldAlert size={18} className="alert-icon-warn" />
-          <div>
-            <strong>Small-Sample Pilot Limitation:</strong> {metadata.pilot_warning} Results demonstrate relative algorithmic behavior on identical paired instances, not asymptotic theorems. Small per-cell sample sizes (<span className="math-var">n</span> = 3 to 10) preclude broad statistical generalization to other curve parameters.
+      {/* Paired 2x2 Matrix Block */}
+      <div className="phase2b-paired-matrix-section">
+        <div className="section-header-compact">
+          <h3 className="subsection-title">Paired Instance Outcomes (N = 68 Valid Paired Instances)</h3>
+          <span className="subsection-subtitle">Deterministic identical instances compared across LLL and BKZ-20</span>
+        </div>
+
+        <div className="matrix-2x2-grid">
+          <div className="matrix-cell success-both">
+            <span className="cell-count">{paired_comparison.both_succeeded} / 68</span>
+            <span className="cell-percent">({(paired_comparison.both_succeeded / 68 * 100).toFixed(1)}%)</span>
+            <span className="cell-label">Both Succeeded</span>
+            <p className="cell-desc">Well-conditioned above-threshold instances where both LLL and BKZ-20 recovered the key.</p>
           </div>
+
+          <div className="matrix-cell bkz-only highlight-cell">
+            <span className="cell-count">+{paired_comparison.bkz20_only} / 68</span>
+            <span className="cell-percent">({(paired_comparison.bkz20_only / 68 * 100).toFixed(1)}%)</span>
+            <span className="cell-label">BKZ-20 Succeeded Only</span>
+            <p className="cell-desc">Critical transition instances where block reduction isolated keys missed by LLL.</p>
+          </div>
+
+          <div className="matrix-cell lll-only">
+            <span className="cell-count">{paired_comparison.lll_only} / 68</span>
+            <span className="cell-percent">(0.0%)</span>
+            <span className="cell-label">LLL Succeeded Only</span>
+            <p className="cell-desc">Zero instances observed where LLL succeeded and BKZ-20 failed.</p>
+          </div>
+
+          <div className="matrix-cell neither-succeeded">
+            <span className="cell-count">{paired_comparison.neither} / 68</span>
+            <span className="cell-percent">({(paired_comparison.neither / 68 * 100).toFixed(1)}%)</span>
+            <span className="cell-label">Neither Succeeded</span>
+            <p className="cell-desc">Deep sub-threshold instances where neither algorithm could isolate the target vector.</p>
+          </div>
+        </div>
+
+        {/* Note on Incomplete Instance */}
+        <div className="incomplete-instance-note">
+          <Info size={14} />
+          <span>
+            <strong>Audit Note:</strong> 69 raw instances were recorded in <code>phase2b_pilot_runs.csv</code>. Exactly 68 instances have complete paired LLL and BKZ-20 runs. One instance (<code>l=6, m=40, seed=1004</code>) has an LLL-only run without a corresponding BKZ-20 evaluation and is documented separately as incomplete.
+          </span>
         </div>
       </div>
 
-      {/* Paired 2x2 Contingency Matrix (68 Paired Instances) */}
-      <div className="paired-matrix-section">
+      {/* Algorithmic Performance Cards by Parameter Cell */}
+      <div className="phase2b-cells-section">
         <div className="section-header-compact">
-          <h3 className="subsection-title">Paired Outcome Contingency Matrix (N = 68 Paired Instances)</h3>
-          <span className="subsection-subtitle">Direct paired outcome on identical (d, Q, k_i, r_i, s_i) instances</span>
+          <h3 className="subsection-title">Empirical Recovery Rate by Parameter Cell</h3>
+          <span className="subsection-subtitle">Success rates and median runtimes across tested leakage configurations</span>
         </div>
 
-        <div className="contingency-grid-2x2">
-          {/* Quadrant 1: Both Succeeded */}
-          <div className="quadrant-card both-succeeded">
-            <div className="quadrant-head">
-              <span className="quadrant-marker">● Both Recovered</span>
-              <span className="quadrant-count">{paired_comparison.both_succeeded} / 68</span>
-            </div>
-            <div className="quadrant-rate">{((paired_comparison.both_succeeded / 68) * 100).toFixed(1)}%</div>
-            <p className="quadrant-desc">
-              Instances where both polynomial LLL and BKZ-20 successfully recovered the private key (14/68 = 20.6%). Observed in above-threshold instances (<span className="math-var">l = 8</span>, <span className="math-var">m ≥ 40</span>).
-            </p>
-          </div>
-
-          {/* Quadrant 2: BKZ-20 Only (The Advantage) */}
-          <div className="quadrant-card bkz-only highlight-quadrant">
-            <div className="quadrant-head">
-              <span className="quadrant-marker">◆ BKZ-20 Only (Advantage)</span>
-              <span className="quadrant-count">{paired_comparison.bkz20_only} / 68</span>
-            </div>
-            <div className="quadrant-rate">{((paired_comparison.bkz20_only / 68) * 100).toFixed(1)}%</div>
-            <p className="quadrant-desc">
-              <strong>The Advantage Zone:</strong> Instances where LLL failed to isolate the target vector, but BKZ-20 orthogonalization succeeded (35/68 = 51.5%). Concentrated in transition zones (<span className="math-var">l = 5, 6</span>). Empirical result in this pilot.
-            </p>
-          </div>
-
-          {/* Quadrant 3: LLL Only */}
-          <div className="quadrant-card lll-only zero-quadrant">
-            <div className="quadrant-head">
-              <span className="quadrant-marker">○ LLL Only</span>
-              <span className="quadrant-count">{paired_comparison.lll_only} / 68</span>
-            </div>
-            <div className="quadrant-rate">0.0%</div>
-            <p className="quadrant-desc">
-              Zero instances (0/68 = 0.0%). In this pilot, BKZ-20 preserved all recoveries achieved by polynomial LLL on the evaluated benchmark instances.
-            </p>
-          </div>
-
-          {/* Quadrant 4: Neither Succeeded */}
-          <div className="quadrant-card neither-succeeded">
-            <div className="quadrant-head">
-              <span className="quadrant-marker">✕ Neither Recovered</span>
-              <span className="quadrant-count">{paired_comparison.neither} / 68</span>
-            </div>
-            <div className="quadrant-rate">{((paired_comparison.neither / 68) * 100).toFixed(1)}%</div>
-            <p className="quadrant-desc">
-              Sub-threshold instances (<span className="math-var">l = 3, 4</span>) where total information load was insufficient for both algorithms (19/68 = 27.9%).
-            </p>
-          </div>
-        </div>
-
-        {/* Incomplete Instance Report */}
-        <div className="incomplete-instance-callout">
-          <div className="incomplete-callout-header">
-            <Info size={14} color="var(--color-tier-illustration)" />
-            <span className="incomplete-title">Incomplete Instance Reported Separately (1 Instance)</span>
-          </div>
-          <p className="incomplete-desc">
-            Instance hash <code className="mono">433600afc582...</code> (<span className="math-var">l = 4</span>, <span className="math-var">m = 90</span>, seed <code className="mono">3724658183</code>, dimension <span className="math-var">D = 92</span>) completed polynomial LLL reduction with non-recovery (<code className="mono">success = False</code>, runtime 0.38s), but lacks an executed BKZ-20 reduction run in the pilot dataset. To maintain scientific integrity, this instance is excluded from the paired 2×2 contingency denominator (<span className="math-var">N = 68</span>) and reported separately as incomplete.
-          </p>
-        </div>
-      </div>
-
-      {/* Small Multiples Comparison across Configurations */}
-      <div className="small-multiples-section">
-        <div className="section-header-compact">
-          <h3 className="subsection-title">Configuration Comparison: Recovery Rates & Runtimes</h3>
-          <span className="subsection-subtitle">Per-configuration performance across the 3 reduction algorithms</span>
-        </div>
-
-        <div className="small-multiples-grid">
-          {cells.map((c, i) => {
-            const lllRate = c.lll ? c.lll.success_rate : 0.0;
-            const bkz10Rate = c.bkz10 ? c.bkz10.success_rate : 0.0;
-            const bkz20Rate = c.bkz20 ? c.bkz20.success_rate : 0.0;
-
-            const lllTime = c.lll ? c.lll.median_runtime_s : 0.0;
-            const bkz20Time = c.bkz20 ? c.bkz20.median_runtime_s : 0.0;
+        <div className="cells-grid">
+          {cells.map((cell, idx) => {
+            const lllRate = cell.lll ? cell.lll.success_rate : 0;
+            const bkz10Rate = cell.bkz10 ? cell.bkz10.success_rate : 0;
+            const bkz20Rate = cell.bkz20 ? cell.bkz20.success_rate : 0;
+            const lllTime = cell.lll ? cell.lll.median_runtime_s : 0;
+            const bkz20Time = cell.bkz20 ? cell.bkz20.median_runtime_s : 0;
 
             return (
-              <div key={`sm-cell-${i}`} className="config-multiple-card">
-                <div className="config-card-head">
-                  <span className="config-card-title"><span className="math-var">l</span> = {c.l} bits, <span className="math-var">m</span> = {c.m} sigs</span>
-                  <span className="config-card-dim">Dim D = {c.dim}</span>
+              <div key={`p2b-cell-${idx}`} className="p2b-cell-card">
+                <div className="cell-card-top">
+                  <span className="cell-spec">l = {cell.l} bits · m = {cell.m} sigs</span>
+                  <span className="dim-spec mono">D = {cell.dim}</span>
                 </div>
 
-                {/* Algorithm Rates Strip */}
-                <div className="rates-comparison-bars">
+                <div className="rate-bars-list">
                   <div className="rate-bar-item">
                     <div className="bar-label-row">
                       <span className="alg-name lll">● LLL</span>
@@ -211,6 +221,54 @@ export const LllBkzComparison: React.FC<LllBkzComparisonProps> = ({ pilotData })
           })}
         </div>
       </div>
+
+      {/* Progressive Disclosures in Guided Mode */}
+      {viewMode === 'guided' && (
+        <div className="phase2b-guided-disclosures">
+          <DisclosureCard
+            title="Understand the mathematics"
+            description="Root Hermite Factors and block projection bounds for BKZ."
+          >
+            <p>
+              BKZ reduces basis vectors by projecting sublattices of block size <span className="math-var">β</span> and finding shortest vectors in each block. The Root Hermite Factor drops from <span className="math-var">δ₀ ≈ 1.021</span> for LLL to <span className="math-var">δ₀ ≈ 1.013</span> for BKZ-20, guaranteeing shorter first basis vectors <span className="math-var">‖b₀‖ ≤ δ₀<sup>D</sup> · det(L)<sup>1/D</sup></span>.
+            </p>
+          </DisclosureCard>
+
+          <DisclosureCard
+            title="View experimental details"
+            description="Instance-by-instance pairing criteria and incomplete run explanation."
+          >
+            <p>
+              Instances were paired by matching exact cryptographic tuples <code>(seed, l, m)</code>. Of the 69 total instances in the pilot CSV, 68 contained complete paired evaluations for both LLL and BKZ-20.
+            </p>
+          </DisclosureCard>
+
+          <DisclosureCard
+            title="Inspect the implementation"
+            description="SageMath / FPLLL wrapper parameters and execution scripts."
+          >
+            <p>
+              Executed via <code>experiments/phase2b/run_pilot.py</code> with SageMath calling FPLLL. BKZ was invoked with block sizes 10 and 20. Cryptographic verification was strictly enforced for all candidate vectors.
+            </p>
+          </DisclosureCard>
+
+          <DisclosureCard
+            title="View scientific limitations"
+            description="Scope boundaries: focused pilot vs universal claim."
+          >
+            <p>
+              The observed 51.5% margin advantage is an empirical finding on 68 paired instances concentrated near the critical boundary on secp256k1. It does not imply that BKZ-20 universally outperforms LLL by 51.5% across all possible parameters.
+            </p>
+          </DisclosureCard>
+        </div>
+      )}
+
+      {/* Viva Prep Panel */}
+      <VivaPrepPanel
+        sectionTitle="LLL versus BKZ (Phase 2B)"
+        questions={phase2bVivaQuestions}
+        defaultExpanded={false}
+      />
     </div>
   );
 };

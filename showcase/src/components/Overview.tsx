@@ -11,25 +11,34 @@ import {
   Sparkles,
   Info
 } from 'lucide-react';
-import { Phase2AFullDataset, Phase2BPilotDataset } from '../types';
+import { Phase2AFullDataset, Phase2BPilotDataset, ViewMode } from '../types';
 import { HeroEvidenceFigure } from './HeroEvidenceFigure';
 import { EvidenceBadge } from './EvidenceBadge';
 import { RECONCILED_SCOPE } from '../statusRegistry';
+import { VivaPrepPanel } from './VivaPrepPanel';
+import { overviewVivaQuestions } from '../vivaQuestions';
+import { DisclosureCard } from './DisclosureCard';
 
 interface OverviewProps {
   phase2aData: Phase2AFullDataset | null;
   phase2bData: Phase2BPilotDataset | null;
   onNavigate?: (section: string) => void;
+  viewMode?: ViewMode;
 }
 
-export const Overview: React.FC<OverviewProps> = ({ phase2aData, phase2bData, onNavigate }) => {
+export const Overview: React.FC<OverviewProps> = ({
+  phase2aData,
+  phase2bData,
+  onNavigate,
+  viewMode = 'guided'
+}) => {
   const p2aTotalRuns = phase2aData ? phase2aData.metadata.total_runs : 250;
   const p2aRecoveries = phase2aData ? phase2aData.metadata.total_verified_recoveries : 22;
   const p2bTotalRuns = phase2bData ? phase2bData.metadata.row_count_runs : 205;
-  const p2bPairedInstances = phase2bData ? phase2bData.instances_count : 69;
+  const p2bPairedInstances = phase2bData ? phase2bData.instances_count : 68;
 
   return (
-    <div className="section-overview editorial-flow" role="region" aria-label="Research Overview">
+    <div className={`section-overview editorial-flow mode-${viewMode}`} role="region" aria-label="Research Overview">
       {/* Scope Chip / Context Banner */}
       <div className="scope-indicator-banner">
         <div className="scope-indicator-left">
@@ -60,20 +69,45 @@ export const Overview: React.FC<OverviewProps> = ({ phase2aData, phase2bData, on
           </h1>
 
           <div className="editorial-narrative">
-            <p className="narrative-p lead">
-              <strong>What is being investigated:</strong> We determine the exact empirical boundary at which small, partial bit-length leakage from ephemeral nonces exposes the private key of an ECDSA signature scheme using polynomial-time lattice reduction algorithms.
-            </p>
+            <div className="guided-five-questions-list">
+              <div className="guided-q-item">
+                <span className="q-badge">1. What are we investigating?</span>
+                <p>
+                  We determine the exact empirical boundary at which small, partial bit-length leakage from ephemeral nonces exposes the private key of an ECDSA signature scheme using polynomial-time lattice reduction algorithms.
+                </p>
+              </div>
 
-            <p className="narrative-p">
-              <strong>Why it matters:</strong> ECDSA relies fundamentally on nonces remaining uniformly distributed and strictly secret. When side-channel leakage—such as timing jitter or power consumption—reveals even 3 to 8 leading bits per signature, the non-linear discrete logarithm problem collapses into a bounded linear Hidden Number Problem (HNP).
-            </p>
+              <div className="guided-q-item">
+                <span className="q-badge">2. What did we implement?</span>
+                <p>
+                  A deterministic, reproducible research instrument that synthesizes standard secp256k1 signatures under controlled MSB leakage, embeds them into a Kannan lattice matrix, solves them with LLL and BKZ, and verifies every candidate directly against the public key.
+                </p>
+              </div>
 
-            <p className="narrative-p">
-              <strong>What was built:</strong> A deterministic, reproducible research instrument that synthesizes standard secp256k1 signatures under controlled MSB leakage, embeds them into a Kannan lattice matrix, solves them with LLL and BKZ, and verifies every recovered candidate directly against the public key.
-            </p>
+              <div className="guided-q-item">
+                <span className="q-badge">3. What did the experiment actually show?</span>
+                <p>
+                  Zero recoveries occurred under LLL at <span className="math-var">l</span> ≤ 5 bits across all tested signature volumes (<span className="math-var">m</span> ≤ 50). Recovery onset occurred abruptly at <span className="math-var">l</span> = 6 bits, reaching 100% full saturation once <span className="math-var">l</span> = 8 bits with <span className="math-var">m</span> ≥ 40 signatures.
+                </p>
+              </div>
+
+              <div className="guided-q-item">
+                <span className="q-badge">4. Why does the result matter?</span>
+                <p>
+                  ECDSA relies fundamentally on nonces remaining uniformly distributed and strictly secret. When side-channel leakage reveals even 3 to 8 leading bits per signature, the non-linear discrete logarithm problem collapses into a bounded linear Hidden Number Problem.
+                </p>
+              </div>
+
+              <div className="guided-q-item">
+                <span className="q-badge">5. What limitations should the reader understand?</span>
+                <p>
+                  All benchmarks use synthetic signatures on secp256k1; physical hardware side-channel traces were not collected. Positive heuristic gaps indicate likelihood but do not guarantee recovery.
+                </p>
+              </div>
+            </div>
           </div>
 
-          {/* Core Actions (Question 5) */}
+          {/* Core Actions */}
           <div className="editorial-actions">
             <button
               className="btn btn-primary"
@@ -92,13 +126,13 @@ export const Overview: React.FC<OverviewProps> = ({ phase2aData, phase2bData, on
           </div>
         </div>
 
-        {/* Hero Figure: Question 4 (Dominant Element) */}
+        {/* Hero Figure */}
         <div className="editorial-figure-column">
           <HeroEvidenceFigure phase2aData={phase2aData} />
         </div>
       </header>
 
-      {/* Two Supporting Facts at Modest Emphasis (Not 4 equal cards) */}
+      {/* Two Supporting Facts at Modest Emphasis */}
       <section className="supporting-facts-section" aria-label="Key Empirical Findings">
         <div className="section-header-compact">
           <h2 className="supporting-facts-title">Key Empirical Findings</h2>
@@ -172,6 +206,38 @@ export const Overview: React.FC<OverviewProps> = ({ phase2aData, phase2bData, on
         </div>
       </section>
 
+      {/* Progressive Disclosures in Guided Mode */}
+      {viewMode === 'guided' && (
+        <div className="overview-guided-disclosures">
+          <DisclosureCard
+            title="Understand the mathematics"
+            description="High-level overview of the Hidden Number Problem and Kannan embedding."
+          >
+            <p>
+              In ECDSA, each signature provides the relation <span className="math-var">s · k ≡ z + r · d (mod n)</span>. When the top <span className="math-var">l</span> bits of nonce <span className="math-var">k</span> are known, the unknown part is bounded by <span className="math-var">2<sup>256-l</sup></span>. Kannan's embedding places these bounded linear congruences into an integer lattice where the private key <span className="math-var">d</span> is embedded directly into the basis matrix.
+            </p>
+          </DisclosureCard>
+
+          <DisclosureCard
+            title="Inspect the implementation"
+            description="Architecture of the NonceGuard research pipeline and verification harness."
+          >
+            <p>
+              NonceGuard is written in Python and SageMath, using FPLLL for basis reduction. All synthetic instances are generated with fixed seeds for reproducibility. Every extracted candidate scalar is strictly verified via <span className="math-var">[d]G == Q</span> on secp256k1 before recording.
+            </p>
+          </DisclosureCard>
+
+          <DisclosureCard
+            title="View scientific limitations"
+            description="Scope boundaries: synthetic nonces, secp256k1 curve scope, and algorithm coverage."
+          >
+            <p>
+              The research focuses exclusively on the Koblitz curve secp256k1 with 256-bit prime order. While the mathematical techniques apply to other curves (e.g. NIST P-256), the empirical boundary numbers specifically characterize secp256k1 under the tested reduction algorithms.
+            </p>
+          </DisclosureCard>
+        </div>
+      )}
+
       {/* Dataset Provenance Ledger */}
       {phase2aData && (
         <footer className="overview-provenance-footer">
@@ -192,6 +258,13 @@ export const Overview: React.FC<OverviewProps> = ({ phase2aData, phase2bData, on
           </div>
         </footer>
       )}
+
+      {/* Viva Prep Panel */}
+      <VivaPrepPanel
+        sectionTitle="Overview"
+        questions={overviewVivaQuestions}
+        defaultExpanded={false}
+      />
     </div>
   );
 };

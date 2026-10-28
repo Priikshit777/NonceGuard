@@ -9,14 +9,19 @@ import {
 import { EvidenceBadge } from './EvidenceBadge';
 import { Info, HelpCircle, Layers, ArrowRight, ShieldAlert, CheckCircle2, XCircle } from 'lucide-react';
 import { MathView } from './MathView';
+import { ViewMode } from '../types';
+import { VivaPrepPanel } from './VivaPrepPanel';
+import { phase2aVivaQuestions } from '../vivaQuestions';
+import { DisclosureCard } from './DisclosureCard';
 
 interface Phase2AExplorerProps {
   fullData: Phase2AFullDataset | null;
   d5Data: D5GridDataset | null;
   overlayData: DiagnosticOverlayDataset | null;
+  viewMode?: ViewMode;
 }
 
-export const Phase2AExplorer: React.FC<Phase2AExplorerProps> = ({ fullData, d5Data, overlayData }) => {
+export const Phase2AExplorer: React.FC<Phase2AExplorerProps> = ({ fullData, d5Data, overlayData, viewMode = 'guided' }) => {
   const [activeTab, setActiveTab] = useState<'grid5x5' | 'd5grid' | 'predictors'>('grid5x5');
   const [selectedCell, setSelectedCell] = useState<Phase2AGridCell | null>(null);
   const [hoveredCell, setHoveredCell] = useState<Phase2AGridCell | null>(null);
@@ -35,7 +40,7 @@ export const Phase2AExplorer: React.FC<Phase2AExplorerProps> = ({ fullData, d5Da
   const activeInspectorCell = selectedCell || hoveredCell || getCell(8, 40) || fullData.grid[0];
 
   return (
-    <div className="section-phase2a" role="region" aria-label="Phase 2A Baseline Evidence">
+    <div className={`section-phase2a mode-${viewMode}`} role="region" aria-label="Phase 2A Baseline Evidence">
       <header className="section-header">
         <div className="section-title-row">
           <div className="title-with-badge">
@@ -48,6 +53,49 @@ export const Phase2AExplorer: React.FC<Phase2AExplorerProps> = ({ fullData, d5Da
           Systematic empirical mapping of ECDSA key recovery under clean MSB nonce leakage across leakage depth (<span className="math-var">l</span>) and signature count (<span className="math-var">m</span>).
         </p>
       </header>
+
+      {/* Guided Mode 5-Question Framework */}
+      {viewMode === 'guided' && (
+        <div className="guided-intro-card">
+          <div className="guided-qa-grid">
+            <div className="guided-qa-item">
+              <span className="guided-q-num">1</span>
+              <div>
+                <strong>What are we investigating?</strong>
+                <p>The exact threshold of partial MSB nonce leakage where lattice attacks become capable of recovering 256-bit ECDSA keys on secp256k1.</p>
+              </div>
+            </div>
+            <div className="guided-qa-item">
+              <span className="guided-q-num">2</span>
+              <div>
+                <strong>What did we implement?</strong>
+                <p>A systematic 5×5 parameter sweep (l ∈ [3, 8] bits, m ∈ [10, 50] signatures) with 10 trials per cell (250 runs total), plus an informative D5 sweep (180 runs).</p>
+              </div>
+            </div>
+            <div className="guided-qa-item">
+              <span className="guided-q-num">3</span>
+              <div>
+                <strong>What did the experiment show?</strong>
+                <p>Zero recoveries occurred when l ≤ 5 bits across all m ≤ 50. Recovery started at l=6 bits (20% at m=50) and reached 100% saturation at l=8 bits with m ≥ 40.</p>
+              </div>
+            </div>
+            <div className="guided-qa-item">
+              <span className="guided-q-num">4</span>
+              <div>
+                <strong>Why does the result matter?</strong>
+                <p>It quantitatively pinpoints the vulnerability cliff: leaking just 8 bits from 40 signatures is sufficient to completely compromise the private key.</p>
+              </div>
+            </div>
+            <div className="guided-qa-item">
+              <span className="guided-q-num">5</span>
+              <div>
+                <strong>What limitations exist?</strong>
+                <p>Tested solely under polynomial-time LLL reduction on secp256k1. Block reduction (BKZ) can shift the boundary, as evaluated in Phase 2B.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Subnav Navigation */}
       <div className="subnav-tabs" role="tablist">
@@ -319,6 +367,54 @@ export const Phase2AExplorer: React.FC<Phase2AExplorerProps> = ({ fullData, d5Da
           </div>
         </div>
       )}
+
+      {/* Progressive Disclosures in Guided Mode */}
+      {viewMode === 'guided' && (
+        <div className="phase2a-guided-disclosures">
+          <DisclosureCard
+            title="Understand the mathematics"
+            description="How Kannan embedding builds an (m+2) x (m+2) integer lattice from modular inequalities."
+          >
+            <p>
+              Each signature yields an inequality <MathView math="t_i \cdot d - u_i \equiv e_i \pmod n" /> where <MathView math="|e_i| \le 2^{255-l}" />. Kannan's embedding multiplies each error by weight <MathView math="W = 2^l" />, producing target coordinates bounded by <MathView math="2^{255}" />. The resulting determinant is <MathView math="\det(\mathcal{L}) = 2^{m \cdot l} \cdot n^{m+1}" />.
+            </p>
+          </DisclosureCard>
+
+          <DisclosureCard
+            title="View experimental details"
+            description="Cell-by-cell configuration, Wilson score intervals, and runtime medians."
+          >
+            <p>
+              Phase 2A full grid comprises 25 parameter cells with 10 independent trials each (250 runs total). All confidence intervals are evaluated using the Wilson score interval with continuity correction at 95% confidence.
+            </p>
+          </DisclosureCard>
+
+          <DisclosureCard
+            title="Inspect the implementation"
+            description="Data pipeline scripts and CSV provenance."
+          >
+            <p>
+              Executed via <code>experiments/phase2a/run_grid.py</code>. Results recorded in <code>experiments/results/phase2a_full.csv</code> with SHA-256 integrity verification against <code>showcase/public/data/manifest.json</code>.
+            </p>
+          </DisclosureCard>
+
+          <DisclosureCard
+            title="View scientific limitations"
+            description="Finite sample size per cell (N=10) and polynomial LLL boundary specificity."
+          >
+            <p>
+              Each grid cell evaluates 10 trials; while Wilson 95% intervals characterize uncertainty, cells with 0% or 100% success may show transition shifts at larger sample sizes. All runs used polynomial-time LLL reduction.
+            </p>
+          </DisclosureCard>
+        </div>
+      )}
+
+      {/* Viva Prep Panel */}
+      <VivaPrepPanel
+        sectionTitle="Baseline Recovery (Phase 2A)"
+        questions={phase2aVivaQuestions}
+        defaultExpanded={false}
+      />
     </div>
   );
 };
