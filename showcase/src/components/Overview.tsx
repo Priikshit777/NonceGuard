@@ -259,9 +259,10 @@ export const Overview: React.FC<OverviewProps> = ({
         </footer>
       )}
 
-      {/* Viva Prep Panel */}
+      {/* Key Concepts & Questions Panel */}
       <VivaPrepPanel
         sectionTitle="Overview"
+        contextSubtitle="Research motivation and core contributions"
         questions={overviewVivaQuestions}
         defaultExpanded={false}
       />

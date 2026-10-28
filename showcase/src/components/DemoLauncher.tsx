@@ -739,9 +739,10 @@ export const DemoLauncher: React.FC<DemoLauncherProps> = ({ viewMode = 'guided' 
         </div>
       )}
 
-      {/* Viva Prep Panel */}
+      {/* Key Concepts & Questions Panel */}
       <VivaPrepPanel
         sectionTitle="Live Demonstration"
+        contextSubtitle="Understand the execution and verification results"
         questions={demoVivaQuestions}
         defaultExpanded={false}
       />

@@ -248,9 +248,10 @@ export const ReplicationView: React.FC<ReplicationViewProps> = ({ replicationDat
         </div>
       )}
 
-      {/* Viva Prep Panel */}
+      {/* Key Concepts & Questions Panel */}
       <VivaPrepPanel
-        sectionTitle="External Benchmark Comparison"
+        sectionTitle="External Benchmark"
+        contextSubtitle="Explore prior research and formulation differences"
         questions={replicationVivaQuestions}
         defaultExpanded={false}
       />

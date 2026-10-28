@@ -399,9 +399,10 @@ export const PipelineExplainer: React.FC<PipelineExplainerProps> = ({ viewMode =
         </div>
       )}
 
-      {/* Viva Prep Panel */}
+      {/* Key Concepts & Questions Panel */}
       <VivaPrepPanel
         sectionTitle="Attack Pipeline"
+        contextSubtitle="Review the mathematical transformations"
         questions={pipelineVivaQuestions}
         defaultExpanded={false}
       />

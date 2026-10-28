@@ -409,9 +409,10 @@ export const Phase2AExplorer: React.FC<Phase2AExplorerProps> = ({ fullData, d5Da
         </div>
       )}
 
-      {/* Viva Prep Panel */}
+      {/* Key Concepts & Questions Panel */}
       <VivaPrepPanel
-        sectionTitle="Baseline Recovery (Phase 2A)"
+        sectionTitle="Baseline Recovery"
+        contextSubtitle="Understand the leakage model and recovery results"
         questions={phase2aVivaQuestions}
         defaultExpanded={false}
       />

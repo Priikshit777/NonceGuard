@@ -325,9 +325,10 @@ export const NoisyLeakageView: React.FC<NoisyLeakageViewProps> = ({ noisyData, v
         </div>
       )}
 
-      {/* Viva Prep Panel */}
+      {/* Key Concepts & Questions Panel */}
       <VivaPrepPanel
         sectionTitle="Noisy Timing Leakage"
+        contextSubtitle="Explore timing noise and estimator assumptions"
         questions={noisyLeakageVivaQuestions}
         defaultExpanded={false}
       />

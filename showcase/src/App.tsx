@@ -321,7 +321,7 @@ export const App: React.FC = () => {
               <span className="prov-text">Tag: <strong>viva-freeze</strong> (6f2a4af)</span>
             </div>
             <div className="rail-metadata-row">
-              <span>Defense: <strong>29 Oct 2026</strong></span>
+              <span>Release: <strong>29 Oct 2026</strong></span>
               <span><strong>100% Offline Static</strong></span>
             </div>
           </div>

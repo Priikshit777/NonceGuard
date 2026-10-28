@@ -169,7 +169,7 @@ export const Limitations: React.FC<LimitationsProps> = ({ viewMode = 'guided' })
               <span className="guided-q-num">4</span>
               <div>
                 <strong>Why do boundaries matter?</strong>
-                <p>They prevent overclaiming: knowing exactly what our experiments established vs what remains unproven maintains scientific rigor during peer review and defense.</p>
+                <p>They prevent overclaiming: knowing exactly what our experiments established vs what remains unproven maintains scientific rigor during peer review and research dissemination.</p>
               </div>
             </div>
             <div className="guided-qa-item">
@@ -333,9 +333,10 @@ export const Limitations: React.FC<LimitationsProps> = ({ viewMode = 'guided' })
         </div>
       )}
 
-      {/* Viva Prep Panel */}
+      {/* Key Concepts & Questions Panel */}
       <VivaPrepPanel
-        sectionTitle="Methods and Limitations"
+        sectionTitle="Methods & Boundaries"
+        contextSubtitle="Review equations, methodology, and limitations"
         questions={limitationsVivaQuestions}
         defaultExpanded={false}
       />

@@ -263,9 +263,10 @@ export const LllBkzComparison: React.FC<LllBkzComparisonProps> = ({ pilotData, v
         </div>
       )}
 
-      {/* Viva Prep Panel */}
+      {/* Key Concepts & Questions Panel */}
       <VivaPrepPanel
-        sectionTitle="LLL versus BKZ (Phase 2B)"
+        sectionTitle="LLL vs BKZ"
+        contextSubtitle="Compare reduction methods and experimental findings"
         questions={phase2bVivaQuestions}
         defaultExpanded={false}
       />
