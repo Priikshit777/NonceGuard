@@ -483,7 +483,7 @@ def build_manifest():
             "source": "experiments/results/phase2b_pilot_runs.csv",
             "sha256": compute_sha256(CSV_DIR / "phase2b_pilot_runs.csv"),
             "rows": 205,
-            "description": "Phase 2B pilot comparing LLL, BKZ-10, and BKZ-20 across 69 paired instances"
+            "description": "Phase 2B pilot comparing LLL, BKZ-10, and BKZ-20 across 68 paired instances (+ 1 incomplete instance)"
         },
         {
             "id": "replication",
