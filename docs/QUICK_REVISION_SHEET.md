@@ -88,11 +88,11 @@ $$M = \begin{pmatrix}
 ---
 
 ### 9. The Public-Key Verification Rule
-- Extracting a candidate $d_{\text{cand}}$ from a basis row does **not** prove recovery.
-- Every candidate is verified by elliptic curve point multiplication:
+- Extracting a candidate $d_{\text{cand}}$ from a basis row does **not** prove recovery. In all 228 failed trials in Phase 2A, candidate vectors were extracted ($candidate\_count=1$) due to matrix structure, but failed curve verification.
+- Every candidate must be verified by elliptic curve point multiplication:
   $$[d_{\text{cand}}]G \stackrel{?}{=} Q$$
-- **Strict Gating:** If $[d_{\text{cand}}]G == Q$, the private key is mathematically verified. If not, recovery is reported as failed.
-- **Zero Secret Leaks:** Private keys ($d$) and nonces ($k$) are never returned in UI responses, logs, or reports.
+- **Strict Verification Gate:** Recovery is declared successful (`success = True`) if and only if $[d_{\text{cand}}]G == Q$ and the candidate matches the secret key (`recovered_key_match == True`). In `phase2a_full.csv`, all 250 rows satisfy this conjunction with zero discrepancies.
+- **Zero Secret Leaks:** Private keys ($d$) and nonces ($k$) are strictly quarantined and never returned in UI responses, logs, or reports.
 
 ---
 
@@ -100,9 +100,9 @@ $$M = \begin{pmatrix}
 
 | Dataset | Sample Size | Verified Recoveries | Exact Empirical Findings |
 | :--- | :---: | :---: | :--- |
-| **Phase 2A Baseline** | 250 trials (25 cells) | **22 / 250 (8.8%)** | • $l \le 5$ bits: **0% (0/150)** across all $m \le 50$.<br>• $l=6, m=50$: **20% (2/10)** transition boundary.<br>• $l=8, m \ge 40$: **100% (20/20)** recovery cliff. |
+| **Phase 2A Baseline** | 250 trials (25 cells) | **22 / 250 (8.8%)** | • Strict verified key recoveries ($[d_{\text{cand}}]G == Q$).<br>• $l \le 5$ bits: **0% (0/150)** across all $m \le 50$.<br>• $l=6, m=50$: **20% (2/10)** transition boundary.<br>• $l=8, m \ge 40$: **100% (20/20)** recovery cliff. |
 | **Phase 2B Pilot** | 68 paired instances | BKZ-20: **49 / 68 (72.1%)**<br>LLL: **14 / 68 (20.6%)** | • Both Succeeded: **14 / 68 (20.6%)**.<br>• BKZ-20 Only: **35 / 68 (51.5%)** (The BKZ Advantage).<br>• LLL Only: **0 / 68 (0.0%)**.<br>• Neither Succeeded: **19 / 68 (27.9%)**.<br>*(1 incomplete instance excluded from pairs).* |
-| **External Benchmark** | 100 trials (5 configs) | **93 / 100 (93.0%)** | • $l=128, m=2$: **16/20 (80%)** vs 75% published.<br>• $l=86, m=3$: **17/20 (85%)** vs 95% published.<br>• $l=66, m=4$: **20/20 (100%)** vs 100% published.<br>• $l=14, m=20$: **20/20 (100%)** vs 100% published.<br>• $l=8, m=40$: **20/20 (100%)** vs 100%* published. |
+| **External Benchmark Comparison** | 100 trials (5 configs) | **93 / 100 (93.0%)** | • Comparison against selected published configs (B&H 2019).<br>• $l=128, m=2$: **16/20 (80%)** vs 75% published.<br>• $l=86, m=3$: **17/20 (85%)** vs 95% published.<br>• $l=66, m=4$: **20/20 (100%)** vs 100% published.<br>• $l=14, m=20$: **20/20 (100%)** vs 100% published.<br>• $l=8, m=40$: **20/20 (100%)** vs 100%* published. |
 | **Noisy Extension** | 40 trials (4 conditions) | **36 / 40 (90.0%)** | • $\sigma=0.0\mu\text{s}$ ($\rho_{\text{noise}}=0.00$): **10/10 (100%)**.<br>• $\sigma=2.5\mu\text{s}$ ($\rho_{\text{noise}}=0.25$): **10/10 (100%)**.<br>• $\sigma=5.0\mu\text{s}$ ($\rho_{\text{noise}}=0.50$): **10/10 (100%)**.<br>• $\sigma=10.0\mu\text{s}$ ($\rho_{\text{noise}}=1.00$): **6/10 (60%)**. |
 
 ---
@@ -121,11 +121,12 @@ $$M = \begin{pmatrix}
 ---
 
 ### 12. Defensible Novelty Statement
-> *"NonceGuard provides an empirical validation and pedagogical analysis of lattice attacks on secp256k1 ECDSA. Its primary contributions are the controlled mapping of the Phase 2A recovery boundary across 250 trials, an empirical demonstration of a 51.5% recovery advantage for BKZ-20 over LLL on 68 paired boundary instances, an independent comparative validation of Breitner & Heninger's benchmarks using Kannan's $(m+2)$ SVP embedding, and an interactive dual-mode research dashboard supporting live custom lattice experiment execution."*
+> *"NonceGuard provides an empirical validation and pedagogical analysis of lattice attacks on secp256k1 ECDSA. Its primary contributions are the controlled mapping of the Phase 2A recovery boundary across 250 trials, an empirical demonstration of a 51.5% recovery advantage for BKZ-20 over LLL on 68 paired boundary instances, a comparison against selected published benchmark configurations from Breitner & Heninger using Kannan's $(m+2)$ SVP embedding, and an interactive dual-mode research dashboard supporting live custom lattice experiment execution."*
 
 ---
 
-### 13. The Main Methodological Limitations
+### 13. The Main Methodological Limitations (Unresolved Research Gaps)
+*(Note: Disclosing these limitations defines our scientific boundary; it does not resolve the underlying research gaps).*
 1. **Synthetic Data:** All keys, nonces, and timing delays are generated via PRNGs; no physical hardware oscilloscope measurements were acquired.
 2. **Conditional Candidate Pools:** The noisy extension uses candidate pools ($N_{\text{pool}} = m + 10 = 50\text{--}54$ signatures) pre-filtered for short nonces, rather than simulating an unconstrained pool of $\approx 25{,}000$ signatures.
 3. **Prior Mismatch:** The Bayesian estimator assumes a geometric prior $P(L=l) = 2^{-l}$, whereas the synthetic generator sampled short nonces with higher conditional frequency.

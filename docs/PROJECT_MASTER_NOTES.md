@@ -56,10 +56,10 @@ This knowledge base is constructed strictly according to the project's verificat
 NonceGuard is an empirical research laboratory and interactive visualization platform that evaluates lattice-based private key recovery attacks against secp256k1 ECDSA signatures subject to exact and noisy partial nonce leakage.
 
 ### 30-Second Elevator Pitch
-"In digital signature schemes like ECDSA, every signature requires a secret, one-time random number called a nonce. While complete nonce reuse catastrophically reveals the private key through basic algebra, even leaking a few bits of each nonce turns key recovery into a Hidden Number Problem solvable via lattice reduction. NonceGuard implements, measures, and visualizes this attack on secp256k1, empirically validating theoretical recovery thresholds across 250 parameter grid trials, comparing LLL against BKZ-20 on 68 paired instances, validating against published external benchmarks, and extending the model to evaluate timing noise."
+"In digital signature schemes like ECDSA, every signature requires a secret, one-time random number called a nonce. While complete nonce reuse catastrophically reveals the private key through basic algebra, even leaking a few bits of each nonce turns key recovery into a Hidden Number Problem solvable via lattice reduction. NonceGuard implements, measures, and visualizes this attack on secp256k1, empirically mapping theoretical recovery thresholds across 250 parameter grid trials, comparing LLL against BKZ-20 on 68 paired instances, comparing against selected published benchmark configurations, and extending the model to evaluate timing noise."
 
 ### One-Minute Summary
-"The security of Bitcoin, Ethereum, and TLS authentication rests on the elliptic curve discrete logarithm problem. However, ECDSA signatures have an inherent vulnerability: if the ephemeral nonce $k$ is slightly biased—even leaking just 3 to 8 bits across multiple signatures—an attacker can formulate a system of linear modular inequalities known as the Hidden Number Problem (HNP). NonceGuard transforms these inequalities into an integer lattice using Kannan's $(m+2)$-dimensional embedding technique and solves for the private key using the LLL and BKZ algorithms. Our research platform empirically maps the recovery boundary across 250 baseline trials, demonstrates a 51.5% recovery advantage for BKZ-20 over LLL in 68 paired boundary instances, replicates published recovery rates from Breitner and Heninger (2019) at 93% overall fidelity, and provides an experimental extension evaluating Bayesian bound estimation under synthetic timing jitter."
+"The security of Bitcoin, Ethereum, and TLS authentication rests on the elliptic curve discrete logarithm problem. However, ECDSA signatures have an inherent vulnerability: if the ephemeral nonce $k$ is slightly biased—even leaking just 3 to 8 bits across multiple signatures—an attacker can formulate a system of linear modular inequalities known as the Hidden Number Problem (HNP). NonceGuard transforms these inequalities into an integer lattice using Kannan's $(m+2)$-dimensional embedding technique and solves for the private key using the LLL and BKZ algorithms. Our research platform empirically maps the recovery boundary across 250 baseline trials, demonstrates a 51.5% recovery advantage for BKZ-20 over LLL in 68 paired boundary instances, compares against selected published benchmark configurations from Breitner and Heninger (2019) with 93% overall recovery fidelity, and provides an experimental extension evaluating Bayesian bound estimation under synthetic timing jitter."
 
 ### Two-Minute Research Briefing
 "NonceGuard addresses the gap between theoretical lattice cryptanalysis and empirical security evaluation for secp256k1 ECDSA signatures. 
@@ -70,13 +70,13 @@ First, a rigorous cryptographic implementation in Python and SageMath that execu
 Second, comprehensive empirical benchmarking:
 - **Phase 2A (Baseline):** 250 trials across 25 parameter configurations ($l \in \{3,4,5,6,8\}$ bits, $m \in \{10,20,30,40,50\}$ signatures). We observe an abrupt phase transition from 0% recovery at $\le 5$ bits to 100% recovery at $l=8$ bits ($m \ge 40$).
 - **Phase 2B (LLL vs BKZ-20):** 68 strictly paired boundary instances ($l=6\text{--}7$ bits, $m=30\text{--}50$). In this pilot, BKZ-20 recovered the private key in 35 instances where LLL failed, showing an empirical advantage of 51.5% at the cost of higher runtime.
-- **External Validation:** 100 trials evaluating configurations from Breitner & Heninger (Financial Cryptography 2019), achieving 93% aggregate recovery fidelity while using an SVP formulation rather than their CVP Babai construction.
+- **External Benchmark Comparison:** 100 trials comparing against selected configurations from Breitner & Heninger (Financial Cryptography 2019), achieving 93% aggregate recovery fidelity while evaluating cross-formulation behavior (SVP $D=m+2$ vs published CVP $D=m+1$).
 - **Noisy Leakage Extension:** 40 trials across 4 Gaussian noise conditions ($\rho_{\text{noise}} \in \{0.0, 0.25, 0.50, 1.0\}$) achieving 36 verified recoveries using a Minerva-inspired Bayesian estimator on candidate pools.
 
 Third, an interactive research dashboard with persistent Guided and Technical modes, live custom lattice experiment execution, and grounded defense explanations."
 
 ### Academic Abstract
-> **Abstract**—The Elliptic Curve Digital Signature Algorithm (ECDSA) requires an ephemeral, cryptographically secure nonce for every signature generation. We present NonceGuard, an empirical investigation into lattice-based private key recovery attacks against secp256k1 ECDSA under partial nonce leakage. Using Kannan's $(m+2)$-dimensional Shortest Vector Problem (SVP) embedding, we convert Hidden Number Problem (HNP) instances into integer lattices reduced via the Lenstra-Lenstra-Lovász (LLL) and Block Korkine-Zolotarev (BKZ) algorithms. Through 250 systematic baseline trials, we map the empirical recovery boundary across leakage depths of 3 to 8 bits and signature counts of 10 to 50, identifying the empirical threshold where algebraic target vectors become the shortest non-zero basis elements. On 68 paired boundary instances, BKZ with block size $\beta=20$ achieved private key recovery in 51.5% of instances where LLL failed. Furthermore, we validate our formulation against published benchmarks from Breitner and Heninger (2019) across 100 trials (93% overall recovery) and introduce an experimental extension modeling Minerva-style noisy timing observations with a Bayesian posterior estimator (36/40 recoveries). We provide a web-based research environment that facilitates both conceptual understanding and parameter exploration. All recoveries are cryptographically confirmed by public-key verification $[d_{\text{cand}}]G == Q$.
+> **Abstract**—The Elliptic Curve Digital Signature Algorithm (ECDSA) requires an ephemeral, cryptographically secure nonce for every signature generation. We present NonceGuard, an empirical investigation into lattice-based private key recovery attacks against secp256k1 ECDSA under partial nonce leakage. Using Kannan's $(m+2)$-dimensional Shortest Vector Problem (SVP) embedding, we convert Hidden Number Problem (HNP) instances into integer lattices reduced via the Lenstra-Lenstra-Lovász (LLL) and Block Korkine-Zolotarev (BKZ) algorithms. Through 250 systematic baseline trials, we map the empirical recovery boundary across leakage depths of 3 to 8 bits and signature counts of 10 to 50, identifying the empirical threshold where algebraic target vectors become the shortest non-zero basis elements. On 68 paired boundary instances, BKZ with block size $\beta=20$ achieved private key recovery in 51.5% of instances where LLL failed. Furthermore, we benchmark our formulation against selected published configurations from Breitner and Heninger (2019) across 100 trials (93% overall recovery) and introduce an experimental extension modeling Minerva-style noisy timing observations with a Bayesian posterior estimator (36/40 recoveries). We provide a web-based research environment that facilitates both conceptual understanding and parameter exploration. All recoveries are cryptographically confirmed by public-key verification $[d_{\text{cand}}]G == Q$.
 
 ### Research Problem & Justification
 - **Cryptographic Threat:** Cryptographic hardware tokens, side-channel timing emissions, and weak pseudorandom number generators often leak subtle side-channel signals regarding nonce bit lengths.
@@ -134,10 +134,10 @@ In this setting, no single signature reveals $d$, and subtracting two signatures
 | # | Research Objective | Implementation Module | Empirical Dataset | Frontend Display | Verification Method |
 | :-: | :--- | :--- | :--- | :--- | :--- |
 | **O1** | Formulate secp256k1 HNP as an integer lattice with Kannan embedding | `src/hnp/equations.py`<br>`src/lattice/constructor.py` | Unit tests & diagnostic outputs | Section 6: Attack Pipeline | Algebraic test: $v = C \cdot M$ holds identically |
-| **O2** | Map baseline recovery boundary across $(l, m)$ parameter grid | `experiments/phase2a/`<br>`src/attacks/baseline.py` | `experiments/results/phase2a_full.csv` (250 runs) | Section 2: Baseline Recovery | Empirical matrix; Wilson 95% CIs; $[d_{\text{cand}}]G == Q$ |
+| **O2** | Map baseline recovery boundary across $(l, m)$ parameter grid | `experiments/runners/`<br>`phase2a_full_grid.py` | `experiments/results/phase2a_full.csv` (250 runs) | Section 2: Baseline Recovery | Empirical matrix; Wilson 95% CIs; $[d_{\text{cand}}]G == Q$ |
 | **O3** | Compare polynomial LLL against block reduction (BKZ-20) | `experiments/phase2b/`<br>`pilot_runner.py` | `experiments/results/phase2b_pilot_runs.csv` (205 runs) | Section 3: LLL vs BKZ Comparison | Paired instance analysis ($N=68$ pairs); runtime trade-offs |
-| **O4** | Benchmark against published literature (Breitner & Heninger 2019) | `experiments/phase2b/`<br>`external_replication.py` | `experiments/results/phase2b_external_replication.csv` (100 runs) | Section 4: External Benchmark | Configuration-specific recovery comparison; CVP vs SVP audit |
-| **O5** | Extend model to evaluate synthetic noisy timing leakage | `experiments/noisy_leakage/`<br>`model.py`, `estimator.py`, `variable_lattice.py` | `experiments/noisy_leakage/results/noisy_leakage_runs.csv` (40 runs) | Section 7: Noisy Timing Leakage | 4 noise conditions ($\sigma \in \{0, 2.5, 5, 10\}\mu\text{s}$); prior mismatch audit |
+| **O4** | Benchmark against published literature (Breitner & Heninger 2019) | `experiments/diagnostics/`<br>`external_replication.py` | `experiments/results/phase2b_external_replication.csv` (100 runs) | Section 4: External Benchmark | Configuration-specific recovery comparison; CVP vs SVP audit |
+| **O5** | Extend model to evaluate synthetic noisy timing leakage | `experiments/noisy_leakage/`<br>`run_experiment.py` | `experiments/noisy_leakage/results/noisy_leakage_runs.csv` (40 runs) | Section 7: Noisy Timing Leakage | 4 noise conditions ($\sigma \in \{0, 2.5, 5, 10\}\mu\text{s}$); prior mismatch audit |
 | **O6** | Deliver interactive live experiment facility & pedagogical research lab | `showcase/serve.py`<br>`experiments/demo/run_custom_demo.py` | Live execution via local loopback API | Section 5: Live Demonstration | Live parameter sliders ($l, m$, seed); $[d_{\text{cand}}]G == Q$ verification |
 
 ---
@@ -448,10 +448,10 @@ $$\text{Margin}_{\text{LLL}} = \Delta_{\text{GH}} - 0.0286 \cdot D$$
 | **HNP Equations** | `src/hnp/equations.py` | Computes $\alpha_i = s^{-1} r \pmod n$ and shifted target $u_i = (t_i + B/2) \pmod n$. |
 | **Lattice Construction** | `src/lattice/constructor.py` | Assembles the $(m+2) \times (m+2)$ Kannan basis matrix $M \in \mathbb{Z}^{(m+2) \times (m+2)}$. |
 | **Baseline Reduction** | `src/attacks/baseline.py` | Executes FPLLL `M.LLL()`, extracts candidates, verifies $[d_{\text{cand}}]G == Q$. |
-| **Phase 2A Runner** | `experiments/phase2a/grid_runner.py` | Runs the $5 \times 5$ grid (250 trials), logs to `phase2a_full.csv`. |
+| **Phase 2A Runner** | `experiments/runners/phase2a_full_grid.py` | Runs the $5 \times 5$ grid (250 trials), logs to `phase2a_full.csv`. |
 | **Phase 2B Pilot** | `experiments/phase2b/pilot_runner.py` | Runs paired LLL and BKZ-20 reductions on 68 instances, logs to `phase2b_pilot_runs.csv`. |
-| **External Benchmark** | `experiments/phase2b/external_replication.py` | Runs 100 trials comparing against Breitner & Heninger (2019). |
-| **Noisy Extension** | `experiments/noisy_leakage/model.py`<br>`estimator.py`, `variable_lattice.py` | Simulates Gaussian timing jitter, Bayesian posterior estimation, variable-bound lattices. |
+| **External Benchmark** | `experiments/diagnostics/external_replication.py` | Runs 100 trials comparing against Breitner & Heninger (2019). |
+| **Noisy Extension** | `experiments/noisy_leakage/run_experiment.py`<br>`model.py`, `estimator.py`, `variable_lattice.py` | Simulates Gaussian timing jitter, Bayesian posterior estimation, variable-bound lattices. |
 | **Live Demo Runner** | `experiments/demo/run_custom_demo.py` | Parameterized runner ($l \in [3, 128], m \in [2, 100]$, seed) with strict validation. |
 | **Local Showcase Server** | `showcase/serve.py` | Python HTTP server on `127.0.0.1:8000`, safe subprocess execution, timeout gating. |
 | **Data Export Script** | `showcase/scripts/build_data.py` | Converts experimental CSVs into validated static JSON files in `showcase/public/data/`. |
@@ -460,14 +460,22 @@ $$\text{Margin}_{\text{LLL}} = \Delta_{\text{GH}} - 0.0286 \cdot D$$
 
 ## 12. Phase 2A Baseline: Experimental Design & Findings
 
-### 12.1 Experimental Protocol
+### 12.1 Experimental Protocol & Verified Success Criterion
 - **Curve:** secp256k1 ($n \approx 2^{256}$).
 - **Leakage Parameter $l$:** $\{3, 4, 5, 6, 8\}$ bits MSB.
 - **Signature Count $m$:** $\{10, 20, 30, 40, 50\}$ signatures.
 - **Grid Size:** $5 \times 5 = 25$ parameter configurations.
 - **Trials per Cell:** 10 independent trials with distinct PRNG seeds ($N = 250$ total runs).
 - **Algorithm:** Polynomial-time LLL ($\delta = 0.99$).
-- **Success Criterion:** Cryptographic public-key equality $[d_{\text{cand}}]G == Q$.
+- **Success Criterion (Strictly Enforced):**
+  - **Schema & Semantics of `phase2a_full.csv`:**
+    - `candidate_count`: Integer count of potential private key candidates extracted from basis rows satisfying $v[m+1] = \pm n$.
+    - `recovered_key_match`: Boolean verifying whether the extracted candidate equals the ground-truth secret key ($d_{\text{cand}} == d$).
+    - `recovery_verified`: Strict conjunction `succ and recovered_key_match`, where `succ` requires $[d_{\text{cand}}]G == Q$.
+    - `success`: Defined strictly as `recovery_verified`.
+  - **Zero Discrepancies:** All 250 rows in `phase2a_full.csv` satisfy `success == recovery_verified == recovered_key_match` identically (0 mismatches).
+  - **Candidate Extraction vs. Verified Recovery:** In all 228 failed trials, candidate vectors were extracted ($candidate\_count = 1$) due to the algebraic structure of the basis, but every candidate failed curve point verification ($[d_{\text{cand}}]G \neq Q$). These were strictly recorded as failures (`success = False`).
+  - **Verified Result Count:** The reported **22 / 250 (8.8%)** figure strictly counts cryptographically verified key recoveries, not candidate extractions.
 
 ### 12.2 Exact Audited Results Grid (from `phase2a_full.csv`)
 
@@ -514,28 +522,32 @@ To determine whether stronger lattice reduction can recover private keys in the 
 
 ---
 
-## 14. Phase 2B External Benchmark: Replication Analysis
+## 14. Phase 2B External Benchmark: Comparison Against Published Literature
 
 ### 14.1 Motivation & Reference Research
 NonceGuard benchmarks its Kannan formulation against published results from Breitner and Heninger (*Biased Nonce Sense*, Financial Cryptography 2019, Section 4.5, Table 1).
 
 ### 14.2 Exact Audited Results Table (`phase2b_external_replication.csv`)
 
-| Leakage ($l$) | Signatures ($m$) | NonceGuard Dim ($D$) | B&H Published Dim | NonceGuard Observed | B&H Published | Fidelity Status |
+| Leakage ($l$) | Signatures ($m$) | NonceGuard Dim ($D$) | B&H Published Dim | NonceGuard Observed | B&H Published | Alignment Status |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **128 bits** | 2 | 4 | 3 | **16 / 20 (80.0%)** | ~75% | Consistent ($+5.0\%$) |
 | **86 bits** | 3 | 5 | 4 | **17 / 20 (85.0%)** | ~95% | Consistent ($-10.0\%$) |
 | **66 bits** | 4 | 6 | 5 | **20 / 20 (100.0%)** | 100% | Exact match |
 | **14 bits** | 20 | 22 | 21 | **20 / 20 (100.0%)** | 100% | Exact match |
 | **8 bits** | 40 | 42 | 41 | **20 / 20 (100.0%)** | 100%* | Exact match |
-| **Overall Total** | — | — | — | **93 / 100 (93.0%)** | — | High validation fidelity |
+| **Overall Total** | — | — | — | **93 / 100 (93.0%)** | — | High empirical consistency |
 
 *\*Note on published rates:* The 100% figure for $l=8, m=40$ reflects Breitner & Heninger's reported 40-signature empirical test.
 
-### 14.3 Formulation Difference: Kannan SVP ($D=m+2$) vs CVP ($D=m+1$)
-- **Breitner & Heninger:** Eliminates the private key scalar $d$ by pairing adjacent equations, constructing an $(m+1) \times (m+1)$ Closest Vector Problem (CVP) lattice solved with Babai's Nearest Plane.
-- **NonceGuard:** Implements Kannan's $(m+2) \times (m+2)$ Shortest Vector Problem (SVP) embedding, retaining $d$ as an explicit basis coordinate in row $m$.
-- **Conclusion:** This benchmark demonstrates **comparative validation of the information boundary** across distinct lattice formulations, rather than an identical software reproduction.
+### 14.3 Methodological Distinctions: Formulations & Experimental Procedures
+To preserve strict academic accuracy, this comparison must be distinguished from an identical software reproduction:
+1. **Lattice Formulation Difference (SVP $D=m+2$ vs CVP $D=m+1$):**
+   - **Breitner & Heninger (2019):** Eliminates the private key scalar $d$ by pairing adjacent equations, constructing an $(m+1) \times (m+1)$ Closest Vector Problem (CVP) lattice solved with Babai's Nearest Plane.
+   - **NonceGuard:** Implements Kannan's $(m+2) \times (m+2)$ Shortest Vector Problem (SVP) embedding, retaining $d$ as an explicit basis coordinate in row $m$ and reducing via LLL / BKZ.
+2. **Experimental Procedures Difference:**
+   - Independent PRNG seeds, distinct programming language stacks (Python / SageMath / FPLLL vs. original C++ tooling), and sample allocations.
+3. **Scientific Conclusion:** This evaluation represents a **comparison against selected published benchmark configurations**, confirming that both formulations observe the same underlying information-theoretic recovery thresholds on secp256k1.
 
 ---
 
@@ -634,12 +646,15 @@ The frontend features a persistent mode switcher (stored in `localStorage`):
 | :--- | :---: | :---: | :--- | :--- |
 | **Phase 2A Baseline** | 250 trials across 25 cells | 22 / 250 (8.8%) | Sharp phase transition: 0% recovery for $l \le 5$ bits; 100% recovery for $l=8, m \ge 40$. | *"We observed an empirical cliff: 8 bits of leakage allows 100% recovery with 40 signatures, while 5 bits remains completely unrecoverable under LLL."* |
 | **Phase 2B Pilot** | 68 complete paired runs | BKZ-20: 49/68 (72.1%)<br>LLL: 14/68 (20.6%) | BKZ-20 achieved a 51.5% margin advantage (35 instances) over LLL in the boundary zone. | *"On 68 boundary instances, BKZ-20 recovered the key in over half the cases where polynomial LLL failed, demonstrating the power of block reduction."* |
-| **External Benchmark** | 100 trials across 5 configurations | 93 / 100 (93.0%) | Validated Breitner & Heninger thresholds using an SVP Kannan formulation rather than CVP. | *"Our SVP Kannan formulation achieved 93% overall alignment with Breitner and Heninger's published CVP recovery rates."* |
+| **External Benchmark Comparison** | 100 trials across 5 configurations | 93 / 100 (93.0%) | Evaluated against selected Breitner & Heninger benchmark configurations using an SVP Kannan formulation ($D=m+2$) rather than published CVP ($D=m+1$). | *"Our SVP Kannan formulation observed 93% overall alignment with Breitner and Heninger's published CVP recovery rates across five benchmark configurations."* |
 | **Noisy Extension** | 40 trials across 4 noise ratios | 36 / 40 (90.0%) | Minerva-inspired Bayesian weighting maintained 100% recovery up to $\sigma = 5.0\mu\text{s}$ ($\rho_{\text{noise}}=0.50$). | *"Under synthetic Gaussian jitter, our Bayesian estimator maintained verified key recovery up to noise ratios of 0.50, degrading to 60% at ratio 1.0."* |
 
 ---
 
 ## 19. Methodological Limitations & Threats to Validity
+
+> [!IMPORTANT]
+> **Scientific Boundary Disclosure:** Documenting and disclosing the following limitations in the project report clarifies the empirical boundaries of our research, but does **not** resolve the underlying scientific limitations. They remain open research frontiers.
 
 1. **Synthetic Data Generation:** All signatures, keys, and timing delays are generated using Python/SageMath PRNGs. No physical hardware electromagnetic or power traces were analyzed.
 2. **Conditional Candidate-Pool Design:** In the noisy-leakage extension, candidate pools of $N_{\text{pool}} = m + 10$ ($50\text{--}54$ signatures) were pre-filtered with short nonces, rather than collecting $\approx 25{,}000$ raw unconstrained signatures as in physical Minerva attacks.
@@ -665,7 +680,7 @@ The frontend features a persistent mode switcher (stored in `localStorage`):
 - Complete, reproducible Python/SageMath implementation of secp256k1 HNP Kannan embedding ($D = m + 2$).
 - Empirical mapping of the 250-trial Phase 2A recovery grid across $l \in [3, 8]$ and $m \in [10, 50]$.
 - Paired comparison of LLL vs BKZ-20 across 68 boundary instances, quantifying the 51.5% recovery delta.
-- Comparative validation of Breitner & Heninger benchmarks (100 trials, 93 recoveries) demonstrating cross-formulation validity.
+- Comparison against selected published benchmark configurations from Breitner & Heninger (100 trials, 93 recoveries), evaluating cross-formulation behavior (SVP vs CVP).
 - Experimental extension testing Bayesian order-statistic bound estimation under 4 synthetic Gaussian jitter regimes.
 - Interactive research laboratory with persistent Guided/Technical modes and live custom experiment generation.
 - Strict cryptographic verification ($[d_{\text{cand}}]G == Q$) and secret key quarantine.
@@ -676,7 +691,7 @@ The frontend features a persistent mode switcher (stored in `localStorage`):
 - Higher-order block reduction ($\beta \ge 40$) and lattice sieving (Gao et al., 2024).
 
 ### Safe Novelty Statement
-> "NonceGuard provides a verified empirical mapping of the lattice recovery boundary for secp256k1 ECDSA under partial nonce leakage. Its primary contributions are a controlled baseline evaluation across 250 trials, an empirical demonstration of a 51.5% recovery advantage for BKZ-20 over LLL on 68 paired boundary instances, an independent comparative validation of Breitner & Heninger's benchmark rates using an SVP Kannan embedding, and an interactive research tool that bridges theoretical lattice cryptanalysis with accessible visual demonstration."
+> "NonceGuard provides a verified empirical mapping of the lattice recovery boundary for secp256k1 ECDSA under partial nonce leakage. Its primary contributions are a controlled baseline evaluation across 250 trials, an empirical demonstration of a 51.5% recovery advantage for BKZ-20 over LLL on 68 paired boundary instances, a comparison against selected published benchmark configurations from Breitner & Heninger using an SVP Kannan embedding, and an interactive research tool that bridges theoretical lattice cryptanalysis with accessible visual demonstration."
 
 ### Claims the Student Must NEVER Make:
 - ❌ *"We invented a new cryptographic attack on ECDSA."* (We implemented established HNP lattice attacks).
@@ -738,7 +753,7 @@ python3 showcase/serve.py --port 8080
 >
 > In NonceGuard, we investigate this vulnerability through three empirical phases. First, we convert signature equations into the Hidden Number Problem and construct an $(m+2)$-dimensional integer lattice using Kannan's embedding technique. In Phase 2A, across 250 baseline trials, we map the recovery boundary, discovering an empirical transition cliff: 8 bits of leakage allows 100% recovery with 40 signatures, while 5 bits or fewer is completely unrecoverable under LLL.
 >
-> In Phase 2B, we evaluate Block Korkine-Zolotarev (BKZ) reduction with block size 20 on 68 boundary instances where LLL fails. We found that BKZ-20 achieved a 51.5% recovery advantage over LLL, recovering the key in 35 instances that polynomial reduction could not solve. We also validated our attack against published benchmarks from Breitner and Heninger (2019) across 100 trials, achieving 93% recovery fidelity, and evaluated synthetic timing jitter in our noisy-leakage extension.
+> In Phase 2B, we evaluate Block Korkine-Zolotarev (BKZ) reduction with block size 20 on 68 boundary instances where LLL fails. We found that BKZ-20 achieved a 51.5% recovery advantage over LLL, recovering the key in 35 instances that polynomial reduction could not solve. We also compared our attack against selected published benchmark configurations from Breitner and Heninger (2019) across 100 trials, achieving 93% recovery fidelity, and evaluated synthetic timing jitter in our noisy-leakage extension.
 >
 > All recoveries are cryptographically confirmed by public-key equality $[d_{\text{cand}}]G == Q$, and our live research platform allows real-time execution of custom lattice experiments."
 

@@ -218,9 +218,9 @@
 
 ### Q26 [Basic]: What was the Phase 2A baseline experimental setup?
 - **Short Answer:** A $5 \times 5$ parameter grid testing $l \in \{3, 4, 5, 6, 8\}$ bits against $m \in \{10, 20, 30, 40, 50\}$ signatures, with 10 trials per cell ($N = 250$ total trials) using LLL reduction.
-- **Detailed Answer:** Each trial generated a fresh secp256k1 key pair and $m$ synthetic signatures with $l$ MSBs zeroed. LLL reduced the lattice, candidates were extracted, and success required $[d_{\text{cand}}]G == Q$. Out of 250 trials, exactly 22 recoveries occurred.
-- **Reference:** `experiments/results/phase2a_full.csv`.
-- **Caveat:** 10 trials per cell provides pilot-level resolution; cell confidence intervals are characterized by Wilson 95% scores.
+- **Detailed Answer:** Each trial generated a fresh secp256k1 key pair and $m$ synthetic signatures with $l$ MSBs zeroed. LLL reduced the lattice, candidates were extracted, and success required cryptographic public-key equality $[d_{\text{cand}}]G == Q$ and confirmation with ground truth ($d_{\text{cand}} == d$). Out of 250 trials, exactly 22 verified recoveries occurred. In all 228 failed trials, candidates were extracted ($candidate\_count=1$) due to basis matrix structure, but failed curve verification.
+- **Reference:** `experiments/results/phase2a_full.csv`, `experiments/runners/phase2a_full_grid.py`.
+- **Caveat:** Success strictly measures verified key recovery, not candidate extraction.
 
 ### Q27 [Intermediate]: Why are Wilson score intervals used instead of standard normal confidence intervals?
 - **Short Answer:** Standard Wald intervals ($\hat{p} \pm 1.96 \sqrt{\hat{p}(1-\hat{p})/n}$) collapse to zero width when the success rate is 0% or 100%. Wilson intervals provide statistically valid non-zero bounds for extreme proportions.
@@ -239,27 +239,28 @@
 ## Category 10: Published Research & Novelty
 
 ### Q29 [Intermediate]: How does NonceGuard's external benchmark compare to Breitner & Heninger (2019)?
-- **Short Answer:** Across 100 trials evaluating 5 published configurations, NonceGuard achieved 93% aggregate recovery fidelity, confirming published recovery thresholds using an SVP Kannan formulation.
+- **Short Answer:** Across 100 trials evaluating 5 published benchmark configurations, NonceGuard observed 93 verified key recoveries (93% overall alignment), evaluating cross-formulation behavior between our $(m+2)$-dimensional SVP formulation and their $(m+1)$-dimensional CVP formulation.
 - **Detailed Answer:** 
-  - $l=128, m=2$: NonceGuard 80% (16/20) vs ~75% published.
-  - $l=86, m=3$: NonceGuard 85% (17/20) vs ~95% published.
-  - $l=66, m=4$: NonceGuard 100% (20/20) vs 100% published.
-  - $l=14, m=20$: NonceGuard 100% (20/20) vs 100% published.
-  - $l=8, m=40$: NonceGuard 100% (20/20) vs 100%* published.
+  - $l=128, m=2$: NonceGuard observed 80% (16/20) vs ~75% published.
+  - $l=86, m=3$: NonceGuard observed 85% (17/20) vs ~95% published.
+  - $l=66, m=4$: NonceGuard observed 100% (20/20) vs 100% published.
+  - $l=14, m=20$: NonceGuard observed 100% (20/20) vs 100% published.
+  - $l=8, m=40$: NonceGuard observed 100% (20/20) vs 100%* published.
+  - *Methodological Differences:* Breitner & Heninger eliminate the private key $d$ between signature pairs to construct an $(m+1) \times (m+1)$ CVP lattice solved via Babai's Nearest Plane. NonceGuard embeds $d$ directly into an $(m+2) \times (m+2)$ SVP Kannan lattice reduced via LLL. Experimental procedures also differ in PRNG seeds and software environments.
 - **Reference:** `experiments/results/phase2b_external_replication.csv`.
-- **Caveat:** It is a comparative benchmark validating information thresholds across formulations, not an identical software reproduction.
+- **Caveat:** This is a comparison against selected published benchmark configurations across differing formulations and procedures, not an identical software reproduction.
 
 ### Q30 [Basic]: Did you invent a new attack on ECDSA?
 - **Short Answer:** No. We implemented established Hidden Number Problem lattice attacks based on foundations by Boneh & Venkatesan (1996), Kannan (1987), and Breitner & Heninger (2019).
-- **Detailed Answer:** Our contribution is empirical and pedagogical: implementing the pipeline on secp256k1, mapping the recovery boundary across 250 baseline trials, measuring the BKZ-20 advantage on 68 paired instances, validating external benchmarks, and building an interactive research laboratory.
+- **Detailed Answer:** Our contribution is an empirical implementation and evaluation framework: implementing the complete pipeline on secp256k1, mapping the recovery boundary across 250 baseline trials, measuring the BKZ-20 advantage on 68 paired instances, comparing against selected published benchmark configurations, and building an interactive research laboratory.
 - **Reference:** `docs/PROJECT_MASTER_NOTES.md` §20.
-- **Caveat:** Never claim novelty for the underlying lattice algorithms.
+- **Caveat:** Never claim novelty for the underlying lattice algorithms or attack formulations.
 
 ### Q31 [Intermediate]: What is the exact research contribution of this project?
-- **Short Answer:** An empirical characterization of the secp256k1 lattice recovery boundary, quantification of the BKZ-20 advantage in the boundary zone, cross-formulation validation of published benchmarks, and a dual-mode interactive research tool.
+- **Short Answer:** An empirical implementation and evaluation framework characterizing the secp256k1 lattice recovery boundary, quantification of the BKZ-20 advantage in the boundary zone, comparison against selected published benchmark configurations, and a dual-mode interactive research tool.
 - **Detailed Answer:** NonceGuard bridges the gap between theoretical lattice cryptanalysis and empirical demonstration, providing verified CSV records, reproducible SageMath scripts, and a web environment that allows researchers to explore parameter trade-offs interactively.
 - **Reference:** `docs/PROJECT_MASTER_NOTES.md` §20.
-- **Caveat:** All findings are bounded by the synthetic experimental setup.
+- **Caveat:** All findings are bounded by the synthetic experimental setup and pilot scale.
 
 ---
 

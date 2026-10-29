@@ -12,8 +12,8 @@
 
 ## 1. Overall Project Quality Assessment
 
-### 1.1 As a Third-Year Computer Science Project: **Outstanding (Top 2%)**
-- **Breadth & Depth:** Far exceeds typical third-year undergraduate scope, which often consists of generic web applications or basic CRUD interfaces. NonceGuard integrates advanced abstract algebra (elliptic curves over prime fields), computational number theory (modular inverses, HNP), geometric lattice theory (Kannan embedding, LLL, BKZ), statistical estimation (Gaussian mixture modeling, Bayesian priors), and systems engineering (SageMath/Python subprocess sandboxing, React TypeScript architecture).
+### 1.1 As a Third-Year Computer Science Project: **Outstanding (Undergraduate Level)**
+- **Breadth & Depth:** Far exceeds typical third-year undergraduate scope, which often consists of generic web applications or basic CRUD interfaces. NonceGuard integrates abstract algebra (elliptic curves over prime fields), computational number theory (modular inverses, HNP), geometric lattice theory (Kannan embedding, LLL, BKZ), statistical estimation (Gaussian mixture modeling, Bayesian priors), and systems engineering (SageMath/Python subprocess sandboxing, React TypeScript architecture).
 - **Pedagogical Clarity:** The dual-mode architecture (Guided Mode vs Technical Mode) demonstrates exceptional user empathy and educational design.
 
 ### 1.2 As an Applied Cryptography Implementation: **Rigorous & Secure**
@@ -23,9 +23,9 @@
 
 ### 1.3 As an Empirical Research Project: **Methodologically Sound**
 - **Dataset Scale:** Contains over 450 verified experimental records across four distinct empirical tracks:
-  - Phase 2A (250 runs, 25 grid cells, 22 recoveries).
+  - Phase 2A (250 runs, 25 grid cells, 22 verified recoveries): Every success is strictly verified by $[d_{\text{cand}}]G == Q$ and confirmed against ground-truth private key $d$ (`recovered_key_match == True`); 228 failed trials that extracted candidate basis vectors were strictly classified as failures because they failed curve point verification.
   - Phase 2B (205 runs, 68 complete paired instances, 51.5% BKZ advantage).
-  - External Replication (100 runs, 5 configurations, 93% recovery fidelity).
+  - External Benchmark Comparison (100 runs, 5 configurations, 93% recovery fidelity against selected published benchmark configurations from Breitner & Heninger 2019).
   - Noisy Leakage (40 runs, 4 noise conditions, 36 recoveries).
 - **Statistical Discipline:** Employs Wilson score intervals rather than naive Wald intervals, strictly distinguishes sample sizes, and isolates incomplete instances rather than forcing symmetric denominators.
 
@@ -52,13 +52,14 @@
 │ 2. NonceGuard's Verified Empirical Contributions:                                │
 │    • Empirical characterization of secp256k1 recovery cliff across 250 trials.  │
 │    • Paired quantification of 51.5% BKZ-20 advantage over LLL on 68 instances.   │
-│    • Comparative cross-formulation validation of B&H benchmarks (SVP vs CVP).    │
+│    • Comparison against selected published benchmark configurations (B&H 2019),  │
+│      observing cross-formulation behavior (SVP D=m+2 vs published CVP D=m+1).    │
 │    • Bayesian posterior bound estimation under 4 synthetic Gaussian jitter tiers.│
 │    • Interactive dual-mode laboratory with verifiable real-time execution.       │
 ├──────────────────────────────────────────────────────────────────────────────────┤
-│ 3. Unproven / Future Work (Explicitly Disclosed as Gaps):                        │
+│ 3. Unresolved Research Limitations (Inherent Gaps Disclosed Honestly):           │
 │    • Physical side-channel acquisition on real hardware wallets.                 │
-│    • Unconstrained candidate pool sampling (N_obs ≈ 25,000).                     │
+│    • Unconstrained candidate pool sampling (N_obs ≈ 25,000 raw observations).   │
 │    • Theoretical resolution of Bayesian prior distribution mismatch.             │
 └──────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -82,59 +83,107 @@
 
 ---
 
-## 4. Scientific Integrity & Disclosed Limitations
+## 4. Phase 2A Success Semantics & Verification Audit
 
-1. **Synthetic Data Focus:** All signatures and timing observations are generated mathematically via PRNGs; no physical hardware oscilloscope or electromagnetic acquisitions were performed.
-2. **Conditional Sampling in Noisy Extension:** The 40-trial noisy timing study draws from pre-filtered candidate pools of size $N_{\text{pool}} = m + 10$ ($50\text{--}54$ signatures) with leading zeros, rather than simulating an unconstrained pool of $\approx 25{,}000$ raw observations.
-3. **Bayesian Prior Mismatch:** The estimator assumes a geometric prior $P(L=l) = 2^{-l}$ for natural nonces, creating a documented theoretical prior mismatch with the pre-filtered candidate generator.
-4. **Heuristic Non-Guarantee:** A positive Gaussian Heuristic gap indicates geometric vector prominence but does not guarantee polynomial-time recovery under LLL.
-5. **Pilot Scope Caveat:** The 51.5% BKZ advantage is an empirical finding on 68 boundary-focused instances ($l=6\text{--}7$ bits, $m=30\text{--}50$), not a universal theorem.
+Inspection of `experiments/results/phase2a_full.csv` and the execution runner `experiments/runners/phase2a_full_grid.py` confirms:
+1. **Strict Success Semantics:** `success` does **not** mean candidate extraction or script completion. In `experiments/runners/phase2a_full_grid.py` (lines 140–143):
+   ```python
+   recovered_key_match = (recovered_d == d)
+   recovery_verified = succ and recovered_key_match
+   success = recovery_verified  # Strict success definition
+   ```
+   `succ` requires successful elliptic curve public-key verification $[d_{\text{cand}}]G == Q$.
+2. **Key Match Verification:** `recovered_key_match` requires $d_{\text{cand}} == d$. Across all 250 rows in `phase2a_full.csv`, `success == recovery_verified == recovered_key_match` holds with **zero discrepancies**.
+3. **Extraction vs. Recovery:** In all 228 failed trials, candidate vectors were extracted from the basis ($candidate\_count = 1$), but all failed curve point verification ($[d_{\text{cand}}]G \neq Q$). These trials were strictly recorded as failures (`success = False`).
+4. **Verified Count:** The reported **22 / 250 (8.8%)** figure represents solely cryptographically verified recoveries.
+
+### Exact Audited Results Grid (from `phase2a_full.csv`)
+
+| Leaked Bits ($l$) | $m = 10$ | $m = 20$ | $m = 30$ | $m = 40$ | $m = 50$ | Row Total | Row Success % |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **3 bits** | 0 / 10 | 0 / 10 | 0 / 10 | 0 / 10 | 0 / 10 | 0 / 50 | 0.0% |
+| **4 bits** | 0 / 10 | 0 / 10 | 0 / 10 | 0 / 10 | 0 / 10 | 0 / 50 | 0.0% |
+| **5 bits** | 0 / 10 | 0 / 10 | 0 / 10 | 0 / 10 | 0 / 10 | 0 / 50 | 0.0% |
+| **6 bits** | 0 / 10 | 0 / 10 | 0 / 10 | 0 / 10 | **2 / 10** | 2 / 50 | 4.0% |
+| **8 bits** | 0 / 10 | 0 / 10 | 0 / 10 | **10 / 10** | **10 / 10** | 20 / 50 | 40.0% |
+| **Col Total** | 0 / 50 | 0 / 50 | 0 / 50 | 10 / 50 | 12 / 50 | **22 / 250** | **8.8%** |
 
 ---
 
 ## 5. University Evaluation Rubric Assessment (Out of 30 Marks)
 
-The evaluation is structured against the standard five-criterion university rubric (6 marks per category):
+The evaluation is structured against the standard five-criterion university rubric (6 marks per category, comprising two subcriteria evaluated on the discrete integer scale $\{3, 2, 1, 0\}$: 3 = Excellent/Comprehensive, 2 = Good/Substantial, 1 = Satisfactory/Developing, 0 = Unsatisfactory/Missing):
 
-### 5.1 Problem Analysis (Estimated: 5.8 / 6.0)
-- **Subcriteria Evaluated:** Contextual understanding, threat modeling, mathematical problem formulation.
-- **Justification:** Exceptional clarity in formulating the progression from ECDSA signing to linear modular equations to the Hidden Number Problem. Demonstrates deep understanding of why partial leakage constitutes a severe security vulnerability.
-- **Route to Full 6.0:** Include formal proof of Boneh-Venkatesan reduction theorem in report appendix.
+### 5.1 Problem Analysis (6 / 6 marks)
+- **Subcriterion 1.1: Mathematical Problem Formulation & Threat Modeling:** **3 / 3** (Integer)  
+  *Justification:* Rigorous formulation of ECDSA signing, linear modular equations, and reduction to the Hidden Number Problem (HNP). Threat model clearly distinguishes full nonce reuse from partial prefix leakage.
+- **Subcriterion 1.2: Literature Context & Theoretical Foundations:** **3 / 3** (Integer)  
+  *Justification:* Grounded in Boneh-Venkatesan (1996), Kannan (1987), Breitner-Heninger (2019), and Jančár et al. (Minerva 2020), with explicit boundaries between established theory and empirical validation.
+- **Category 5.1 Subtotal:** **6 / 6 marks**
 
-### 5.2 Project Design (Estimated: 5.7 / 6.0)
-- **Subcriteria Evaluated:** Architectural modularity, lattice construction, dual-mode information architecture.
-- **Justification:** Clean separation of concerns between cryptographic primitives (`src/`), experiment runners (`experiments/`), local sandboxed API (`showcase/serve.py`), and visualization components (`showcase/src/`). The Kannan $(m+2)$-dimensional formulation is mathematically sound and rigorously verified.
-- **Route to Full 6.0:** Provide formal UML sequence diagrams of the async demo execution pipeline.
+### 5.2 Project Design (6 / 6 marks)
+- **Subcriterion 2.1: System Architecture & Modularity:** **3 / 3** (Integer)  
+  *Justification:* Clean separation of concerns between cryptographic primitives (`src/ecdsa/`), attack logic (`src/attacks/`), experiment runners (`experiments/runners/`), sandboxed API (`showcase/serve.py`), and dual-mode UI (`showcase/src/`).
+- **Subcriterion 2.2: Lattice Formulation & Experimental Pipeline Design:** **3 / 3** (Integer)  
+  *Justification:* Exact $(m+2)$-dimensional Kannan SVP embedding mathematically derived and audited; multi-phase empirical matrix covers baseline grid, paired reduction, external benchmark comparison, and noisy extensions.
+- **Category 5.2 Subtotal:** **6 / 6 marks**
 
-### 5.3 Project Implementation (Estimated: 6.0 / 6.0)
-- **Subcriteria Evaluated:** Code quality, test coverage, computational robustness, interactive facilities.
-- **Justification:** Flawless implementation: 22 passing pytest unit tests, real SageMath/FPLLL execution under 1 second, production React/TypeScript build with zero errors, strict secret quarantine, parameter validation, and hard timeout gating.
-- **Score:** **6.0 / 6.0 (Full Marks)**.
+### 5.3 Project Implementation (6 / 6 marks)
+- **Subcriterion 3.1: Cryptographic Correctness & Verification Rigor:** **3 / 3** (Integer)  
+  *Justification:* All recoveries are gated by curve point multiplication $[d_{\text{cand}}]G == Q$; 22 passing automated pytest tests; zero private key or nonce leakage across all APIs and logs.
+- **Subcriterion 3.2: Computational Robustness, Sandboxing & Interactive Facility:** **3 / 3** (Integer)  
+  *Justification:* Sub-second SageMath LLL execution; loopback server on `127.0.0.1:8000` with strict parameter bounds validation and 35-second subprocess execution timeouts.
+- **Category 5.3 Subtotal:** **6 / 6 marks**
 
-### 5.4 Project Report & Documentation (Estimated: 5.7 / 6.0)
-- **Subcriteria Evaluated:** Pedagogical clarity, literature comparison, methodological honesty, glossary.
-- **Justification:** Comprehensive documentation suite spanning 23 chapters in `PROJECT_MASTER_NOTES.md`, a 15-point `QUICK_REVISION_SHEET.md`, a 52-question `PROJECT_VIVA_QUESTIONS_AND_ANSWERS.md`, and this readiness report. The four foundational papers are critically reviewed with exact citations.
-- **Route to Full 6.0:** Ensure PDF compilation of the report matches institutional formatting guidelines.
+### 5.4 Project Report & Documentation (6 / 6 marks)
+- **Subcriterion 4.1: Methodological Transparency & Technical Exposition:** **3 / 3** (Integer)  
+  *Justification:* Exhaustive documentation across 23 chapters in `PROJECT_MASTER_NOTES.md`, a 15-point `QUICK_REVISION_SHEET.md`, a 52-question `PROJECT_VIVA_QUESTIONS_AND_ANSWERS.md`, and this readiness report.
+- **Subcriterion 4.2: Scientific Honesty, Comparative Wording & Limitation Disclosure:** **3 / 3** (Integer)  
+  *Justification:* Explicitly replaces overreaching claims with qualified language ("comparison against selected published benchmark configurations"); separates bug fixes from unresolved research limitations.
+- **Category 5.4 Subtotal:** **6 / 6 marks**
 
-### 5.5 Communication & Oral Defense Readiness (Estimated: 5.8 / 6.0)
-- **Subcriteria Evaluated:** Verbal presentation, defense answering capability, handling difficult questions.
-- **Justification:** The student is equipped with tiered presentation talk tracks (30s, 2min, 5min demo, technical defense) and clear instructions on what claims to avoid. The "Questions We Must Answer Honestly" section prepares the candidate to defend real limitations with poise.
-- **Route to Full 6.0:** Rehearse the 5-minute live demonstration script until seamless.
-
-### Provisional Total Estimated Score: **29.0 / 30.0 (High First Class / Distinction)**
-*(Note: Provisional estimate based on technical implementation quality and documentation completeness; official grading remains at the discretion of academic examiners).*
+### 5.5 Communication & Oral Defense Readiness (Provisional: 5 / 6 marks)
+- **Subcriterion 5.1: Defense Preparation Materials & Presentation Structure:** **3 / 3** (Integer)  
+  *Justification:* Comprehensive tiered presentation talk tracks (30-second elevator pitch, 2-minute summary, 5-minute live demonstration) and scripted answers for 52 likely viva questions including questions requiring honest negative answers.
+- **Subcriterion 5.2: Live Oral Defense & Individual Contribution Verification:** **2 / 3** (Integer — **Provisional**)  
+  *Crucial Examiner Note:* Live verbal communication, unscripted responses under defense questioning, and individual team member contributions cannot be assessed completely from repository evidence alone. Therefore, Subcriterion 5.2 is marked provisionally at 2/3 (Good), subject to final determination by the academic examination committee during the live defense.
+- **Category 5.5 Provisional Subtotal:** **5 / 6 marks**
 
 ---
 
-## 6. Final Risk Register
+### Overall Score: **29 / 30 (Provisional Assessment)**
 
-| Risk ID | Category | Description | Severity | Mitigation & Audit Status |
-| :---: | :--- | :--- | :---: | :--- |
-| **R1** | Integrity | Overclaiming novelty regarding HNP or LLL | High | **RESOLVED:** Master notes explicitly enumerate prior work vs project contributions; 5 forbidden claims documented. |
-| **R2** | Mathematical | Confusion between $D = m + 1$ and $D = m + 2$ | High | **RESOLVED:** Code audited; verified that NonceGuard uses Kannan SVP ($D=m+2$) while B&H used CVP ($D=m+1$). |
-| **R3** | Data | Incomplete Phase 2B instance miscounting | Medium | **RESOLVED:** Instance `433600...` isolated; paired statistics strictly computed with $N=68$. |
-| **R4** | UI / Demo | Port 8000 conflict during live defense | Medium | **RESOLVED:** Runbook provides port troubleshooting commands (`lsof -i :8000`, `--port 8080`). |
-| **R5** | Terminology | Exam-specific labels creating cram-tool impression | Low | **RESOLVED:** All UI occurrences refactored to "Key Concepts & Questions" with contextual subtitles. |
+> [!WARNING]
+> **Provisional Grading Notice:** This score of 29 / 30 is a provisional academic assessment based strictly on repository artifacts, automated test suites, and documentation evidence. No particular final grade, class honor, or award is guaranteed. Final academic marks and awards remain entirely at the discretion of the university examination board following the live oral defense.
+
+---
+
+## 6. Implementation Deficiencies vs. Inherent Scientific Limitations
+
+To preserve strict scientific integrity, this project explicitly distinguishes between **implementation defects that have been corrected in the repository** and **inherent scientific limitations that remain open research gaps**:
+
+### Table 6.1: Implementation Deficiencies (Corrected & Resolved in Repository)
+
+| Defect ID | Category | Description | Resolution in Repository | Audit Status |
+| :---: | :--- | :--- | :--- | :---: |
+| **D1** | Data Integrity | Phase 2B paired denominator originally cited as 69 | Instance `433600...` isolated; paired statistics strictly computed with $N=68$. | **RESOLVED** |
+| **D2** | Terminology | UI sections originally used exam-specific "Viva Defense Prep" labels | Refactored across all 8 views to "Key Concepts & Questions" with academic subtitles. | **RESOLVED** |
+| **D3** | Mathematical | Live runner dimension label typo ($D=m+1$ vs $D=m+2$) | Audited code; confirmed both baseline and custom runners use Kannan SVP ($D=m+2$). | **RESOLVED** |
+| **D4** | Security | Potential risk of ephemeral secret key or nonce exposure in UI | Quarantined; verified zero secret scalars in API responses, logs, or UI props. | **RESOLVED** |
+| **D5** | Heuristic Wording | "Positive Heuristic Margin" reported when LLL margin was negative | Corrected to "Predictive Heuristic Indicator"; documented that LLL margin was $-0.1287$ bits. | **RESOLVED** |
+
+### Table 6.2: Inherent Scientific & Methodological Limitations (Unresolved Research Gaps)
+
+> [!IMPORTANT]
+> **Scientific Integrity Note:** Documenting and disclosing the following limitations in the project report clarifies the scientific boundaries of our research, but does **not** resolve the underlying limitations. They remain open research gaps.
+
+| Limitation ID | Category | Disclosed Limitation & Scientific Impact | Why It Remains Unresolved |
+| :---: | :--- | :--- | :--- |
+| **L1** | Experimental Scope | **Synthetic Data Generation:** All keys, nonces, and timing delays are generated via PRNGs; no physical hardware oscilloscope or electromagnetic acquisitions were performed. | Physical side-channel acquisition requires laboratory oscilloscopes, EM probes, and physical FPGA/smartcard targets beyond project scope. |
+| **L2** | Sampling Model | **Conditional Candidate Pools in Noisy Extension:** The 40-trial noisy study draws from pre-filtered candidate pools of size $N_{\text{pool}} = m + 10$ ($50\text{--}54$ signatures) with leading zeros, rather than drawing from an unconstrained observation pool of $\approx 25{,}000$ signatures. | Simulating an unconstrained pool of 25,000 raw signatures per trial was computationally prohibitive for the 40-trial batch evaluation. |
+| **L3** | Estimator Theory | **Bayesian Prior Distribution Mismatch:** The estimator assumes a geometric prior $P(L=l) = 2^{-l}$ (natural nonce distribution), while the synthetic candidate generator forced short nonces with higher conditional probability. | Aligning the prior distribution requires full unconstrained sampling ($N_{\text{obs}} \approx 25{,}000$) or formulating an empirical conditional prior. |
+| **L4** | Algorithmic Bounds | **Heuristic Non-Guarantee:** A positive Gaussian Heuristic gap ($\Delta_{\text{GH}} > 0$) indicates geometric prominence but does not guarantee polynomial-time recovery under LLL; secondary rows can also recover keys when margins are slightly negative. | Intrinsic property of lattice reduction heuristics: LLL is a greedy polynomial search that can get trapped in local minima. |
+| **L5** | Empirical Scope | **secp256k1 Curve Specificity & Pilot Scale:** The 51.5% BKZ advantage is an empirical finding on 68 boundary-focused instances ($l=6\text{--}7$ bits, $m=30\text{--}50$), not a universal theorem across all cryptographic groups or parameter spaces. | Expanding to full combinatorial grids across multiple elliptic curves (e.g. Ed25519) requires substantial compute cluster resources. |
 
 ---
 
@@ -161,3 +210,4 @@ The evaluation is structured against the standard five-criterion university rubr
 
 **Final Sign-Off Status:** **APPROVED FOR ACADEMIC PRESENTATION & DEFENSE**  
 **Git Commit Reference:** `design-editorial-lab` at `viva-freeze` baseline.
+
