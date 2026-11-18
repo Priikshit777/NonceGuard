@@ -94,15 +94,25 @@ Because every instance was evaluated side-by-side on identical synthetic signatu
 | **(6, 47)** | 10 | 0 | 1 | **0** | 9 |
 | **(5, 82)** | 10 | 0 | 10 | **0** | 0 |
 | **(5, 67)** | 10 | 0 | 3 | **0** | 7 |
-| **(4, 90)** | 4 | 0 | 0 | **0** | 4 |
-| **Total** | **69** | **14** | **35** | **0** | **20** |
+| **(4, 90)** | 3 | 0 | 0 | **0** | 3 |
+| **Total (Paired)** | **68** | **14** | **35** | **0** | **19** |
 
-### Key Insight:
-Out of 69 paired instances across 8 parameter cells:
-- In **35 instances (50.7%)**, BKZ-20 succeeded where LLL failed.
-- In **0 instances (0.0%)**, LLL succeeded where BKZ-20 failed.
-- In **14 instances (20.3%)**, both succeeded.
-- In **20 instances (29.0%)**, neither succeeded (all in sub-margin or high-dimension cells).
+*(Note: 69 raw instances were logged in `phase2b_pilot_runs.csv`. Exactly 68 instances have complete evaluations for both LLL and BKZ-20. One instance at $l=4, m=90$ had an LLL-only run without a corresponding BKZ-20 run and is excluded from the strictly paired denominator).*
+
+### Key Insight & Exact McNemar Paired Test:
+Out of 68 strictly paired instances across 8 parameter cells:
+- **BKZ-20 Only:** **35 instances (51.5%)** succeeded under BKZ-20 where LLL failed ($b = 35$).
+- **LLL Only:** **0 instances (0.0%)** succeeded under LLL where BKZ-20 failed ($c = 0$).
+- **Both:** **14 instances (20.6%)** succeeded under both algorithms.
+- **Neither:** **19 instances (27.9%)** failed under both algorithms.
+
+**Statistical Significance (Exact McNemar Test):**
+Under the null hypothesis of marginal homogeneity ($H_0$: LLL and BKZ-20 have equal recovery probability on discordant instances, $p = 0.5$):
+* Total discordant pairs: $n = b + c = 35 + 0 = 35$.
+* Test statistic: $B \sim \text{Binomial}(35, 0.5)$.
+* Exact two-sided $p$-value:
+  $$p = 2 \times P(B = 35) = 2 \times (0.5)^{35} = 5.820766 \times 10^{-11} \approx 5.82 \times 10^{-11}$$
+This confirms that the observed $+51.5\%$ empirical advantage of BKZ-20 over LLL on these boundary instances is statistically significant ($p < 10^{-10}$), rejecting the hypothesis of equal algorithmic performance.
 
 ---
 

@@ -1,0 +1,161 @@
+@page {
+  size: A4;
+  margin: 20mm 20mm 20mm 20mm;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.55;
+  color: #1a1a1a;
+  background-color: #ffffff;
+  margin: 0;
+  padding: 0;
+}
+
+/* Headings */
+h1 {
+  font-size: 20pt;
+  font-weight: 700;
+  color: #0f172a;
+  margin-top: 28pt;
+  margin-bottom: 14pt;
+  line-height: 1.25;
+}
+
+/* Page break before top-level chapters */
+h2 {
+  font-size: 14pt;
+  font-weight: 600;
+  color: #1e293b;
+  margin-top: 24pt;
+  margin-bottom: 10pt;
+  page-break-after: avoid;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 4pt;
+}
+
+h3 {
+  font-size: 12pt;
+  font-weight: 600;
+  color: #334155;
+  margin-top: 16pt;
+  margin-bottom: 6pt;
+  page-break-after: avoid;
+}
+
+h4 {
+  font-size: 11pt;
+  font-weight: 600;
+  color: #475569;
+  margin-top: 12pt;
+  margin-bottom: 4pt;
+  page-break-after: avoid;
+}
+
+p {
+  margin-top: 0;
+  margin-bottom: 8pt;
+  text-align: justify;
+}
+
+ul, ol {
+  margin-top: 0;
+  margin-bottom: 8pt;
+  padding-left: 20pt;
+}
+
+li {
+  margin-bottom: 3pt;
+}
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12pt;
+  margin-bottom: 16pt;
+  font-size: 9pt;
+  line-height: 1.4;
+  page-break-inside: avoid;
+}
+
+th, td {
+  border: 1px solid #cbd5e1;
+  padding: 6pt 8pt;
+  text-align: left;
+}
+
+th {
+  background-color: #f1f5f9;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+tr:nth-child(even) td {
+  background-color: #f8fafc;
+}
+
+/* Figures */
+img {
+  max-width: 95%;
+  height: auto;
+  display: block;
+  margin: 14pt auto 6pt auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 3px;
+  page-break-inside: avoid;
+}
+
+p:has(img) {
+  text-align: center;
+  page-break-inside: avoid;
+}
+
+/* Code and Verbatim */
+pre {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  padding: 8pt 10pt;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 8.5pt;
+  line-height: 1.4;
+  overflow-x: auto;
+  margin-top: 8pt;
+  margin-bottom: 12pt;
+  page-break-inside: avoid;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 9pt;
+  background-color: #f1f5f9;
+  padding: 1.5pt 3pt;
+  border-radius: 3px;
+  color: #0f172a;
+}
+
+pre code {
+  background-color: transparent;
+  padding: 0;
+  border-radius: 0;
+  font-size: 8.5pt;
+}
+
+/* Blockquotes */
+blockquote {
+  border-left: 3px solid #94a3b8;
+  margin: 10pt 0;
+  padding: 4pt 12pt;
+  color: #475569;
+  background-color: #f8fafc;
+}
+
+/* Title / Cover Section */
+.title-page {
+  text-align: center;
+  margin-top: 40pt;
+  margin-bottom: 60pt;
+  page-break-after: always;
+}

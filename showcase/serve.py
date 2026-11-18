@@ -134,6 +134,7 @@ def run_safe_demo(case_id: str) -> dict:
         "case_title": "Case 1: Successful Recovery — Positive GH Gap (Expected SUCCESS)" if case_id == "case_1" else "Case 2: Negative Gap Instance (Expected FAILURE)",
         "leaked_bits": l_val,
         "signature_count": m_val,
+        "seed": 7300 if case_id == "case_1" else 5400,
         "lattice_dimension": dim_val,
         "reduction_algorithm": "LLL (FPLLL / SageMath)",
         "runtime_seconds": round(runtime, 4),
