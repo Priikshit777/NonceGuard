@@ -8,6 +8,11 @@
 
 **NonceGuard** is an academic research platform and experimental study investigating ECDSA private-key recovery from partial and noisy ephemeral nonce leakage. It formulates the Hidden Number Problem (HNP) as an exact Shortest Vector Problem (SVP) using $(m+2) \times (m+2)$ Kannan embedding lattices, evaluated under polynomial-time Lenstra–Lenstra–Lovász (LLL) and block-size-20 Block Korkine–Zolotarev (BKZ-20) reduction algorithms.
 
+### Full-Stack Architecture
+- **Cryptographic Engine & Experiment Pipeline (Python / SageMath / FPLLL)**: `src/` (`ecdsa`, `hnp`, `lattice`, `leakage`, `attacks`, `noisy_leakage`) and `experiments/` implement secp256k1 signing, HNP linearization, $(m+2) \times (m+2)$ Kannan lattice construction, LLL and BKZ-20 reduction, and `[d_cand]G = Q` verification.
+- **Local Research Server & Live Lab API (Python)**: `showcase/serve.py` and `showcase/lab_session.py` expose `/api/demo/run` and `/api/lab/*` over `127.0.0.1` with server-side secret quarantine and bounded SageMath subprocesses.
+- **Interactive Web Showcase (TypeScript / React 19 / Vite / CSS)**: `showcase/src/` (`App.tsx`, `InteractiveLab.tsx`, `integration.ts`, `styles.css`) renders the empirical research explorer, Key Generation Studio, ECDSA signing, MSB leakage visualizer, and side-by-side LLL vs. BKZ-20 comparison console.
+
 ---
 
 ## 1. System Requirements & Dependencies
