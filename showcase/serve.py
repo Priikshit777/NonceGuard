@@ -21,7 +21,14 @@ import subprocess
 import urllib.parse
 import webbrowser
 from datetime import datetime, timezone
+import sys
 from pathlib import Path
+
+_REPO_ROOT = str(Path(__file__).resolve().parent.parent)
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+
+from showcase import lab_session
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DIST_DIR = REPO_ROOT / "showcase" / "dist"
@@ -253,10 +260,76 @@ class ShowcaseRequestHandler(http.server.SimpleHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(err_resp)
 
+    def _send_json(self, status_code: int, payload: dict):
+        body = json.dumps(payload, indent=2).encode("utf-8")
+        self.send_response(status_code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _read_json_body(self) -> dict:
+        content_len = int(self.headers.get("Content-Length", 0))
+        if content_len <= 0:
+            return {}
+        body_bytes = self.rfile.read(content_len)
+        data = json.loads(body_bytes.decode("utf-8"))
+        return data if isinstance(data, dict) else {}
+
+    def _handle_lab_api(self, path: str):
+        try:
+            body = self._read_json_body()
+            if path == "/api/lab/keygen":
+                seed_raw = body.get("seed", None)
+                seed_val = int(seed_raw) if seed_raw is not None and str(seed_raw).strip() != "" else None
+                data = lab_session.create_instance(seed=seed_val)
+            elif path == "/api/lab/reveal-key":
+                data = lab_session.reveal_private_key(str(body.get("instance_id", "")))
+            elif path == "/api/lab/sign":
+                data = lab_session.sign_custom_message(
+                    str(body.get("instance_id", "")),
+                    str(body.get("message", "")),
+                )
+            elif path == "/api/lab/generate-batch":
+                seed_raw = body.get("seed", None)
+                seed_val = int(seed_raw) if seed_raw is not None and str(seed_raw).strip() != "" else None
+                data = lab_session.generate_signature_batch(
+                    str(body.get("instance_id", "")),
+                    int(body.get("m", 40)),
+                    seed=seed_val,
+                )
+            elif path == "/api/lab/leakage":
+                data = lab_session.simulate_leakage(
+                    str(body.get("instance_id", "")),
+                    int(body.get("l", 8)),
+                )
+            elif path == "/api/lab/recover":
+                data = lab_session.run_recovery(
+                    str(body.get("instance_id", "")),
+                    int(body.get("l", 8)),
+                    algo=str(body.get("algo", "LLL")),
+                    compare=bool(body.get("compare", False)),
+                )
+            elif path == "/api/lab/reset":
+                data = lab_session.reset_instance(str(body.get("instance_id", "")))
+            else:
+                self.send_response(404)
+                self.end_headers()
+                return
+            self._send_json(200, data)
+        except subprocess.TimeoutExpired:
+            self._send_json(504, {"error": "SageMath recovery timed out (35s LLL / 60s BKZ-20 limit).", "verified": False})
+        except (ValueError, TypeError) as val_err:
+            self._send_json(400, {"error": str(val_err), "verified": False})
+        except Exception as err:
+            self._send_json(500, {"error": str(err), "verified": False})
+
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
         if parsed.path == "/api/demo/run":
             self._handle_demo_api(parsed, method="POST")
+        elif parsed.path.startswith("/api/lab/"):
+            self._handle_lab_api(parsed.path)
         else:
             self.send_response(404)
             self.end_headers()

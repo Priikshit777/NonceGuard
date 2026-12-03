@@ -113,3 +113,183 @@ export async function runDemo(request: DemoRunRequest): Promise<DemoRunResponse>
   } as DemoRunResponse
 }
 
+
+// ============================================================================
+// Interactive Cryptography Laboratory API (/api/lab/*)
+// ============================================================================
+
+export interface LabPublicKey {
+  qx_hex: string
+  qy_hex: string
+  uncompressed_hex: string
+  compressed_hex: string
+  fingerprint: string
+}
+
+export interface LabKeygenResponse {
+  instance_id: string
+  curve: string
+  key_source: string
+  synthetic_notice: string
+  masked_private_key: string
+  public_key: LabPublicKey
+  expires_in_seconds: number
+  status: string
+}
+
+export interface LabSignResponse {
+  instance_id: string
+  index: number
+  message_preview: string
+  digest_hex: string
+  r_hex: string
+  s_hex: string
+  verified: boolean
+  signature_count: number
+}
+
+export interface LabBatchResponse {
+  instance_id: string
+  signature_count: number
+  all_verified: boolean
+  samples: Array<{
+    index: number
+    digest_hex: string
+    r_hex: string
+    s_hex: string
+    verified: boolean
+  }>
+}
+
+export interface LabLeakagePreview {
+  index: number
+  msb_hex: string
+  msb_bin: string
+  leaked_bits: number
+  unknown_bits: number
+}
+
+export interface LabLeakageResponse {
+  instance_id: string
+  nonce_bits: number
+  leaked_bits: number
+  unknown_bits: number
+  signature_count: number
+  previews: LabLeakagePreview[]
+}
+
+export interface LabRecoverResponse {
+  instance_id: string
+  key_info: {
+    curve: string
+    public_key: LabPublicKey
+    key_source: string
+  }
+  signature_info: {
+    count: number
+    samples: Array<{
+      index: number
+      digest_hex: string
+      r_hex: string
+      s_hex: string
+    }>
+  }
+  leakage_info: {
+    leaked_bits: number
+    unknown_bits: number
+    known_prefixes: Array<{
+      index: number
+      msb_hex: string
+      msb_bin: string
+    }>
+  }
+  math_process: {
+    hnp_examples: Array<{
+      index: number
+      t_i: string
+      u_i: string
+    }>
+    error_bound_bits: number
+    error_bound_hex: string
+    lattice_dimension: number
+    algorithm: string
+  }
+  experiment_result: {
+    runtime_seconds: number
+    gap_bits: number
+    margin_bits: number | null
+    gh_bits: number
+    target_norm_bits: number
+    candidates_checked: number
+    recovered: boolean
+    verified: boolean
+    verification_label: 'VERIFIED' | 'NOT VERIFIED'
+  }
+  comparison?: {
+    lll: LabSingleAlgoResult
+    bkz20: LabSingleAlgoResult
+  } | null
+}
+
+export type LabAlgorithm = 'LLL' | 'BKZ-20'
+
+export interface LabSingleAlgoResult {
+  algorithm: LabAlgorithm
+  lattice_dimension: number
+  runtime_seconds: number
+  gh_bits: number
+  target_norm_bits: number
+  gap_bits: number
+  margin_bits: number | null
+  candidates_checked: number
+  recovered: boolean
+  verified: boolean
+  verification_label: 'VERIFIED' | 'NOT VERIFIED'
+}
+
+async function postLabJson<T>(endpoint: string, payload: Record<string, unknown>): Promise<T> {
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  const data = await response.json().catch(() => ({}))
+  if (!response.ok) {
+    throw new Error(data.error || `HTTP ${response.status}`)
+  }
+  return data as T
+}
+
+export const labKeygen = (seed?: number) =>
+  postLabJson<LabKeygenResponse>('/api/lab/keygen', seed !== undefined ? { seed } : {})
+
+export const labRevealKey = (instance_id: string) =>
+  postLabJson<{ instance_id: string; private_key_hex: string; synthetic_notice: string }>(
+    '/api/lab/reveal-key',
+    { instance_id },
+  )
+
+export const labSignMessage = (instance_id: string, message: string) =>
+  postLabJson<LabSignResponse>('/api/lab/sign', { instance_id, message })
+
+export const labGenerateBatch = (instance_id: string, m: number, seed?: number) =>
+  postLabJson<LabBatchResponse>('/api/lab/generate-batch', {
+    instance_id,
+    m,
+    ...(seed !== undefined ? { seed } : {}),
+  })
+
+export const labSimulateLeakage = (instance_id: string, l: number) =>
+  postLabJson<LabLeakageResponse>('/api/lab/leakage', { instance_id, l })
+
+export const labRunRecovery = (
+  instance_id: string,
+  l: number,
+  algo: LabAlgorithm = 'LLL',
+  compare: boolean = false,
+) => postLabJson<LabRecoverResponse>('/api/lab/recover', { instance_id, l, algo, compare })
+
+export const labResetInstance = (instance_id: string) =>
+  postLabJson<{ instance_id: string; cleared: boolean; status: string }>('/api/lab/reset', {
+    instance_id,
+  })

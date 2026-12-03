@@ -26,6 +26,7 @@ import {
   X,
   Zap,
 } from 'lucide-react'
+import { InteractiveLab } from './InteractiveLab'
 import {
   DEMO_PRESETS,
   runDemo,
@@ -940,13 +941,7 @@ export function App() {
               </div>
             </div>
 
-            <div className="lab-integration-note">
-              <Code2 size={16} />
-              <span>
-                Typed backend contract: <code>POST /api/demo/run</code>. Runtime and key verification strictly calculated by SageMath/FPLLL.
-              </span>
-              <span className="mono">REAL_SOLVER / CONNECTED</span>
-            </div>
+            <InteractiveLab />
           </div>
         </section>
 
