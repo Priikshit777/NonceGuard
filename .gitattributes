@@ -1,0 +1,7 @@
+# Explicitly classify the NonceGuard frontend
+showcase/src/*.tsx linguist-language=TypeScript
+showcase/src/*.ts linguist-language=TypeScript
+showcase/src/*.css linguist-language=CSS
+
+# Exclude third-party bundled libraries
+showcase/vendor/** linguist-vendored
